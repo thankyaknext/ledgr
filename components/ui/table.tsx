@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export function TableWrap({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("overflow-x-auto rounded-lg border border-border scrollbar-thin", className)} {...props} />;
+  return <div className={cn("relative overflow-x-auto rounded-lg border border-border scrollbar-thin", className)} {...props} />;
 }
 export function Table({ className, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
   return <table className={cn("w-full border-collapse text-sm", className)} {...props} />;

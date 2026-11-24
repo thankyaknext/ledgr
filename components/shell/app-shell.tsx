@@ -100,7 +100,7 @@ function NavGroups({ role, departmentKeys, pathname, collapsed, onNavigate, revi
         .map((g, i) => (
           <div key={g.label ?? i}>
             {g.label && !collapsed ? (
-              <div className="mb-1 px-2.5 text-xs font-medium text-subtle">{g.label}</div>
+              <div className="mb-1 px-2.5 text-xs font-medium text-muted">{g.label}</div>
             ) : null}
             {g.label && collapsed ? <div className="mx-2 mb-2 h-px bg-border" /> : null}
             <NavList
@@ -217,7 +217,7 @@ export function AppShell({ orgName, userName, email, role, departmentKeys, revie
         </div>
       </aside>
 
-      <div className={cn("flex min-h-dvh flex-col transition-[padding] duration-150", collapsed ? "lg:pl-[60px]" : "lg:pl-[var(--sl-sidebar-w)]")}>
+      <div className={cn("flex min-h-dvh min-w-0 flex-col transition-[padding] duration-150", collapsed ? "lg:pl-[60px]" : "lg:pl-[var(--sl-sidebar-w)]")}>
         {/* Top bar */}
         <header className="sticky top-0 z-20 flex h-[var(--sl-topbar-h)] items-center justify-between gap-3 border-b border-border bg-canvas/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-canvas/80 lg:px-6">
           <div className="flex min-w-0 items-center gap-2">
@@ -230,7 +230,7 @@ export function AppShell({ orgName, userName, email, role, departmentKeys, revie
           <UserMenu userName={userName} email={email} role={role} orgName={orgName} />
         </header>
 
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-[calc(var(--sl-tabbar-h)+env(safe-area-inset-bottom)+24px)] pt-5 sm:pt-6 lg:px-8 lg:pb-12">
+        <main id="main" className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pb-[calc(var(--sl-tabbar-h)+env(safe-area-inset-bottom)+24px)] pt-5 sm:pt-6 lg:px-8 lg:pb-12">
           {children}
         </main>
       </div>

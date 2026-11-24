@@ -47,12 +47,14 @@ export function TrendChart({ points, lower, upper, nominal, title }: { points: T
       <figcaption className="sr-only">{title}: {points.length} measurements between {lower.toFixed(4)} and {upper.toFixed(4)} inches.</figcaption>
       <div className="h-72 w-full sm:h-80" role="img" aria-label={`${title} trend chart`}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={points} margin={{ top: 12, right: 56, bottom: 4, left: 8 }}>
+          <LineChart data={points} margin={{ top: 12, right: 36, bottom: 4, left: 0 }}>
             <CartesianGrid stroke="var(--sl-border)" strokeDasharray="0" vertical={false} />
             <ReferenceArea y1={lower} y2={upper} fill="var(--sl-accent-soft)" fillOpacity={0.7} stroke="none" ifOverflow="extendDomain" />
-            <ReferenceLine y={upper} stroke="var(--sl-text-muted)" strokeDasharray="4 4" strokeWidth={1} label={{ value: `USL ${upper.toFixed(4)}`, position: "right", fill: "var(--sl-text-muted)", fontSize: 11 }} />
-            <ReferenceLine y={lower} stroke="var(--sl-text-muted)" strokeDasharray="4 4" strokeWidth={1} label={{ value: `LSL ${lower.toFixed(4)}`, position: "right", fill: "var(--sl-text-muted)", fontSize: 11 }} />
-            <ReferenceLine y={nominal} stroke="var(--sl-border-strong)" strokeWidth={1} label={{ value: "Nom", position: "right", fill: "var(--sl-text-muted)", fontSize: 11 }} />
+            <ReferenceLine y={upper} stroke="var(--sl-text-muted)" strokeDasharray="4 4" strokeWidth={1} label={{ value: "USL", position: "right", fill: "var(--sl-text-muted)", fontSize: 11 }} />
+            <ReferenceLine y={lower} stroke="var(--sl-text-muted)" strokeDasharray="4 4" strokeWidth={1} label={{ value: "LSL", position: "right", fill: "var(--sl-text-muted)", fontSize: 11 }} />
+            {nominal !== upper && nominal !== lower ? (
+              <ReferenceLine y={nominal} stroke="var(--sl-border-strong)" strokeWidth={1} label={{ value: "Nom", position: "right", fill: "var(--sl-text-muted)", fontSize: 11 }} />
+            ) : null}
             <XAxis dataKey="label" tick={{ fill: "var(--sl-text-muted)", fontSize: 11 }} tickLine={false} axisLine={{ stroke: "var(--sl-border)" }} minTickGap={24} />
             <YAxis domain={[min, max]} tickFormatter={(v: number) => v.toFixed(4)} tick={{ fill: "var(--sl-text-muted)", fontSize: 11 }} tickLine={false} axisLine={false} width={64} />
             <Tooltip content={(p) => <Tip {...(p as TooltipContentProps<number, string>)} />} cursor={{ stroke: "var(--sl-border-strong)", strokeWidth: 1 }} />
@@ -60,6 +62,11 @@ export function TrendChart({ points, lower, upper, nominal, title }: { points: T
           </LineChart>
         </ResponsiveContainer>
       </div>
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-4 rounded-sm bg-accent-soft ring-1 ring-border-strong" aria-hidden /> Tolerance band {lower.toFixed(4)}–{upper.toFixed(4)} in</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block size-2.5 rounded-full bg-warning" aria-hidden /> Near limit</span>
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block size-2.5 rounded-full bg-danger" aria-hidden /> Out of tolerance</span>
+      </p>
     </figure>
   );
 }

@@ -34,7 +34,7 @@ export default async function ToolsPage() {
       {tools.length === 0 ? (
         <EmptyState icon={Hammer} title="No tools yet" description="An admin adds lathe tools under Admin → Tools." />
       ) : (
-        [...groups.entries()].map(([machine, list]) => (
+        [...groups.entries()].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true })).map(([machine, list]) => (
           <section key={machine} className="mb-8">
             <h2 className="mb-3 text-sm font-semibold">{machine}</h2>
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
