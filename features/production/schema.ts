@@ -1,17 +1,19 @@
 import { z } from "zod";
 import { parseLength } from "@/lib/units";
 
-const lengthField = (label: string) =>
-  z.preprocess(
-    (v) => (typeof v === "string" ? (v.trim() === "" ? undefined : (parseLength(v) ?? Number.NaN)) : v),
-    z
-      .number({ message: `Enter ${label}.` })
-      .refine((n) => Number.isFinite(n), `Enter ${label} as a number or fraction (e.g. 1.375 or 1-3/8).`)
-      .refine((n) => n > 0, `${label[0]!.toUpperCase()}${label.slice(1)} must be more than 0.`)
-      .refine((n) => n < 10_000, "That value is too large."),
-  );
+const lengthNumber = (label: string) =>
+  z
+    .number({ message: `Enter ${label}.` })
+    .refine((n) => Number.isFinite(n), `Enter ${label} as a number or fraction (e.g. 1.375 or 1-3/8).`)
+    .refine((n) => n > 0, `${label[0]!.toUpperCase()}${label.slice(1)} must be more than 0.`)
+    .refine((n) => n < 10_000, "That value is too large.");
 
-const optionalLength = (label: string) => lengthField(label).optional();
+const toLength = (v: unknown) => (typeof v === "string" ? (v.trim() === "" ? undefined : (parseLength(v) ?? Number.NaN)) : v);
+
+const lengthField = (label: string) => z.preprocess(toLength, lengthNumber(label));
+
+// Zod 4: optionality must live inside the preprocess, which may yield undefined.
+const optionalLength = (label: string) => z.preprocess(toLength, lengthNumber(label).optional());
 
 export const SHAPES = ["round", "square", "hex", "flat", "tube"] as const;
 export type Shape = (typeof SHAPES)[number];

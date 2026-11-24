@@ -166,6 +166,7 @@ export function ProductionLogForm({
         if (!(k in errs)) errs[k] = i.message;
       }
       setErrors(errs);
+      setFormError(check.error.issues[0]?.message ?? "Check the highlighted fields.");
       return;
     }
     setErrors({});

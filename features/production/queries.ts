@@ -81,6 +81,12 @@ export interface LogRow {
   } | null;
 }
 
+/** PostgREST returns cut_details as an array (composite FK); it is 1:1 in practice. */
+type RawLogRow = Omit<LogRow, "cut_details"> & { cut_details: LogRow["cut_details"] | NonNullable<LogRow["cut_details"]>[] };
+function normalizeLog<T extends RawLogRow>(r: T): Omit<T, "cut_details"> & { cut_details: LogRow["cut_details"] } {
+  return { ...r, cut_details: Array.isArray(r.cut_details) ? (r.cut_details[0] ?? null) : r.cut_details };
+}
+
 export async function listProductionLogs(ctx: SessionContext, department: string | null, f: LogFilters, limit = 200): Promise<LogRow[]> {
   const tz = ctx.settings.timezone;
   let q = ctx.supabase.from("production_logs").select(LOG_SELECT).eq("organization_id", ctx.org.id).is("deleted_at", null);
@@ -93,7 +99,7 @@ export async function listProductionLogs(ctx: SessionContext, department: string
   if (f.to) q = q.lt("logged_at", zonedDayStartIso(addDays(f.to, 1), tz));
   const { data, error } = await q.order("logged_at", { ascending: false }).limit(limit);
   if (error) throw new Error(error.message);
-  return (data ?? []) as unknown as LogRow[];
+  return ((data ?? []) as unknown as RawLogRow[]).map(normalizeLog);
 }
 
 /** Last jobs this user logged against (for "recent" chips and pre-fill). */
@@ -169,7 +175,7 @@ export async function lastEntry(ctx: SessionContext, department: string) {
     .limit(1)
     .maybeSingle();
   if (!data) return null;
-  const r = data as unknown as LogRow & { wo: { number: string; customer: string | null; quantity_ordered: number; status: string } | null; pq: { quantity: number | null } | null };
+  const r = normalizeLog(data as unknown as RawLogRow) as LogRow & { wo: { number: string; customer: string | null; quantity_ordered: number; status: string } | null; pq: { quantity: number | null } | null };
   if (!r.wo || !r.parts || r.wo.status === "completed" || r.wo.status === "cancelled") return null;
   const c = r.cut_details;
   const s = (n: number | null) => (n === null || n === undefined ? "" : String(Number(n)));
