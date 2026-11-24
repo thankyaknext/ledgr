@@ -1,0 +1,220 @@
+# ShopLedger
+
+Shop administration for machining companies: location-verified time clock, and fast shop-floor logging for the Cutter, Turning, Milling and Maintenance departments. Built multi-tenant from day one: every row belongs to an organization, and Postgres Row Level Security keeps organizations fully isolated.
+
+The product name lives in one constant: `lib/config.ts → APP_NAME`.
+
+- **Stack:** Next.js 15 (App Router, TypeScript strict) · Tailwind CSS v4 with Radix primitives (shadcn-style components, restyled) · Supabase (Postgres, Auth, RLS, Storage) via `@supabase/ssr` · Zod · React Hook Form · TanStack Query (pickers only) · Leaflet + OpenStreetMap · Recharts · Vitest · Playwright.
+- **Docs:** [DESIGN.md](DESIGN.md) (tokens), [ASSUMPTIONS.md](ASSUMPTIONS.md) (decisions), [docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md) (for shop admins).
+
+---
+
+## Local setup
+
+Requirements: Node 20+ (22 recommended), Docker (for local Supabase), `psql` (for the RLS test suite).
+
+```bash
+npm install
+```
+
+```bash
+npx supabase start
+```
+
+The first start downloads images. If an image registry rate-limits you, run `SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io npx supabase start`. Services the app does not need can be skipped with `-x realtime,studio,edge-runtime,logflare,vector,supavisor,imgproxy`.
+
+```bash
+cp .env.example .env.local
+```
+
+Fill `.env.local` from the output of `npx supabase status -o env` (`API_URL`, `ANON_KEY`, `SERVICE_ROLE_KEY`). Set `DEVICE_HASH_SALT` to any long random string (`openssl rand -hex 24`).
+
+```bash
+npm run db:fresh
+```
+
+That resets the database (applies every migration in `supabase/migrations`), regenerates types and seeds demo data.
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000. Demo accounts (password `Demo!Shop2026`):
+
+| Role | Email | Departments |
+|---|---|---|
+| Owner | `owner@demo.shopledger.test` | all |
+| Admin | `admin@demo.shopledger.test` | all |
+| Supervisor | `supervisor@demo.shopledger.test` | Cutter, Turning |
+| Supervisor | `supervisor2@demo.shopledger.test` | Milling, Maintenance |
+| Operator | `cutter@demo.shopledger.test` | Cutter |
+| Operator | `turner@demo.shopledger.test` | Turning |
+| Operator | `turner2@demo.shopledger.test` | Turning, Cutter |
+| Operator | `tech@demo.shopledger.test` | Maintenance, Milling |
+
+The demo shop's geofence is in Nisku, Alberta. To clock in from your desk, either edit the "Main Shop" site under **Admin → Sites & geofence → Use my current location**, or use browser devtools → Sensors to override your location. Emails sent locally (password reset, invites) appear in Mailpit at http://127.0.0.1:54324.
+
+**First-run setup (empty database):** with no organizations, `/` redirects to `/setup`, which creates the first organization and its owner. Run `npm run db:reset` without seeding to try it.
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js |
+| `npm run lint`, `npm run typecheck` | ESLint, `tsc --noEmit` |
+| `npm test` | Vitest: unit tests (geofence, tolerance, units, time, CSV, schemas) **and** the RLS suite when a local DB is reachable |
+| `npm run test:rls` | Tenant-isolation SQL suite (`supabase/tests/rls_isolation.sql`) via `psql` |
+| `npm run test:e2e` | Playwright flows (login, reset password, clock in/out inside and outside the fence, log a cut, turning pieces, out-of-tolerance inspection, setup reuse). Needs `npm run build` first; it starts `npm run start` and reseeds the DB |
+| `npm run db:reset` | Drop and re-apply all migrations (local) |
+| `npm run db:types` | Regenerate `lib/database.types.ts` from the local schema |
+| `npm run db:seed` | (Re)create the demo organization. Safe to re-run; works against hosted Supabase too |
+| `npm run db:fresh` | reset + types + seed |
+
+### Environment variables
+
+| Name | Where | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | browser + server | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | browser + server | anon / publishable key (RLS applies) |
+| `SUPABASE_SERVICE_ROLE_KEY` | **server only** | used only in `lib/supabase/admin.ts` (marked `server-only`): clock punches, invites, first-run setup, login lockout counters |
+| `NEXT_PUBLIC_SITE_URL` | server | base URL in invite and reset emails |
+| `DEVICE_HASH_SALT` | server | salt for hashing device identifiers |
+| `SUPABASE_DB_URL` | tests | direct Postgres URL for `npm run test:rls` |
+
+---
+
+## Deploying
+
+1. **Create a Supabase project.** Then:
+   ```bash
+   npx supabase link --project-ref <ref>
+   ```
+   ```bash
+   npx supabase db push
+   ```
+   This applies the migrations, including RLS, functions and the private `shop-photos` storage bucket.
+2. **Auth settings** (Supabase dashboard → Authentication):
+   - Disable **Allow new users to sign up**. Users only join by invitation.
+   - Set **Site URL** to your production URL, and add `https://<your-domain>/**` to **Redirect URLs**.
+   - **Email templates:** paste `supabase/templates/recovery.html` into *Reset password* and `supabase/templates/invite.html` into *Invite user*. They link to `/auth/confirm?token_hash=…`, so links work on any device.
+   - Configure custom SMTP for production email volume.
+   - Leave the built-in rate limits on. The app also locks an account for 15 minutes after 8 failed sign-ins.
+3. **Vercel:** import the repository and set the environment variables above (never prefix the service-role key with `NEXT_PUBLIC_`). Deploy.
+4. **First run:** visit the site, which redirects to `/setup` and creates your organization and owner account. Then add your site (geofence) and invite people.
+5. **Optional:** to flag forgotten clock-outs without waiting for someone to open the review page, schedule `select public.flag_stale_time_entries();` hourly with `pg_cron`.
+
+Seeding a hosted project with demo data is possible (`npm run db:seed` with the hosted URL and service key in `.env.local`), but don't do it in production.
+
+---
+
+## Architecture
+
+```
+app/
+  (auth)/            login (/), forgot-password, reset-password, setup, no-access
+  (app)/             protected app shell: dashboard, clock, timesheet, orders, parts,
+                     cutter, turning/*, milling, maintenance, team, review, admin/*, account
+  (kiosk)/kiosk      full-screen rotating entrance code
+  api/export/*       CSV exports
+  auth/confirm       email link handler
+components/ui        design-system primitives (Button, Field, Dialog, Table…)
+components/shell     sidebar, top bar, mobile tab bar, slide-over menu
+features/<feature>/  server actions, queries, schemas and components per feature
+  registry.ts        department module registry
+lib/                 supabase clients, auth/session, geo, tolerance, units, time, csv
+supabase/migrations  schema, RLS, functions (source of truth)
+supabase/tests       SQL tenant-isolation suite
+tests/unit, tests/db, tests/e2e
+```
+
+### Multi-tenancy and security
+
+- Every business table has `organization_id`. Child rows reference parents with **composite foreign keys** `(organization_id, id)`, so a row can never point at another tenant's data, even through a crafted insert.
+- RLS policies call `SECURITY DEFINER STABLE` helpers in the private `app` schema (`app.is_member`, `app.has_min_role`, `app.in_department`, `app.can_edit_log`). They read `memberships` on every query, so **deactivating a user takes effect immediately**. Nothing is cached in JWT claims.
+- Roles: operator < supervisor < admin < owner.
+  - Operators edit their own logs.
+  - Supervisors edit logs in their departments, review time, approve first runs and manage work orders.
+  - Admins manage users, sites, machines, tools and settings.
+  - Owners also rename the organization and grant the owner role. A trigger keeps at least one owner.
+- The UI hides what you can't do, but every rule is enforced in Postgres.
+- **Audit trail:** `app.audit_row()` triggers record every UPDATE/DELETE on logs, time entries, setups, inspections, sites, memberships and work orders (who, when, old row, new row, changed fields, reason). Logs are soft-deleted. Edits made through the app require a reason.
+- **Server-decided facts:** `production_logs.user_id` and `logged_at` are forced by a trigger, `time_entries` can only be written by the clock RPC, and inspection pass/fail is computed in the database.
+- **Idempotency:** inserts carry a client-generated `idempotency_key` (unique per organization), so retries and double taps are safe. This is the hook for a future offline retry queue.
+
+### RLS tests
+
+`supabase/tests/rls_isolation.sql` creates organizations A and B with a row in **every** table, then signs in as an admin of A. It automatically discovers every table and view with `organization_id` and asserts:
+- SELECT sees nothing of B
+- UPDATE and DELETE touch nothing of B
+- inserting a B row fails
+- an A row can't be moved into B
+
+It also checks RPCs, storage paths, role escalation, server-forced timestamps, secret access, and that revocation takes effect immediately. A deliberately broken policy makes it fail. It runs as part of `npm test`.
+
+---
+
+## Location-verified clock: what it can and cannot prevent
+
+How it works:
+1. The phone takes one fresh, high-accuracy reading (`maximumAge: 0`) only when the worker taps Clock in or Clock out. There is no background tracking.
+2. The browser sends the raw reading to a server action. The server authenticates the user and calls `public.clock_punch`, which is executable **only by the service role**, so the user agent, IP and device hash can't be forged by calling the API directly.
+3. The database computes the Haversine distance to every active site, applies the accuracy rule, and uses `now()` for the time.
+   - **Accuracy:** readings worse than `max_accuracy_m` (default 100 m, overridable per site) are rejected.
+   - **Strict mode** (default): `distance + accuracy ≤ radius`, so the whole uncertainty circle must be inside.
+   - **Lenient mode:** `distance ≤ radius`.
+4. Evidence is stored on the entry: coordinates, accuracy, altitude, heading, distance, matched site, user agent, salted device hash and IP.
+5. Anomalies are **flagged for supervisor review, never silently blocked**:
+   - the same coordinates in 3 or more punches
+   - accuracy of 1 m or better
+   - GPS-grade accuracy with no altitude
+   - more than 250 km/h of travel between punches
+   - an unregistered device
+   - an entry left open past the limit (default 16 h)
+6. Optional **rotating entrance code**: a 6-digit TOTP-style code shown on `/kiosk` (and as a QR code) must be entered with each punch.
+7. Rate limit: 6 attempts per minute per user. Idempotency keys stop double punches.
+
+**Plain-language expectations:**
+- This stops casual fraud: clocking in from home, from the road, or with a changed phone clock.
+- A determined person with a modified phone or a "fake GPS" app can make *any* website believe they are on site. No web app can fully prevent that.
+- Instead, suspicious punches are flagged so they are easy to catch and hard to repeat.
+- The entrance code is the strongest practical defence, because it requires being physically in front of the screen.
+
+The same explanation is shown to admins under Settings → Clock-in verification.
+
+---
+
+## Adding a department module
+
+Departments are data plus a registry entry. No core code changes.
+
+1. Add the department row: append it to `app.init_organization()` in a new migration (for new organizations), and insert it for existing ones:
+   ```sql
+   insert into departments (organization_id, key, name, sort_order) select id, 'grinding', 'Grinding', 50 from organizations;
+   ```
+2. Register it in `features/registry.ts` (name, icon, base path, tabs, quick actions). The sidebar, mobile menu, dashboard quick actions and `/log` hub pick it up automatically.
+3. Create `app/(app)/grinding/page.tsx`:
+   ```tsx
+   const ctx = await requireDepartment("grinding");
+   return <DepartmentLogPage ctx={ctx} department="grinding" activeTab="pieces" />;
+   ```
+   That gives working piece logging immediately, using the shared `production_logs` table, job picker, progress totals, history, filters and CSV export.
+4. Put department-specific tables in their own migration, with `organization_id`, composite foreign keys, RLS policies using `app.in_department(organization_id, 'grinding')`, and the audit trigger. The RLS suite covers them automatically.
+
+Milling (`features/milling`) is a reference example: registered, with its own route, machine list and "being designed" notice, plus working piece logging.
+
+---
+
+## Known limits (v1)
+
+- Imperial only. A `unit` is stored per record, so metric can be enabled later without migrating data.
+- No offline mode. Writes are idempotent so a retry queue can be added.
+- One active organization per session. Users can be members of several organizations, but there is no switcher UI yet.
+- Maintenance covers the maintenance log and per-machine history only (see ASSUMPTIONS.md).
+
+## Roadmap: opening to other machining companies
+
+1. **Self-serve organization signup:** a public `/signup` that creates an organization and its owner, reusing `app.init_organization()`. Email verification, and an organization switcher in the top bar for people in several organizations.
+2. **Billing hooks:** an `organization_subscriptions` table (plan, seats, status) fed by Stripe webhooks to a route handler. Enforce seat limits in the membership insert policy, and add read-only mode for lapsed accounts via an `app.org_active()` helper in RLS.
+3. **Per-tenant branding:** logo and accent colour on `organizations`, injected as CSS variables (the whole theme already reskins from `globals.css` tokens). Optional custom domains mapped to organizations.
+4. **Tenant admin tooling:** data export per organization, audit-log viewer, and an organization deletion workflow.
+5. **Operations:** `pg_cron` jobs (stale entries, retention), per-tenant usage metrics, and a backup and restore runbook.

@@ -1,0 +1,41 @@
+# Admin guide
+
+For the owner or admin setting up ShopLedger for a shop.
+
+## 1. First day
+1. **Add your site** (Admin → Sites & geofence → Add site). Stand in the shop and tap **Use my current location**, or drag the pin onto the building. Size the circle to cover the building and lot. 80–150 m suits most shops. Add the office as a separate site if people clock in there.
+2. **Add machines** (Admin → Machines) in the right department. They appear in the log forms.
+3. **Add lathe tools** (Admin → Tools): station, insert, edges per insert and expected life per edge.
+4. **Invite people** (Admin → Users → Add person): choose a role and departments.
+   - *Email invitation* sends a link to set a password.
+   - *Temporary password* is for people without email access. Hand it over in person.
+5. **Create work orders and parts** (Work orders → New work order → Add part). Supervisors can do this too.
+6. For Turning, set up **inspection plans** per part number (Turning → Inspection → Inspection plans).
+
+## 2. Roles
+| Role | Can |
+|---|---|
+| Operator | Clock in/out; log and edit their own production; view orders and parts; request time corrections |
+| Supervisor | All of the above, plus edit anyone's logs in their departments, review flagged time, correct time, approve first runs, acknowledge out-of-tolerance results, manage work orders and inspection plans |
+| Admin | Everything, plus users, sites, machines, tools and settings |
+| Owner | Everything, plus renaming the organization and granting the owner role |
+
+Turning a person's **Active** switch off removes access at once, even if they are signed in.
+
+## 3. Time clock
+- Workers tap Clock in. Their phone shares its location once, and the server decides.
+- **Who's in** shows everyone on the clock now.
+- **Time review** lists flagged entries (with the evidence and a map link) and correction requests. "Looks fine" clears a flag. "Correct" edits times with a required reason. The originals are kept in the history.
+- **Export:** Time review → Export timesheets, or My timesheet → CSV.
+- **Stronger checks:** Settings → *Require the rotating entrance code*. Then open **Open entrance screen** on a tablet at the door (signed in as a supervisor). Workers type the 6-digit code or scan the QR code.
+- Read *What this prevents / cannot fully prevent* in Settings. It sets honest expectations about fake-GPS apps.
+
+## 4. Edits and history
+Production, time, setup and inspection changes are never silent. Edits need a reason, deletes are soft, and supervisors can open **History** on any log row to see who changed what, when, and the old and new values.
+
+## 5. Settings worth knowing
+- **Fence mode:** strict (default) or lenient.
+- **Max GPS accuracy:** 100 m by default. Sites can override it.
+- **Open-entry limit:** 16 h before a forgotten clock-out is flagged.
+- **Inspection warn band:** 0.10 = amber within 10% of the tolerance band from a limit.
+- **Departments:** turn off modules you don't use.

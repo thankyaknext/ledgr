@@ -1,0 +1,52 @@
+# Assumptions and decisions
+
+Decisions made without blocking on questions. Each is easy to revisit.
+
+## Confirmed with the shop owner
+- **Units:** imperial only in v1. Every dimension record stores `unit` (`in` today), so enabling metric later is a UI change.
+- **Timezone:** Alberta, stored as the IANA zone `America/Edmonton` (Settings). Totals follow whatever offset the tz database gives. Release 2026e has Alberta on UTC-6 year-round from March 2026, and using the IANA zone means future changes are picked up automatically. Weeks start Monday.
+- **Accent:** indigo. **Supabase:** built and tested against a local stack; deploy steps for a hosted project are in the README.
+
+## Time clock
+- "You are about 340 m from Main Shop" reports the distance to the **edge** of the nearest site's circle, which is the distance the worker actually needs to move.
+- Strict mode is the default. Lenient mode is available in Settings.
+- Accuracy over the threshold is **rejected** (not just flagged), because a 300 m reading can't prove presence.
+- Anomaly thresholds:
+  - the same 7-decimal coordinates in 3 or more punches (organization-wide, 30 days)
+  - accuracy ≤ 1 m
+  - accuracy < 10 m with no altitude
+  - more than 250 km/h and more than 5 km between punches
+  - a device not seen before for that user (the first device registers silently)
+  - entries open longer than 16 h
+- Device identity is a random ID in browser storage, hashed with a server salt. Clearing site data looks like a new device, which is intended.
+- Corrections: supervisors and admins correct entries directly, with a required reason (supervisors can't correct their own time). Operators file correction or missed-punch requests, which a supervisor or admin approves. This covers "admins approve time corrections" without blocking supervisors.
+- Forgotten clock-outs are flagged when the clock, Who's in or Review pages load. Schedule `flag_stale_time_entries()` with `pg_cron` for strict timing.
+- Entries count toward the day they started (clock-in day) in timesheets.
+
+## Production
+- **Pieces per insert edge** = turning `production_logs` on the tool's machine between this change and the next change of the same tool. A manual override always wins. If two jobs share a machine, all their pieces count, which matches how an edge actually wears.
+- "Average pieces per insert" = pieces on completed edges ÷ number of new inserts. "Expected life" is per edge. Amber at 80%, red at 100%.
+- **Inspection plans are keyed by part number**, so they carry over to every work order for that part. Measurements snapshot the nominal and limits at inspection time.
+- **Warn (amber)** = inside tolerance but within 10% of the band width of either limit (configurable). Exactly at a limit is in tolerance, amber.
+- Tight-tolerance reminder: pieces logged since the last inspection record for the part, compared with the smallest `check_every_n` among its tight characteristics.
+- **First-run approval** is per setup. Logging production against a setup without an approved first run shows a warning but is not blocked, as specified.
+- **Setups** are versioned per part number and operation. "Reuse" clones the newest setup (finalized first) into a new draft. Finalized setups are immutable (enforced by a trigger). Photos can only be added while a setup is a draft.
+- **"Shim"** means tool-height and workholding shims (tool height, center height, holder, fixture, chuck jaws). The model is isolated in `shim_logs` with `items` as a JSON stack, so a different meaning only changes that table and the form.
+- A part belongs to one work order (`parts.work_order_id`). The same part number on a new work order is a new part row. "Last used" and plan lookups go by part number.
+- Running totals: "cut" = Cutter department pieces; "machined" = every other production department.
+
+## Maintenance (requirements not fully specified)
+- v1 is a maintenance log per machine (date, type, description, technician = the logged-in user, downtime minutes, optional photo) plus per-machine history and a downtime total.
+- Deferred: preventive schedules, work requests, spare-parts inventory, meter-based service. The module has its own folder, table and registry entry to receive them.
+- Maintenance can log against any machine, not only "maintenance" machines.
+
+## Auth and accounts
+- Public sign-up is disabled in Supabase. People join by invitation (email) or are created by an admin with a temporary password.
+- First-run `/setup` is available only while the database has no organizations.
+- Sign-in lockout: 8 failures for the same email in 15 minutes pauses sign-in for that email (stored as a SHA-256 hash, never the address). This is on top of Supabase's per-IP limits. Messages never reveal whether an account exists.
+- Admins and owners implicitly belong to every department. Operators and supervisors work only in their assigned departments.
+
+## Platform
+- Next.js 15 (latest stable line at build time) with Tailwind v4. Tokens are CSS-first (`@theme`) rather than a `tailwind.config.js`.
+- `cut_details` and other 1:1 children are joined through composite keys, so PostgREST returns arrays. The query layer normalizes them.
+- PWA-lite: web manifest and icons, installable. No service worker or offline cache in v1.
