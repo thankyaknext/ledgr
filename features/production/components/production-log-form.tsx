@@ -1,0 +1,342 @@
+"use client";
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Copy, Minus, Plus, TriangleAlert } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Input, NativeSelect, NumberInput, Textarea } from "@/components/ui/input";
+import { FormAlert } from "@/components/ui/form-alert";
+import { ProgressBar } from "@/components/ui/progress";
+import { cn, newIdempotencyKey } from "@/lib/utils";
+import { SHAPE_FIELDS, SHAPE_LABEL, SHAPES, productionLogSchema, type Shape } from "../schema";
+import { createProductionLog } from "../actions";
+import { jobProgress } from "../job-actions";
+import type { JobOption } from "../queries";
+import { JobPicker } from "./job-picker";
+
+export interface CutValues {
+  shape: Shape;
+  diameter: string;
+  across_flats: string;
+  thickness: string;
+  width: string;
+  outer_diameter: string;
+  wall: string;
+  length: string;
+  material_grade: string;
+  heat_lot: string;
+}
+
+export interface LastEntry {
+  job: JobOption;
+  machineId: string | null;
+  setupId: string | null;
+  pieces: number;
+  cut: CutValues | null;
+}
+
+const EMPTY_CUT: CutValues = {
+  shape: "round",
+  diameter: "",
+  across_flats: "",
+  thickness: "",
+  width: "",
+  outer_diameter: "",
+  wall: "",
+  length: "",
+  material_grade: "",
+  heat_lot: "",
+};
+
+function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  name,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T | "";
+  onChange: (v: T) => void;
+  name: string;
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-1.5 text-sm font-medium">{label}</legend>
+      <div className="flex flex-wrap gap-1.5" role="radiogroup">
+        {options.map((o) => (
+          <label
+            key={o.value}
+            className={cn(
+              "flex h-11 cursor-pointer items-center rounded-md border px-3 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
+              value === o.value ? "border-accent bg-accent-soft font-medium text-accent" : "border-border-strong hover:bg-surface",
+            )}
+          >
+            <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="sr-only" />
+            {o.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function ProductionLogForm({
+  department,
+  machines,
+  recent,
+  last,
+  withCut = false,
+  withSetup = false,
+  unitLabel = "in",
+  initialJob,
+}: {
+  department: string;
+  machines: { id: string; name: string; status: string }[];
+  recent: JobOption[];
+  last: LastEntry | null;
+  withCut?: boolean;
+  withSetup?: boolean;
+  unitLabel?: string;
+  initialJob?: JobOption | null;
+}) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const [job, setJob] = React.useState<JobOption | null>(initialJob ?? last?.job ?? null);
+  const [machineId, setMachineId] = React.useState<string>(last?.machineId ?? (machines.length === 1 ? machines[0]!.id : ""));
+  const [setupId, setSetupId] = React.useState<string>(last?.setupId ?? "");
+  const [pieces, setPieces] = React.useState<string>("");
+  const [notes, setNotes] = React.useState("");
+  const [showNotes, setShowNotes] = React.useState(false);
+  const [cut, setCut] = React.useState<CutValues>(last?.cut ?? EMPTY_CUT);
+  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [formError, setFormError] = React.useState<string | null>(null);
+  const [pending, start] = React.useTransition();
+  const idemKey = React.useRef(newIdempotencyKey());
+  const piecesRef = React.useRef<HTMLInputElement>(null);
+
+  const { data: progress } = useQuery({
+    queryKey: ["job-progress", job?.partId, department],
+    queryFn: () => (job ? jobProgress(job.partId, department) : Promise.resolve(null)),
+    enabled: Boolean(job),
+  });
+
+  // Default to the newest setup for the part when the current choice is not valid.
+  React.useEffect(() => {
+    if (!withSetup || !progress) return;
+    if (!progress.setups.some((s) => s.id === setupId)) setSetupId(progress.setups[0]?.id ?? "");
+  }, [withSetup, progress, setupId]);
+
+  const selectedSetup = progress?.setups.find((s) => s.id === setupId);
+
+  function duplicateLast() {
+    if (!last) return;
+    setJob(last.job);
+    setMachineId(last.machineId ?? "");
+    setSetupId(last.setupId ?? "");
+    setPieces(String(last.pieces));
+    if (last.cut) setCut(last.cut);
+    toast.message("Filled from your last entry. Check and save.");
+    requestAnimationFrame(() => piecesRef.current?.focus());
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+    const input = {
+      department,
+      workOrderId: job?.workOrderId ?? "",
+      partId: job?.partId ?? "",
+      machineId: machineId || undefined,
+      setupId: withSetup ? setupId || undefined : undefined,
+      pieces,
+      notes: notes || undefined,
+      idempotencyKey: idemKey.current,
+      cut: withCut ? { ...cut, unit: "in" as const } : undefined,
+    };
+    const check = productionLogSchema.safeParse(input);
+    if (!check.success) {
+      const errs: Record<string, string> = {};
+      for (const i of check.error.issues) {
+        const k = i.path.map(String).join(".");
+        if (!(k in errs)) errs[k] = i.message;
+      }
+      setErrors(errs);
+      return;
+    }
+    setErrors({});
+    start(async () => {
+      const res = await createProductionLog(input);
+      if (!res.ok) {
+        setFormError(res.error);
+        setErrors(res.fieldErrors ?? {});
+        return;
+      }
+      toast.success(res.message ?? "Logged");
+      idemKey.current = newIdempotencyKey();
+      setPieces("");
+      setNotes("");
+      setShowNotes(false);
+      void queryClient.invalidateQueries({ queryKey: ["job-progress", job?.partId] });
+      router.refresh();
+    });
+  }
+
+  const stepPieces = (d: number) => setPieces((p) => String(Math.max(1, (Number(p) || 0) + d)));
+  const required = progress?.required ?? job?.quantity ?? 0;
+  const done = progress?.departmentTotal ?? 0;
+  const machineOptions = machines.filter((m) => m.status !== "retired");
+
+  return (
+    <form onSubmit={submit} noValidate className="space-y-5">
+      {formError ? <FormAlert>{formError}</FormAlert> : null}
+
+      <Field label="Work order & part" htmlFor={`${department}-job`} error={errors.partId || errors.workOrderId} required>
+        <JobPicker id={`${department}-job`} value={job} onChange={setJob} recent={recent} />
+      </Field>
+
+      {job ? (
+        <div className="rounded-md bg-surface px-3 py-2.5">
+          <div className="mb-1.5 flex items-baseline justify-between text-sm">
+            <span className="text-muted">{department === "cutter" ? "Cut so far" : "Logged so far"}</span>
+            <span className="font-semibold tabular">
+              {done} / {required}
+              {done > required ? <span className="ml-1 text-warning">(+{done - required})</span> : null}
+            </span>
+          </div>
+          <ProgressBar value={done} max={required} label={`${done} of ${required} pieces`} />
+        </div>
+      ) : null}
+
+      {progress?.checkDue && progress.checkDue.since >= progress.checkDue.everyN ? (
+        <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft px-3 py-2.5 text-sm text-warning" role="status">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <div>
+            Tight-tolerance check due: {progress.checkDue.since} pieces since the last check (every {progress.checkDue.everyN}).{" "}
+            <Link className="font-medium underline" href={`/turning/inspection/new?type=tight_tolerance${setupId ? `&setup=${setupId}` : ""}`}>Measure now</Link>
+          </div>
+        </div>
+      ) : null}
+
+      {machineOptions.length > 0 ? (
+        machineOptions.length <= 4 ? (
+          <Segmented
+            label="Machine"
+            name={`${department}-machine`}
+            value={machineId}
+            onChange={setMachineId}
+            options={machineOptions.map((m) => ({ value: m.id, label: m.status === "down" ? `${m.name} (down)` : m.name }))}
+          />
+        ) : (
+          <Field label="Machine" htmlFor={`${department}-machine`}>
+            <NativeSelect id={`${department}-machine`} value={machineId} onChange={(e) => setMachineId(e.target.value)}>
+              <option value="">Choose a machine</option>
+              {machineOptions.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </NativeSelect>
+          </Field>
+        )
+      ) : null}
+
+      {withSetup && job ? (
+        <div className="space-y-2">
+          <Field label="Setup" htmlFor={`${department}-setup`} hint={progress && progress.setups.length === 0 ? "No setup recorded for this part yet." : undefined}>
+            <NativeSelect id={`${department}-setup`} value={setupId} onChange={(e) => setSetupId(e.target.value)}>
+              <option value="">No setup</option>
+              {progress?.setups.map((s) => (
+                <option key={s.id} value={s.id}>{s.label}{s.status === "draft" ? " (draft)" : ""}</option>
+              ))}
+            </NativeSelect>
+          </Field>
+          {selectedSetup && !selectedSetup.firstRunApproved ? (
+            <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning-soft px-3 py-2.5 text-sm text-warning" role="status">
+              <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <div>
+                No approved first-run inspection for this setup yet.{" "}
+                <Link className="font-medium underline" href={`/turning/inspection/new?type=first_run&setup=${selectedSetup.id}`}>Record the first piece</Link>{" "}
+                and ask your supervisor to approve it.
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {withCut ? (
+        <div className="space-y-4 rounded-md border border-border p-3 sm:p-4">
+          <Segmented
+            label="Stock shape"
+            name={`${department}-shape`}
+            value={cut.shape}
+            onChange={(shape) => setCut({ ...cut, shape })}
+            options={SHAPES.map((s) => ({ value: s, label: SHAPE_LABEL[s] }))}
+          />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {SHAPE_FIELDS[cut.shape].map((f) => (
+              <Field key={f.key} label={f.label} htmlFor={`cut-${f.key}`} error={errors[`cut.${f.key}`]} required>
+                <NumberInput
+                  id={`cut-${f.key}`}
+                  unit={unitLabel}
+                  value={cut[f.key]}
+                  onChange={(e) => setCut({ ...cut, [f.key]: e.target.value })}
+                  placeholder="0.000"
+                />
+              </Field>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Material grade" htmlFor="cut-grade">
+              <Input id="cut-grade" value={cut.material_grade} onChange={(e) => setCut({ ...cut, material_grade: e.target.value })} placeholder="4140 HT" />
+            </Field>
+            <Field label="Heat / lot no." htmlFor="cut-heat">
+              <Input id="cut-heat" value={cut.heat_lot} onChange={(e) => setCut({ ...cut, heat_lot: e.target.value })} placeholder="Optional" />
+            </Field>
+          </div>
+        </div>
+      ) : null}
+
+      <Field label={department === "cutter" ? "Pieces cut" : "Pieces"} htmlFor={`${department}-pieces`} error={errors.pieces} required>
+        <div className="flex items-stretch gap-2">
+          <button type="button" onClick={() => stepPieces(-1)} className="flex size-12 shrink-0 items-center justify-center rounded-md border border-border-strong hover:bg-surface" aria-label="One fewer piece">
+            <Minus className="size-5" />
+          </button>
+          <NumberInput
+            ref={piecesRef}
+            id={`${department}-pieces`}
+            integer
+            value={pieces}
+            onChange={(e) => setPieces(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            className="h-12 text-center text-xl font-semibold"
+            placeholder="0"
+          />
+          <button type="button" onClick={() => stepPieces(1)} className="flex size-12 shrink-0 items-center justify-center rounded-md border border-border-strong hover:bg-surface" aria-label="One more piece">
+            <Plus className="size-5" />
+          </button>
+        </div>
+      </Field>
+
+      {showNotes ? (
+        <Field label="Note" htmlFor={`${department}-notes`}>
+          <Textarea id={`${department}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+        </Field>
+      ) : (
+        <button type="button" className="text-sm font-medium text-accent hover:underline" onClick={() => setShowNotes(true)}>
+          + Add a note
+        </button>
+      )}
+
+      <div className="flex flex-col gap-2 sm:flex-row-reverse">
+        <Button type="submit" size="xl" className="w-full sm:flex-1" loading={pending}>
+          {pieces ? `Log ${pieces} ${pieces === "1" ? "piece" : "pieces"}` : "Log pieces"}
+        </Button>
+        {last ? (
+          <Button type="button" variant="secondary" size="xl" className="w-full sm:w-auto" onClick={duplicateLast}>
+            <Copy aria-hidden /> Duplicate last
+          </Button>
+        ) : null}
+      </div>
+    </form>
+  );
+}

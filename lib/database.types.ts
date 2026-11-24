@@ -165,6 +165,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "work_orders"
       referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "insert_changes_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "part_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
+    },{
+      foreignKeyName: "insert_changes_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "parts"
+      referencedColumns: ["organization_id","work_order_id","id"]
     }
                   ]
                 },"inspection_characteristics": {
@@ -279,6 +291,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "work_orders"
       referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "inspection_records_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "part_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
+    },{
+      foreignKeyName: "inspection_records_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "parts"
+      referencedColumns: ["organization_id","work_order_id","id"]
     }
                   ]
                 },"machines": {
@@ -520,6 +544,18 @@ isOneToOne: false
       referencedRelation: "work_orders"
       referencedColumns: ["organization_id","id"]
     },{
+      foreignKeyName: "production_logs_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "part_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
+    },{
+      foreignKeyName: "production_logs_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "parts"
+      referencedColumns: ["organization_id","work_order_id","id"]
+    },{
       foreignKeyName: "production_logs_setup_fk"
       columns: ["organization_id","setup_id"]
 isOneToOne: false
@@ -634,6 +670,18 @@ isOneToOne: false
       referencedRelation: "work_orders"
       referencedColumns: ["organization_id","id"]
     },{
+      foreignKeyName: "setups_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "part_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
+    },{
+      foreignKeyName: "setups_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "parts"
+      referencedColumns: ["organization_id","work_order_id","id"]
+    },{
       foreignKeyName: "setups_set_up_by_fkey"
       columns: ["set_up_by"]
 isOneToOne: false
@@ -701,6 +749,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "work_orders"
       referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "shim_logs_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "part_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
+    },{
+      foreignKeyName: "shim_logs_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "parts"
+      referencedColumns: ["organization_id","work_order_id","id"]
     },{
       foreignKeyName: "shim_logs_recorded_by_fkey"
       columns: ["recorded_by"]
@@ -922,6 +982,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "work_orders"
       referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "insert_changes_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "part_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
+    },{
+      foreignKeyName: "insert_changes_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "parts"
+      referencedColumns: ["organization_id","work_order_id","id"]
     }
                   ]
                 },"part_progress": {
@@ -980,6 +1052,18 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "work_orders"
       referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "production_logs_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "part_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
+    },{
+      foreignKeyName: "production_logs_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "parts"
+      referencedColumns: ["organization_id","work_order_id","id"]
     }
                   ]
                 },"tool_life_stats": {
@@ -1035,6 +1119,9 @@ isOneToOne: false
 "init_organization_defaults":
 { Args: { "p_org": string }; Returns: undefined
                            },
+"log_production":
+{ Args: { "p": Json }; Returns: string
+                           },
 "record_auth_failure":
 { Args: { "p_ip": unknown,"p_key_hash": string }; Returns: undefined
                            },
@@ -1043,6 +1130,20 @@ isOneToOne: false
                            },
 "review_time_entry":
 { Args: { "p_entry": string,"p_note"?: string }; Returns: undefined
+                           },
+"search_jobs":
+{ Args: { "p_include_closed"?: boolean,"p_limit"?: number,"p_org": string,"p_query": string }; Returns: {
+              "customer": string,"due_date": string,"part_id": string,"part_name": string,"part_number": string,"quantity": number,"status": Database["public"]['Enums']["work_order_status"],"work_order_id": string,"work_order_number": string
+            }[]
+                           },
+"soft_delete_record":
+{ Args: { "p_id": string,"p_reason": string,"p_table": string }; Returns: undefined
+                           },
+"update_production_log":
+{ Args: { "p_id": string,"p_notes": string,"p_pieces": number,"p_reason": string }; Returns: undefined
+                           },
+"update_record":
+{ Args: { "p_changes": Json,"p_id": string,"p_reason": string,"p_table": string }; Returns: undefined
                            }
           }
           Enums: {
