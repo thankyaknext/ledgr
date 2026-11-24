@@ -197,7 +197,7 @@ declare
 begin
   update public.time_entries t
      set status = 'needs_review',
-         flags = array(select distinct unnest(t.flags || array['open_too_long']))
+         flags = array_append(t.flags, 'open_too_long')
     from public.org_settings s
    where s.organization_id = t.organization_id
      and (p_org is null or t.organization_id = p_org)
@@ -358,14 +358,14 @@ begin
     select count(*) into v_count from public.time_entries t
      where t.organization_id = p_org and t.clock_in_at > now() - interval '30 days'
        and ((t.in_lat = p_lat and t.in_lng = p_lng) or (t.out_lat = p_lat and t.out_lng = p_lng));
-    if v_count >= 2 then v_flags := v_flags || 'identical_coordinates'; end if;
+    if v_count >= 2 then v_flags := array_append(v_flags, 'identical_coordinates'); end if;
 
     -- 2. Suspiciously perfect accuracy (real phones rarely report <= 1 m).
-    if p_accuracy <= 1 then v_flags := v_flags || 'perfect_accuracy'; end if;
+    if p_accuracy <= 1 then v_flags := array_append(v_flags, 'perfect_accuracy'); end if;
 
     -- 3. GPS-grade accuracy but no altitude: real GPS fixes include altitude.
     if p_accuracy < 10 and p_altitude is null and p_altitude_accuracy is null then
-      v_flags := v_flags || 'missing_sensor_fields';
+      v_flags := array_append(v_flags, 'missing_sensor_fields');
     end if;
 
     -- 4. Impossible travel since the user's previous punch.
@@ -380,7 +380,7 @@ begin
       v_km := app.haversine_m(v_prev.lat, v_prev.lng, p_lat, p_lng) / 1000.0;
       v_hours := greatest(extract(epoch from now() - v_prev.at) / 3600.0, 1.0 / 3600.0);
       if v_km > 5 and v_km / v_hours > 250 then
-        v_flags := v_flags || 'impossible_travel';
+        v_flags := array_append(v_flags, 'impossible_travel');
       end if;
     end if;
 
@@ -390,7 +390,7 @@ begin
              exists (select 1 from public.user_devices where organization_id = p_org and user_id = p_user_id)
         into v_known_dev, v_any_dev;
       if not v_known_dev then
-        if v_any_dev then v_flags := v_flags || 'new_device'; end if;
+        if v_any_dev then v_flags := array_append(v_flags, 'new_device'); end if;
         insert into public.user_devices (organization_id, user_id, device_hash, user_agent)
         values (p_org, p_user_id, p_device_hash, left(p_user_agent, 400));
       else
@@ -398,7 +398,7 @@ begin
          where organization_id = p_org and user_id = p_user_id and device_hash = p_device_hash;
       end if;
     else
-      v_flags := v_flags || 'missing_device_id';
+      v_flags := array_append(v_flags, 'missing_device_id');
     end if;
 
     perform set_config('app.actor_id', p_user_id::text, true);

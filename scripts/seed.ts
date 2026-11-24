@@ -50,10 +50,13 @@ function must<T>(res: { data: T; error: { message: string } | null }, what: stri
 const HOUR = 3_600_000;
 const now = Date.now();
 const iso = (ms: number) => new Date(ms).toISOString();
-/** Local shop time (MST, UTC-7) for N days ago at hh:mm. */
+/** Shop-local (America/Edmonton) time N days ago at hh:mm, as epoch ms. */
 function shopTime(daysAgo: number, hh: number, mm = 0): number {
   const d = new Date(now - daysAgo * 24 * HOUR);
-  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hh + 7, mm);
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", year: "numeric", month: "2-digit", day: "2-digit", timeZoneName: "longOffset" }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  const offset = get("timeZoneName").replace("GMT", "") || "+00:00";
+  return Date.parse(`${get("year")}-${get("month")}-${get("day")}T00:00:00${offset}`) + hh * HOUR + mm * 60_000;
 }
 function jitter(meters: number): { lat: number; lng: number } {
   const dLat = ((Math.random() - 0.5) * 2 * meters) / 111_320;
