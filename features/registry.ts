@@ -1,0 +1,100 @@
+import type { LucideIcon } from "lucide-react";
+import { Scissors, Disc3, Boxes, Wrench } from "lucide-react";
+
+/**
+ * Department module registry: the single place departments are registered.
+ *
+ * To add a department module:
+ *   1. Insert a row into public.departments (or add it to app.init_organization).
+ *   2. Create features/<key>/ for its components and server actions.
+ *   3. Create app/(app)/<key>/page.tsx (and sub-routes).
+ *   4. Add an entry below.
+ * The sidebar, mobile menu, dashboard quick actions and /log hub all read from here.
+ */
+export interface DepartmentSection {
+  key: string;
+  label: string;
+  href: string;
+}
+
+export interface DepartmentModule {
+  key: string;
+  name: string;
+  icon: LucideIcon;
+  description: string;
+  basePath: string;
+  /** "active" modules have trackers; "scaffold" modules are being designed. */
+  maturity: "active" | "scaffold";
+  sections: DepartmentSection[];
+  /** Shown on the dashboard and /log hub. The first is the primary log action. */
+  quickActions: { label: string; href: string }[];
+}
+
+export const DEPARTMENT_MODULES: DepartmentModule[] = [
+  {
+    key: "cutter",
+    name: "Cutter",
+    icon: Scissors,
+    description: "Raw stock cut for each job.",
+    basePath: "/cutter",
+    maturity: "active",
+    sections: [
+      { key: "log", label: "Log cuts", href: "/cutter" },
+      { key: "history", label: "History", href: "/cutter/history" },
+    ],
+    quickActions: [{ label: "Log a cut", href: "/cutter" }],
+  },
+  {
+    key: "turning",
+    name: "Turning",
+    icon: Disc3,
+    description: "Pieces, inserts, setups, shims and inspection.",
+    basePath: "/turning",
+    maturity: "active",
+    sections: [
+      { key: "pieces", label: "Pieces", href: "/turning" },
+      { key: "tools", label: "Tools & inserts", href: "/turning/tools" },
+      { key: "setups", label: "Setups", href: "/turning/setups" },
+      { key: "shims", label: "Shims", href: "/turning/shims" },
+      { key: "inspection", label: "Inspection", href: "/turning/inspection" },
+    ],
+    quickActions: [
+      { label: "Log pieces", href: "/turning" },
+      { label: "Change insert", href: "/turning/tools" },
+      { label: "Start setup", href: "/turning/setups/new" },
+      { label: "Inspect", href: "/turning/inspection/new" },
+    ],
+  },
+  {
+    key: "milling",
+    name: "Milling",
+    icon: Boxes,
+    description: "Milling trackers are being designed. Piece logging works today.",
+    basePath: "/milling",
+    maturity: "scaffold",
+    sections: [{ key: "pieces", label: "Pieces", href: "/milling" }],
+    quickActions: [{ label: "Log pieces", href: "/milling" }],
+  },
+  {
+    key: "maintenance",
+    name: "Maintenance",
+    icon: Wrench,
+    description: "Machine maintenance log and history.",
+    basePath: "/maintenance",
+    maturity: "scaffold",
+    sections: [{ key: "log", label: "Maintenance log", href: "/maintenance" }],
+    quickActions: [{ label: "Log maintenance", href: "/maintenance" }],
+  },
+];
+
+export function getDepartmentModule(key: string): DepartmentModule | undefined {
+  return DEPARTMENT_MODULES.find((m) => m.key === key);
+}
+
+/** Modules the user can see, in the organization's order. */
+export function visibleModules(orgDepartmentKeys: string[], myDepartments: string[]): DepartmentModule[] {
+  return orgDepartmentKeys
+    .filter((k) => myDepartments.includes(k))
+    .map((k) => getDepartmentModule(k))
+    .filter((m): m is DepartmentModule => Boolean(m));
+}

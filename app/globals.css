@@ -1,26 +1,170 @@
 @import "tailwindcss";
 
+/*
+ * ShopLedger design tokens. See DESIGN.md.
+ * Every color in the app comes from these variables. To reskin, edit this
+ * block. Dark mode: add a [data-theme="dark"] block redefining the same names.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Surfaces */
+  --sl-canvas: #ffffff;
+  --sl-surface: #f7f6f3; /* sidebar, cards on canvas, table headers */
+  --sl-surface-2: #efede8; /* hover on surface, pressed states */
+  --sl-overlay: rgb(31 30 28 / 0.32);
+
+  /* Lines */
+  --sl-border: #e7e4de; /* decorative 1px lines */
+  --sl-border-strong: #d9d6cf;
+  --sl-input-border: #928e86; /* >= 3:1 against canvas (WCAG 1.4.11) */
+
+  /* Text */
+  --sl-text: #1f1e1c;
+  --sl-text-muted: #6b6862; /* 5.5:1 on canvas */
+  --sl-text-subtle: #8c8981; /* placeholders and decorative only */
+
+  /* Accent (indigo) */
+  --sl-accent: #3e43b0;
+  --sl-accent-hover: #353a9c;
+  --sl-accent-soft: #eeeffb;
+  --sl-accent-fg: #ffffff;
+  --sl-focus: #5b61d6;
+
+  /* Status */
+  --sl-success: #2e7d4f;
+  --sl-success-soft: #edf6f0;
+  --sl-warning: #93600a;
+  --sl-warning-soft: #fbf3e4;
+  --sl-danger: #b3362e;
+  --sl-danger-soft: #fbedeb;
+
+  /* Shape & motion */
+  --sl-radius-sm: 6px;
+  --sl-radius: 8px;
+  --sl-radius-lg: 12px;
+  --sl-shadow-pop: 0 1px 2px rgb(31 30 28 / 0.06), 0 8px 24px rgb(31 30 28 / 0.08);
+  --sl-duration: 120ms;
+
+  /* Layout */
+  --sl-sidebar-w: 248px;
+  --sl-topbar-h: 52px;
+  --sl-tabbar-h: 64px;
+  --sl-touch: 48px;
+
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--sl-canvas);
+  --color-surface: var(--sl-surface);
+  --color-surface-2: var(--sl-surface-2);
+  --color-overlay: var(--sl-overlay);
+  --color-border: var(--sl-border);
+  --color-border-strong: var(--sl-border-strong);
+  --color-input: var(--sl-input-border);
+  --color-text: var(--sl-text);
+  --color-muted: var(--sl-text-muted);
+  --color-subtle: var(--sl-text-subtle);
+  --color-accent: var(--sl-accent);
+  --color-accent-hover: var(--sl-accent-hover);
+  --color-accent-soft: var(--sl-accent-soft);
+  --color-accent-fg: var(--sl-accent-fg);
+  --color-focus: var(--sl-focus);
+  --color-success: var(--sl-success);
+  --color-success-soft: var(--sl-success-soft);
+  --color-warning: var(--sl-warning);
+  --color-warning-soft: var(--sl-warning-soft);
+  --color-danger: var(--sl-danger);
+  --color-danger-soft: var(--sl-danger-soft);
+
+  --radius-sm: var(--sl-radius-sm);
+  --radius-md: var(--sl-radius);
+  --radius-lg: var(--sl-radius-lg);
+  --shadow-pop: var(--sl-shadow-pop);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Type scale (rem / line-height) */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.25rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.625rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--sl-border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--sl-canvas);
+    color: var(--sl-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    font-feature-settings: "cv11", "ss01", "tnum" 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--sl-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+  /* 16px minimum on touch inputs prevents iOS zoom-on-focus. */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+  ::selection {
+    background: var(--sl-accent-soft);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Leaflet: keep map controls on-brand. */
+.leaflet-container {
+  font-family: var(--font-sans);
+  border-radius: var(--sl-radius);
 }
