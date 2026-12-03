@@ -34,12 +34,15 @@ const LATHE_BAY = { lat: 51.65106600144373, lng: -113.87798299312846, half: 35 }
 const MILLING_BAY = { lat: 51.65052607696651, lng: -113.87791535517614, half: 17.5 };
 
 /** The shop's turning department, L1–L21, with models. */
-const LATHES: [string, string][] = [
-  ["L1", "Captain L370"], ["L2", "Captain L370"], ["L3", "Cadet"], ["L4", "Spectrum LB4000 EX"], ["L5", "Spectrum LB4000 EX"],
-  ["L6", "Captain L470"], ["L7", "Captain L470"], ["L8", "Captain L370"], ["L9", "Captain L370"], ["L10", "Captain L470"],
-  ["L11", "Captain L470"], ["L12", "Cadet L1420"], ["L13", "Cadet"], ["L14", "Crown"], ["L15", "LB35 Longbed"],
-  ["L16", "LB35 Shortbed"], ["L17", "Captain L370"], ["L18", "Crown L1060"], ["L19", "Cadet Longbed"], ["L20", "Crown"],
-  ["L21", "Cadet L1420"],
+const LATHES: [string, string, "active" | "retired"][] = [
+  ["L1", "Captain L370", "active"], ["L2", "Captain L370", "active"], ["L3", "Cadet", "active"],
+  ["L4", "LB4000 EX", "active"], ["L5", "LB4000 EX", "active"], ["L6", "Captain L470", "active"],
+  ["L7", "Captain L470", "active"], ["L8", "Captain L370", "active"], ["L9", "Captain L370", "active"],
+  ["L10", "Captain L470", "active"], ["L11", "Captain L470", "active"], ["L12", "Cadet L1420", "active"],
+  ["L13", "Cadet Twin Turret", "active"], ["L14", "Crown", "active"], ["L15", "LB35 Longbed", "active"],
+  ["L16", "LB35 Shortbed", "active"], ["L17", "Captain L370", "active"], ["L18", "Crown L1060", "active"],
+  ["L19", "Cadet Longbed", "retired"], ["L20", "Crown", "active"], ["L21", "Cadet L1420", "active"],
+  ["Manual Lathe", "Manual lathe", "active"],
 ];
 
 type Role = Database["public"]["Enums"]["app_role"];
@@ -146,8 +149,9 @@ async function main() {
     await db
       .from("machines")
       .insert([
-        { organization_id: orgId, department: "saw", name: "Saw 1", machine_type: "Automatic horizontal band saw" },
-        ...LATHES.map(([name, model]) => ({ organization_id: orgId, department: "turning", name, machine_type: model })),
+        { organization_id: orgId, department: "saw", name: "Saw 1", machine_type: "Hyd-Mech SA23" },
+        { organization_id: orgId, department: "saw", name: "Saw 2", machine_type: "Hyd-Mech SA23" },
+        ...LATHES.map(([name, model, status]) => ({ organization_id: orgId, department: "turning", name, machine_type: model, status })),
         { organization_id: orgId, department: "milling", name: "Mill 1", machine_type: "3-axis VMC" },
       ], { defaultToNull: false })
       .select(),
