@@ -47,7 +47,7 @@ Open http://localhost:3000. Seeded accounts for **CSR Machine Inc.** (password `
 | Day Supervisor | Supervisor | `jeffrey.penalba@csrmachine.test` | Saw, Turning, Milling, Maintenance |
 | Machinist | Operator | `justin.brunner@csrmachine.test` | Saw, Turning, Milling |
 
-Seeded work: **WO-1539**, Tryton Tool Services, 100 × *Top Sub* (part number `TOP-SUB`, 4145H MOD), with operations OP1 and OP2. All 100 blanks are cut, and recent OP1/OP2 production is logged by Justin and Jeffrey. The sites are the **Lathe Bay** (square, 140 × 140 m) and the **Milling Bay** (square, 80 × 80 m).
+Seeded work: **WO-1539**, Tryton Tool Services, 100 × *Top Sub* (part number `M016328-01`, 4145H MOD), with operations OP1 and OP2. All 100 blanks are cut, and recent OP1/OP2 production is logged by Justin and Jeffrey. The sites are the **Lathe Bay** (square, 70 × 70 m) and the **Milling Bay** (square, 35 × 35 m).
 
 To clock in from somewhere other than the shop, either temporarily move a site under **Admin → Sites & geofence → Use my current location**, or use browser devtools → Sensors to override your location. Emails sent locally (password reset, invites) appear in Mailpit at http://127.0.0.1:54324.
 

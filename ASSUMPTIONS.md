@@ -54,8 +54,8 @@ Decisions made without blocking on questions. Each is easy to revisit.
 
 ## CSR Machine Inc. (customer data)
 - "Cutter" was renamed **Saw** throughout (department key `saw`, route `/saw`). Migration `20261203000900` moves existing data. Internal names such as `cut_details` and "pieces cut" are unchanged, because a saw cuts.
-- **"Square radius" of 70 m / 40 m** is read as a north-up square with 70 m / 40 m from the centre to each side (140 × 140 m and 80 × 80 m). Squares are a new site shape; admins can switch a site back to a circle in the site editor. Rotated rectangles aren't supported yet.
+- **Site sizes (confirmed):** Lathe Bay is a 70 × 70 m square and Milling Bay a 35 × 35 m square, both north-up. In the data, `radius_m` holds half the side (35 m and 17.5 m). Admins can switch a site to a circle in the site editor. Rotated rectangles aren't supported yet.
 - Titles map to roles: CEO → Owner, Day Supervisor → Supervisor, Machinist → Operator. The title itself is stored as a job title on the membership.
 - Staff emails use the placeholder domain `csrmachine.test`. Replace them with real addresses in Admin → Users before going live (or invite people by email).
-- **Top Sub part number** was not given; the seed uses `TOP-SUB`, editable on the work order page.
+- **Top Sub part number (confirmed):** `M016328-01`.
 - Departments: Justin (Machinist) works Saw, Turning and Milling; Jeffrey (Day Supervisor) has all four.

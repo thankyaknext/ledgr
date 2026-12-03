@@ -9,7 +9,7 @@ test("machinist logs a saw cut with raw stock dimensions in under 20 seconds", a
   // The last job is pre-filled; switch to another job with the search-as-you-type picker.
   await page.getByRole("button", { name: /^Job:/ }).click();
   await page.getByRole("combobox").fill("TOP");
-  await page.getByRole("option", { name: /WO-1539 · TOP-SUB/ }).click();
+  await page.getByRole("option", { name: /WO-1539 · M016328-01/ }).click();
   await page.getByRole("radio", { name: "Round bar" }).check({ force: true });
   await page.getByLabel(/^Diameter/).fill("6.75");
   await page.getByLabel(/^Length/).fill("25-1/4");
@@ -23,7 +23,7 @@ test("machinist logs a saw cut with raw stock dimensions in under 20 seconds", a
 test("machinist logs OP1 pieces and the OP1 counter goes up", async ({ page }) => {
   await signIn(page, "justin.brunner");
   await page.goto("/turning");
-  await expect(page.getByRole("button", { name: /Job: WO-1539 · TOP-SUB/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Job: WO-1539 · M016328-01/ })).toBeVisible();
   const op1 = page.getByRole("radio", { name: /OP1/ });
   await op1.check({ force: true });
   const before = Number(/(\d+) \/ 100 done/.exec((await page.locator("label").filter({ has: op1 }).textContent()) ?? "")?.[1]);
@@ -51,7 +51,7 @@ test("out-of-tolerance measurement needs a note and is flagged red", async ({ pa
 test("setup reuse: one tap clones the last setup for the part", async ({ page }) => {
   await signIn(page, "justin.brunner");
   await page.goto("/turning/setups/new");
-  await expect(page.getByText(/Last setup used for TOP-SUB/)).toBeVisible();
+  await expect(page.getByText(/Last setup used for M016328-01/)).toBeVisible();
   await page.getByRole("button", { name: "Reuse this setup" }).click();
   await expect(page).toHaveURL(/\/turning\/setups\/[0-9a-f-]{36}/);
   await expect(page.getByLabel("Program")).toHaveValue(/^O15(39|40)$/);

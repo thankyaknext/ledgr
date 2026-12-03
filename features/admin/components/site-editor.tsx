@@ -115,26 +115,34 @@ export function SiteEditor({ initial, orgMaxAccuracy }: { initial: SiteEditorVal
             ))}
           </div>
         </fieldset>
-        <Field
-          label={v.shape === "square" ? "Half-width" : "Radius"}
-          htmlFor="radius"
-          hint={v.shape === "square" ? `Pin to each side. The square is ${v.radius_m * 2} × ${v.radius_m * 2} m, north-up.` : "How far from the pin people can clock in."}
-          error={errors.radius_m}
-        >
-          <div className="space-y-2">
-            <input
-              type="range"
-              min={10}
-              max={1000}
-              step={5}
-              value={Math.min(1000, v.radius_m)}
-              onChange={(e) => setV({ ...v, radius_m: Number(e.target.value) })}
-              className="h-11 w-full accent-[var(--sl-accent)]"
-              aria-label="Radius in metres"
-            />
-            <NumberInput id="radius" integer unit="m" value={String(v.radius_m)} onChange={(e) => setV({ ...v, radius_m: Number(e.target.value.replace(/\D/g, "")) || 0 })} />
-          </div>
-        </Field>
+        {(() => {
+          // Squares are entered by side length (what people measure); stored as half the side.
+          const square = v.shape === "square";
+          const shown = square ? v.radius_m * 2 : v.radius_m;
+          const setShown = (n: number) => setV({ ...v, radius_m: square ? n / 2 : n });
+          return (
+            <Field
+              label={square ? "Side length" : "Radius"}
+              htmlFor="radius"
+              hint={square ? `The square is ${shown} × ${shown} m, north-up, centred on the pin.` : "How far from the pin people can clock in."}
+              error={errors.radius_m}
+            >
+              <div className="space-y-2">
+                <input
+                  type="range"
+                  min={square ? 20 : 10}
+                  max={square ? 2000 : 1000}
+                  step={5}
+                  value={Math.min(square ? 2000 : 1000, shown)}
+                  onChange={(e) => setShown(Number(e.target.value))}
+                  className="h-11 w-full accent-[var(--sl-accent)]"
+                  aria-label={square ? "Side length in metres" : "Radius in metres"}
+                />
+                <NumberInput id="radius" integer unit="m" value={String(shown)} onChange={(e) => setShown(Number(e.target.value.replace(/\D/g, "")) || 0)} />
+              </div>
+            </Field>
+          );
+        })()}
         <Field label="Max GPS accuracy" htmlFor="maxacc" hint={`Leave blank to use the organization default (${orgMaxAccuracy} m).`} error={errors.max_accuracy_m}>
           <NumberInput
             id="maxacc"

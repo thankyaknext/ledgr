@@ -29,9 +29,9 @@ const ORG = { name: "CSR Machine Inc.", slug: "csr-machine" };
 const OLD_SLUGS = ["northgate-demo"];
 const OLD_DOMAINS = ["demo.shopledger.test"];
 
-// The two bays. "radius" is the half-width of a north-up square (centre to each side).
-const LATHE_BAY = { lat: 51.65106600144373, lng: -113.87798299312846, half: 70 };
-const MILLING_BAY = { lat: 51.65052607696651, lng: -113.87791535517614, half: 40 };
+// The two bays: north-up squares. "half" = centre to each side (Lathe 70 x 70 m, Milling 35 x 35 m).
+const LATHE_BAY = { lat: 51.65106600144373, lng: -113.87798299312846, half: 35 };
+const MILLING_BAY = { lat: 51.65052607696651, lng: -113.87791535517614, half: 17.5 };
 
 type Role = Database["public"]["Enums"]["app_role"];
 const PEOPLE: { key: string; email: string; name: string; title: string; role: Role; departments: string[] }[] = [
@@ -159,7 +159,7 @@ async function main() {
   const part = must(
     await db
       .from("parts")
-      .insert({ organization_id: orgId, work_order_id: wo.id, name: "Top Sub", part_number: "TOP-SUB", material: "4145H MOD", operations: ["OP1", "OP2"] })
+      .insert({ organization_id: orgId, work_order_id: wo.id, name: "Top Sub", part_number: "M016328-01", material: "4145H MOD", operations: ["OP1", "OP2"] })
       .select()
       .single(),
     "part",
@@ -197,7 +197,7 @@ async function main() {
     await db
       .from("setups")
       .insert({
-        organization_id: orgId, part_id: part.id, work_order_id: wo.id, machine_id: M["Lathe 1"]!, part_number: "TOP-SUB", operation: "OP1",
+        organization_id: orgId, part_id: part.id, work_order_id: wo.id, machine_id: M["Lathe 1"]!, part_number: "M016328-01", operation: "OP1",
         setup_date: iso(shopTime(5, 8)).slice(0, 10), set_up_by: U("justin"), started_at: iso(shopTime(5, 8, 0)), ended_at: iso(shopTime(5, 9, 25)),
         chuck: "15 in 3-jaw hydraulic", jaw_type: "Soft jaws", jaw_bore_size: 6.75, tailstock: false, steady_rest: true, stick_out: 14.5,
         stop_position: "Spider stop, Z-14.500", program_name: "O1539", program_revision: "A", tool_layout: op1Layout,
@@ -211,7 +211,7 @@ async function main() {
     await db
       .from("setups")
       .insert({
-        organization_id: orgId, part_id: part.id, work_order_id: wo.id, machine_id: M["Lathe 2"]!, part_number: "TOP-SUB", operation: "OP2",
+        organization_id: orgId, part_id: part.id, work_order_id: wo.id, machine_id: M["Lathe 2"]!, part_number: "M016328-01", operation: "OP2",
         setup_date: iso(shopTime(3, 7)).slice(0, 10), set_up_by: U("jeffrey"), started_at: iso(shopTime(3, 7, 0)), ended_at: iso(shopTime(3, 8, 10)),
         chuck: "15 in 3-jaw hydraulic", jaw_type: "Soft jaws bored to 6.500", jaw_bore_size: 6.5, tailstock: false, steady_rest: true, stick_out: 12.0,
         stop_position: "Locate on OP1 shoulder", program_name: "O1540", program_revision: "A",
@@ -314,10 +314,10 @@ async function main() {
     await db
       .from("inspection_characteristics")
       .insert([
-        { organization_id: orgId, part_number: "TOP-SUB", balloon: "1", name: "Body OD", nominal: 6.5, lower_tol: -0.01, upper_tol: 0.01, instrument: "micrometer", is_first_run: true, is_tight_tolerance: true, check_every_n: 20, sort_order: 1 },
-        { organization_id: orgId, part_number: "TOP-SUB", balloon: "2", name: "Bore ID", nominal: 2.812, lower_tol: 0, upper_tol: 0.015, instrument: "bore gauge", is_first_run: true, is_tight_tolerance: true, check_every_n: 10, sort_order: 2 },
-        { organization_id: orgId, part_number: "TOP-SUB", balloon: "3", name: "Overall length", nominal: 24, lower_tol: -0.03, upper_tol: 0.03, instrument: "caliper", is_first_run: true, is_tight_tolerance: false, sort_order: 3 },
-        { organization_id: orgId, part_number: "TOP-SUB", balloon: "4", name: "Box counterbore", nominal: 5.234, lower_tol: -0.005, upper_tol: 0.005, instrument: "bore gauge", is_first_run: true, is_tight_tolerance: false, sort_order: 4 },
+        { organization_id: orgId, part_number: "M016328-01", balloon: "1", name: "Body OD", nominal: 6.5, lower_tol: -0.01, upper_tol: 0.01, instrument: "micrometer", is_first_run: true, is_tight_tolerance: true, check_every_n: 20, sort_order: 1 },
+        { organization_id: orgId, part_number: "M016328-01", balloon: "2", name: "Bore ID", nominal: 2.812, lower_tol: 0, upper_tol: 0.015, instrument: "bore gauge", is_first_run: true, is_tight_tolerance: true, check_every_n: 10, sort_order: 2 },
+        { organization_id: orgId, part_number: "M016328-01", balloon: "3", name: "Overall length", nominal: 24, lower_tol: -0.03, upper_tol: 0.03, instrument: "caliper", is_first_run: true, is_tight_tolerance: false, sort_order: 3 },
+        { organization_id: orgId, part_number: "M016328-01", balloon: "4", name: "Box counterbore", nominal: 5.234, lower_tol: -0.005, upper_tol: 0.005, instrument: "bore gauge", is_first_run: true, is_tight_tolerance: false, sort_order: 4 },
       ], { defaultToNull: false })
       .select(),
     "characteristics",
@@ -370,8 +370,8 @@ async function main() {
     if (!weekday(d)) continue;
     for (const who of Object.keys(shifts)) {
       const [ih, im, oh, om] = shifts[who]!;
-      const pIn = jitter(LATHE_BAY, 35);
-      const pOut = jitter(LATHE_BAY, 35);
+      const pIn = jitter(LATHE_BAY, 20);
+      const pOut = jitter(LATHE_BAY, 20);
       if (who === "justin" && d === 6) {
         // Flagged for review: an unknown phone reporting a too-perfect position.
         entries.push({
@@ -384,7 +384,7 @@ async function main() {
       entries.push({
         organization_id: orgId, user_id: U(who), site_id: latheSite.id, status: "closed",
         clock_in_at: iso(shopTime(d, ih, im + Math.floor(Math.random() * 10))), clock_out_at: iso(shopTime(d, oh, om + Math.floor(Math.random() * 15))),
-        in_lat: pIn.lat, in_lng: pIn.lng, in_accuracy_m: 6 + Math.round(Math.random() * 18), in_altitude: 1040 + Math.random() * 4, in_distance_m: 10 + Math.random() * 30,
+        in_lat: pIn.lat, in_lng: pIn.lng, in_accuracy_m: 6 + Math.round(Math.random() * 18), in_altitude: 1040 + Math.random() * 4, in_distance_m: 5 + Math.random() * 20,
         in_user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148", in_device_hash: device(who),
         out_site_id: latheSite.id, out_lat: pOut.lat, out_lng: pOut.lng, out_accuracy_m: 8 + Math.round(Math.random() * 15), out_altitude: 1041, out_distance_m: 20,
         out_user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148", out_device_hash: device(who),
@@ -393,7 +393,7 @@ async function main() {
   }
   // Justin and Jeffrey are on the clock now; Robert is not.
   for (const who of ["justin", "jeffrey"]) {
-    const p = jitter(LATHE_BAY, 30);
+    const p = jitter(LATHE_BAY, 15);
     entries.push({
       organization_id: orgId, user_id: U(who), site_id: latheSite.id, status: "open", clock_in_at: iso(Math.min(now - HOUR, shopTime(0, 6, 40))),
       in_lat: p.lat, in_lng: p.lng, in_accuracy_m: 11, in_altitude: 1041, in_distance_m: 25,
