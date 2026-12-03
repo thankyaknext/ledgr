@@ -46,7 +46,7 @@ export async function DepartmentLogPage({
         <Card>
           <CardHeader><CardTitle>{withCut ? "Log a cut" : "Log pieces"}</CardTitle></CardHeader>
           <CardContent>
-            <ProductionLogForm department={department} machines={machines} recent={recent} last={last} withCut={withCut} withSetup={withSetup} checkedMachineIds={checks ? [...checks.keys()] : undefined} />
+            <ProductionLogForm department={department} machines={machines} recent={recent} last={last} withCut={withCut} withSetup={withSetup} checkedMachineIds={checks ? [...checks.values()].filter((c) => !c.blocked).map((c) => c.machineId) : undefined} blockedMachineIds={checks ? [...checks.values()].filter((c) => c.blocked).map((c) => c.machineId) : undefined} />
           </CardContent>
         </Card>
         <div>

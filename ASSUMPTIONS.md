@@ -62,6 +62,6 @@ Decisions made without blocking on questions. Each is easy to revisit.
 
 ## Daily machine checklist
 - Applies to **turning** machines (from the shop's lathe sheet). The checks are the sheet's columns. Each answer is OK, topped up/fixed, or problem; a problem needs a note.
-- "Necessary" is enforced in the database: pieces can't be logged on a lathe until that day's checklist (the shop's local date) is signed. A checklist with a reported problem still counts as done. The machine can run, but supervisors see the problem in red; ask if you'd rather problems block the machine until a supervisor clears it.
+- "Necessary" is enforced in the database: pieces can't be logged on a lathe until that day's checklist (the shop's local date) is signed. A reported problem **blocks the lathe** (confirmed): no pieces can be logged on it until a supervisor (or admin/owner) clears it with a note saying what was done. The clearance is the only change ever allowed to a signed checklist and is recorded in the audit trail.
 - Sign-off = the logged-in operator ticks a confirmation and signs, which records their name and the server time. One checklist per lathe per day; signed checklists can't be edited or deleted.
 - Seeded lathes: Lathe 1 and Lathe 2. The paper sheet has rows for up to 20 lathes; add the rest under Admin → Machines (department Turning) and they appear automatically.

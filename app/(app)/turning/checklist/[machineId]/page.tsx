@@ -8,6 +8,8 @@ import { CHECK_STATUS_LABEL } from "@/features/turning/checklist";
 import { checksForDay, today } from "@/features/turning/checklist-queries";
 import { ChecklistForm } from "@/features/turning/components/checklist-form";
 import { CheckCell } from "@/features/turning/components/check-cell";
+import { ClearCheckButton } from "@/features/turning/components/clear-check-button";
+import { atLeast } from "@/lib/auth/roles";
 
 export const metadata = { title: "Machine checklist" };
 
@@ -25,8 +27,13 @@ export default async function MachineChecklistPage({ params }: { params: Promise
       <PageHeader eyebrow={<Link href="/turning/checklist" className="hover:underline">Daily checklist</Link>} title={`${machine.name} · daily check`} description="Before running the machine, check each item." />
       {check ? (
         <div className="space-y-4">
-          <FormAlert tone={check.hasIssue ? "warning" : "success"} title={check.hasIssue ? "Signed, with a problem reported" : "Checked and signed"}>
+          <FormAlert
+            tone={check.blocked ? "error" : check.hasIssue ? "warning" : "success"}
+            title={check.blocked ? "Blocked: problem reported" : check.hasIssue ? "Problem cleared by a supervisor" : "Checked and signed"}
+          >
             Signed by {check.checkedBy} at {time.format(new Date(check.checkedAt))}.
+            {check.blocked ? " This lathe can't run until a supervisor clears the problem." : null}
+            {check.clearedAt ? ` Cleared by ${check.clearedBy} at ${time.format(new Date(check.clearedAt))}: ${check.clearNote}` : null}
           </FormAlert>
           <ul className="divide-y divide-border rounded-lg border border-border">
             {check.items.map((i) => (
@@ -37,7 +44,11 @@ export default async function MachineChecklistPage({ params }: { params: Promise
             ))}
           </ul>
           {check.notes ? <p className="rounded-md bg-surface p-3 text-sm">{check.notes}</p> : null}
-          <Button asChild size="lg" className="w-full"><Link href="/turning">Log pieces</Link></Button>
+          {check.blocked ? (
+            atLeast(ctx.role, "supervisor") ? <ClearCheckButton checkId={check.id} machineName={machine.name} problem={check.notes} /> : null
+          ) : (
+            <Button asChild size="lg" className="w-full"><Link href="/turning">Log pieces</Link></Button>
+          )}
         </div>
       ) : (
         <ChecklistForm machineId={machine.id} machineName={machine.name} userName={ctx.profile.full_name || ctx.email} />

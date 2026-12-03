@@ -58,25 +58,45 @@ test("setup reuse: one tap clones the last setup for the part", async ({ page })
   await expect(page.getByLabel("Program")).toHaveValue(/^O15(39|40)$/);
 });
 
-test("a lathe can't run until its daily checklist is signed off", async ({ page }) => {
+test("a lathe can't run until its daily checklist is signed off", async ({ page, browser }) => {
   await signIn(page, "justin.brunner");
   await page.goto("/turning");
   await page.getByRole("radio", { name: "Lathe 2" }).check({ force: true }); // not checked yet today
   await expect(page.getByText(/Lathe 2 hasn.t had today.s daily checklist/)).toBeVisible();
   await expect(page.locator("main form button[type=submit]").first()).toBeDisabled();
 
+  // Operator does the checklist and reports a problem.
   await page.getByRole("link", { name: "Do the checklist" }).click();
   await expect(page.getByRole("heading", { name: "Lathe 2 · daily check" })).toBeVisible();
   const sign = page.getByRole("button", { name: "Sign off checklist" });
-  await expect(sign).toBeDisabled();
-  await page.getByRole("radio", { name: "Topped up" }).first().check({ force: true }); // spindle oil topped up
+  await page.getByRole("radio", { name: "Topped up" }).first().check({ force: true });
+  await page.locator("fieldset").filter({ hasText: "Conveyor working" }).getByRole("radio", { name: "Problem" }).check({ force: true });
   await page.getByRole("button", { name: "Mark the rest OK" }).click();
   await page.getByRole("checkbox").check();
+  await expect(sign).toBeDisabled(); // a problem needs a note
+  await page.getByLabel(/Describe the problem/).fill("Conveyor stops in reverse");
   await sign.click();
-  await expect(page.getByText("Checklist signed. Machine is ready to run.")).toBeVisible();
-  await expect(page.getByRole("table")).toContainText("Justin Brunner");
+  await expect(page.getByText(/blocked until a supervisor clears the problem/)).toBeVisible();
 
+  // Blocked on the pieces screen.
   await page.goto("/turning");
+  await page.getByRole("radio", { name: "Lathe 2" }).check({ force: true });
+  await expect(page.getByText(/Lathe 2 has a problem reported on today.s checklist/)).toBeVisible();
+  await expect(page.locator("main form button[type=submit]").first()).toBeDisabled();
+
+  // Supervisor clears it with a note.
+  const supCtx = await browser.newContext();
+  const sup = await supCtx.newPage();
+  await signIn(sup, "jeffrey.penalba");
+  await sup.goto("/turning/checklist");
+  await sup.getByRole("button", { name: "Clear to run" }).click();
+  await sup.getByLabel("What was done?").fill("Reset conveyor overload, tested both directions");
+  await sup.getByRole("dialog").getByRole("button", { name: "Clear to run" }).click();
+  await expect(sup.getByText("Cleared. The lathe can run.")).toBeVisible();
+  await supCtx.close();
+
+  // Now the operator can run it.
+  await page.reload();
   await page.getByRole("radio", { name: "Lathe 2" }).check({ force: true });
   await page.getByRole("radio", { name: /OP2/ }).check({ force: true });
   await page.getByLabel(/^Pieces/).fill("3");

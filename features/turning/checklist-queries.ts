@@ -12,6 +12,11 @@ export interface MachineCheckRow {
   notes: string | null;
   checkedAt: string;
   checkedBy: string;
+  /** A reported problem not yet cleared by a supervisor: the lathe may not run. */
+  blocked: boolean;
+  clearedBy: string | null;
+  clearedAt: string | null;
+  clearNote: string | null;
 }
 
 export function today(ctx: SessionContext): string {
@@ -21,7 +26,7 @@ export function today(ctx: SessionContext): string {
 export async function checksForDay(ctx: SessionContext, day: string): Promise<Map<string, MachineCheckRow>> {
   const { data } = await ctx.supabase
     .from("machine_checks")
-    .select("id, machine_id, check_date, items, has_issue, notes, checked_at, profiles:profiles!machine_checks_checked_by_fkey(full_name)")
+    .select("id, machine_id, check_date, items, has_issue, notes, checked_at, cleared_at, clear_note, profiles:profiles!machine_checks_checked_by_fkey(full_name), clearer:profiles!machine_checks_cleared_by_fkey(full_name)")
     .eq("organization_id", ctx.org.id)
     .eq("check_date", day);
   return new Map(
@@ -36,6 +41,10 @@ export async function checksForDay(ctx: SessionContext, day: string): Promise<Ma
         notes: c.notes,
         checkedAt: c.checked_at,
         checkedBy: c.profiles?.full_name ?? "Unknown",
+        blocked: Boolean(c.has_issue) && !c.cleared_at,
+        clearedBy: c.clearer?.full_name ?? null,
+        clearedAt: c.cleared_at,
+        clearNote: c.clear_note,
       },
     ]),
   );

@@ -96,6 +96,7 @@ export function ProductionLogForm({
   unitLabel = "in",
   initialJob,
   checkedMachineIds,
+  blockedMachineIds,
 }: {
   department: string;
   machines: { id: string; name: string; status: string }[];
@@ -107,6 +108,8 @@ export function ProductionLogForm({
   initialJob?: JobOption | null;
   /** When set (turning), machines must have today's signed checklist before pieces can be logged. */
   checkedMachineIds?: string[];
+  /** Machines with a problem on today's checklist that a supervisor hasn't cleared. */
+  blockedMachineIds?: string[];
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -205,7 +208,8 @@ export function ProductionLogForm({
   }
 
   const selectedMachine = machines.find((m) => m.id === machineId);
-  const needsCheck = Boolean(checkedMachineIds && machineId && !checkedMachineIds.includes(machineId));
+  const isBlocked = Boolean(blockedMachineIds && machineId && blockedMachineIds.includes(machineId));
+  const needsCheck = Boolean(checkedMachineIds && machineId && !isBlocked && !checkedMachineIds.includes(machineId));
   const stepPieces = (d: number) => setPieces((p) => String(Math.max(1, (Number(p) || 0) + d)));
   const required = progress?.required ?? job?.quantity ?? 0;
   const selectedOp = operations.find((o) => o.operation === operation);
@@ -285,6 +289,17 @@ export function ProductionLogForm({
 
       {checkedMachineIds && !machineId ? (
         <p className="text-sm text-muted">Choose the lathe you are running.</p>
+      ) : null}
+      {isBlocked ? (
+        <div className="flex flex-col gap-3 rounded-md border border-danger/40 bg-danger-soft px-3 py-3 text-sm text-danger sm:flex-row sm:items-center sm:justify-between" role="alert">
+          <div className="flex items-start gap-2">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>{selectedMachine?.name ?? "This machine"} has a problem reported on today&apos;s checklist. It can&apos;t run until a supervisor clears it.</span>
+          </div>
+          <Button asChild size="sm" variant="secondary" className="shrink-0">
+            <Link href={`/turning/checklist/${machineId}`}>View problem</Link>
+          </Button>
+        </div>
       ) : null}
       {needsCheck ? (
         <div className="flex flex-col gap-3 rounded-md border border-warning/40 bg-warning-soft px-3 py-3 text-sm text-warning sm:flex-row sm:items-center sm:justify-between" role="alert">
@@ -385,7 +400,7 @@ export function ProductionLogForm({
       )}
 
       <div className="flex flex-col gap-2 sm:flex-row-reverse">
-        <Button type="submit" size="xl" className="w-full sm:flex-1" loading={pending} disabled={needsCheck || Boolean(checkedMachineIds && !machineId)}>
+        <Button type="submit" size="xl" className="w-full sm:flex-1" loading={pending} disabled={needsCheck || isBlocked || Boolean(checkedMachineIds && !machineId)}>
           {pieces ? `Log ${pieces} ${pieces === "1" ? "piece" : "pieces"}` : "Log pieces"}
         </Button>
         {last ? (

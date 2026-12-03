@@ -30,5 +30,20 @@ export async function signOffChecklist(input: unknown): Promise<ActionResult> {
   revalidatePath("/turning", "layout");
   revalidatePath("/dashboard");
   const issues = items.filter((i) => i.status === "issue").length;
-  return ok(undefined, issues ? `Checklist signed with ${issues} problem${issues === 1 ? "" : "s"} reported. Tell your supervisor.` : "Checklist signed. Machine is ready to run.");
+  return ok(
+    undefined,
+    issues
+      ? `Checklist signed. The lathe is blocked until a supervisor clears the problem${issues === 1 ? "" : "s"}. Tell your supervisor.`
+      : "Checklist signed. Machine is ready to run.",
+  );
+}
+
+export async function clearMachineCheck(checkId: string, note: string): Promise<ActionResult> {
+  const ctx = await requireSession("supervisor");
+  if (!note || note.trim().length < 3) return fail("Say what was done before clearing the machine.");
+  const { error } = await ctx.supabase.rpc("clear_machine_check", { p_check: checkId, p_note: note.trim() });
+  if (error) return fail(friendlyDbError(error));
+  revalidatePath("/turning", "layout");
+  revalidatePath("/dashboard");
+  return ok(undefined, "Cleared. The lathe can run.");
 }

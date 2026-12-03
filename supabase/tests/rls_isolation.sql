@@ -287,6 +287,35 @@ begin
     exception when others then null;
     end;
   end;
+  -- A reported problem blocks the lathe until a supervisor clears it.
+  perform pg_temp.as_superuser();
+  declare m3 uuid; c3 uuid;
+  begin
+    insert into public.machines (organization_id, department, name) values (oa, 'turning', 'Lathe with a problem') returning id into m3;
+    insert into public.machine_checks (organization_id, machine_id, check_date, items, notes, checked_by)
+      values (oa, m3, app.org_today(oa), '[{"key":"conveyor","label":"Conveyor","status":"issue"}]', 'Conveyor jammed', uo) returning id into c3;
+    perform pg_temp.as_user(uo);
+    begin
+      insert into public.production_logs (organization_id, department, user_id, work_order_id, part_id, machine_id, pieces) values (oa, 'turning', uo, wa, pa, m3, 1);
+      failures := failures || 'clearance: pieces logged on a lathe with an uncleared problem'::text;
+    exception when others then null;
+    end;
+    begin
+      perform public.clear_machine_check(c3, 'operator says fine');
+      failures := failures || 'clearance: an operator cleared a problem'::text;
+    exception when others then null;
+    end;
+    perform pg_temp.as_superuser();
+    update public.memberships set active = true where user_id = ua and organization_id = oa;
+    perform pg_temp.as_user(ua); -- admin of A
+    perform public.clear_machine_check(c3, 'Fuse replaced, tested');
+    perform pg_temp.as_user(uo);
+    begin
+      insert into public.production_logs (organization_id, department, user_id, work_order_id, part_id, machine_id, pieces) values (oa, 'turning', uo, wa, pa, m3, 1);
+    exception when others then
+      failures := failures || ('clearance: still blocked after a supervisor cleared it: ' || sqlerrm)::text;
+    end;
+  end;
   select count(*) into n from public.org_secrets;
   if n <> 0 then failures := failures || 'roles: presence secret readable'::text; end if;
 

@@ -313,7 +313,8 @@ async function main() {
       items: checkItems(d === 4 ? { coolant: "fixed" } : {}), notes: d === 4 ? "Coolant topped up, concentration 7%." : null });
     checks.push({ organization_id: orgId, machine_id: M["Lathe 2"]!, check_date: localDate(d), checked_by: U("jeffrey"), checked_at: iso(shopTime(d, 6, 40)),
       items: checkItems(d === 2 ? { slides: "issue" } : d === 5 ? { waylube: "fixed" } : {}),
-      notes: d === 2 ? "Steady rest roller noisy, booked repair." : d === 5 ? "Way lube reservoir was low." : null });
+      notes: d === 2 ? "Steady rest roller noisy, booked repair." : d === 5 ? "Way lube reservoir was low." : null,
+      ...(d === 2 ? { cleared_by: U("jeffrey"), cleared_at: iso(shopTime(d, 7, 35)), clear_note: "Replaced steady rest roller bearing, ran test part OK." } : {}) });
   }
   // Today: Lathe 1 is checked, Lathe 2 still needs its check before anyone runs it.
   checks.push({ organization_id: orgId, machine_id: M["Lathe 1"]!, check_date: localDate(0), checked_by: U("justin"), checked_at: iso(shopTime(0, 6, 50)), items: checkItems() });

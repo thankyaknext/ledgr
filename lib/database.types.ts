@@ -331,19 +331,25 @@ isOneToOne: false
                   ]
                 },"machine_checks": {
                   Row: {
-                    "check_date": string,"checked_at": string,"checked_by": string,"created_at": string,"has_issue": boolean | null,"id": string,"idempotency_key": string | null,"items": NonNullable<Json>,"machine_id": string,"notes": string | null,"organization_id": string
+                    "check_date": string,"checked_at": string,"checked_by": string,"clear_note": string | null,"cleared_at": string | null,"cleared_by": string | null,"created_at": string,"has_issue": boolean | null,"id": string,"idempotency_key": string | null,"items": NonNullable<Json>,"machine_id": string,"notes": string | null,"organization_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "check_date": string,"checked_at"?: string,"checked_by"?: string,"created_at"?: string,"has_issue"?: never,"id"?: string,"idempotency_key"?: string | null,"items": NonNullable<Json>,"machine_id": string,"notes"?: string | null,"organization_id": string
+                    "check_date": string,"checked_at"?: string,"checked_by"?: string,"clear_note"?: string | null,"cleared_at"?: string | null,"cleared_by"?: string | null,"created_at"?: string,"has_issue"?: never,"id"?: string,"idempotency_key"?: string | null,"items": NonNullable<Json>,"machine_id": string,"notes"?: string | null,"organization_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "check_date"?: string,"checked_at"?: string,"checked_by"?: string,"created_at"?: string,"has_issue"?: never,"id"?: string,"idempotency_key"?: string | null,"items"?: NonNullable<Json>,"machine_id"?: string,"notes"?: string | null,"organization_id"?: string
+                    "check_date"?: string,"checked_at"?: string,"checked_by"?: string,"clear_note"?: string | null,"cleared_at"?: string | null,"cleared_by"?: string | null,"created_at"?: string,"has_issue"?: never,"id"?: string,"idempotency_key"?: string | null,"items"?: NonNullable<Json>,"machine_id"?: string,"notes"?: string | null,"organization_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
       foreignKeyName: "machine_checks_checked_by_fkey"
       columns: ["checked_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "machine_checks_cleared_by_fkey"
+      columns: ["cleared_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -1233,6 +1239,9 @@ isOneToOne: false
                            },
 "clear_auth_failures":
 { Args: { "p_key_hash": string }; Returns: undefined
+                           },
+"clear_machine_check":
+{ Args: { "p_check": string,"p_note": string }; Returns: undefined
                            },
 "clock_punch":
 { Args: { "p_accuracy": number,"p_action": string,"p_altitude": number,"p_altitude_accuracy": number,"p_device_hash": string,"p_heading": number,"p_idempotency_key": string,"p_ip": unknown,"p_lat": number,"p_lng": number,"p_org": string,"p_presence_code": string,"p_speed": number,"p_user_agent": string,"p_user_id": string }; Returns: Json

@@ -34,7 +34,8 @@ Turning a person's **Active** switch off removes access at once, even if they ar
 ## 4. Daily lathe checklist
 - Before running a lathe, the operator opens **Turning → Daily checklist**, answers each check (spindle oil, hydraulic oil, coolant, way lube, conveyor, slides, lights) as OK, topped up/fixed, or problem, confirms they checked it themselves, and signs off. A problem needs a note.
 - **Pieces can't be logged on a lathe until today's checklist is signed.** The pieces screen shows a "Do the checklist" button if it's missing.
-- Signed checklists can't be edited or deleted. The **daily sheet** on the same page shows every lathe for any day, like the paper sheet. Supervisors see "Daily lathe checks: X of Y done" on the dashboard, in red when a problem was reported.
+- **A reported problem blocks the lathe.** The lathe shows as *Blocked* until a supervisor opens the checklist, taps **Clear to run** and writes what was done. Their name, the time and the note are recorded.
+- Signed checklists can't be edited or deleted. The **daily sheet** on the same page shows every lathe for any day, like the paper sheet. Supervisors see "Daily lathe checks: X of Y done" on the dashboard, in red when a lathe is blocked by a reported problem.
 - To change the list of checks, edit `features/turning/checklist.ts` (each signed record keeps the labels it was signed with).
 
 ## 5. Edits and history
