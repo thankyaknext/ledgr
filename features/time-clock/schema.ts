@@ -34,6 +34,9 @@ export interface PunchResult {
   flags?: string[];
   at?: string;
   replayed?: boolean;
+  /** Reading looks like a phone's deliberately blurred "approximate" location. */
+  approximate?: boolean;
+  verified_by?: "gps" | "shop_network";
 }
 
 export const correctionSchema = z

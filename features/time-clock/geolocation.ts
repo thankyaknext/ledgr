@@ -74,6 +74,7 @@ export function useLocate(opts: { targetAccuracyM: number; maxWaitMs?: number })
 
     return new Promise<Reading | null>((resolve) => {
       let best: Reading | null = null;
+      let lastImprovedAt = Date.now();
       let done = false;
       const finish = (r: Reading | null, err?: LocateError) => {
         if (done) return;
@@ -89,6 +90,7 @@ export function useLocate(opts: { targetAccuracyM: number; maxWaitMs?: number })
       const watchId = navigator.geolocation.watchPosition(
         (pos) => {
           const r = toReading(pos);
+          if (!best || r.accuracy < best.accuracy * 0.9) lastImprovedAt = Date.now();
           if (!best || r.accuracy < best.accuracy) best = r;
           setState({ status: "locating", accuracy: best.accuracy, elapsedMs: Date.now() - started });
           if (r.accuracy <= targetAccuracyM) finish(r);
@@ -102,6 +104,9 @@ export function useLocate(opts: { targetAccuracyM: number; maxWaitMs?: number })
       );
       const ticker = setInterval(() => {
         setState((s) => (s.status === "locating" ? { ...s, elapsedMs: Date.now() - started } : s));
+        // Stop waiting once the reading has stopped improving (computers and indoor phones plateau);
+        // the server decides whether it is good enough.
+        if (best && Date.now() - started > 5000 && Date.now() - lastImprovedAt > 3500) finish(best);
       }, 500);
       const deadline = setTimeout(() => finish(best), maxWaitMs);
       cleanup.current = () => finish(best);

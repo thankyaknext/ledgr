@@ -15,6 +15,7 @@ export function AntiFraudExplainer() {
           <li>Double punches from repeated taps or bad Wi-Fi.</li>
           <li>Buddy punching from another person&apos;s phone goes unnoticed less often: new devices are flagged.</li>
           <li>With the entrance code on: clocking in without physically seeing the screen at the door.</li>
+          <li>With a trusted shop connection: clocking in from elsewhere with a blurry location. Weak-GPS punches only pass on the shop&apos;s own internet.</li>
         </ul>
       </div>
       <div className="rounded-lg border border-border p-4">

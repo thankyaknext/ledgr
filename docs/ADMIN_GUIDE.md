@@ -27,6 +27,7 @@ Turning a person's **Active** switch off removes access at once, even if they ar
 - **Who's in** shows everyone on the clock now.
 - **Time review** lists flagged entries (with the evidence and a map link) and correction requests. "Looks fine" clears a flag. "Correct" edits times with a required reason. The originals are kept in the history.
 - **Export:** Time review → Export timesheets, or My timesheet → CSV.
+- **Computers and weak GPS:** shop desktops have no GPS, and phones inside the building can be imprecise. From a device on the shop Wi-Fi, open Settings → Clock-in verification and tap **Trust this connection**. After that, punches made on the shop network are accepted even when GPS is weak. If the internet provider changes the shop's address, tap it again; the page shows whether the current connection is trusted.
 - **Stronger checks:** Settings → *Require the rotating entrance code*. Then open **Open entrance screen** on a tablet at the door (signed in as a supervisor). Workers type the 6-digit code or scan the QR code.
 - Read *What this prevents / cannot fully prevent* in Settings. It sets honest expectations about fake-GPS apps.
 

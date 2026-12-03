@@ -25,7 +25,7 @@ export interface SettingsValue {
   departments: { key: string; name: string; enabled: boolean }[];
 }
 
-export function SettingsForm({ initial, isOwner, explainer }: { initial: SettingsValue; isOwner: boolean; explainer: React.ReactNode }) {
+export function SettingsForm({ initial, isOwner, explainer, networks }: { initial: SettingsValue; isOwner: boolean; explainer: React.ReactNode; networks?: React.ReactNode }) {
   const router = useRouter();
   const [v, setV] = React.useState(initial);
   const [error, setError] = React.useState<string | null>(null);
@@ -110,6 +110,7 @@ export function SettingsForm({ initial, isOwner, explainer }: { initial: Setting
               </Button>
             </div>
           </div>
+          {networks}
           {explainer}
         </CardContent>
       </Card>

@@ -12,11 +12,11 @@ import { ReviewActions, RequestDecision } from "@/features/time-clock/components
 export const metadata = { title: "Time review" };
 export const dynamic = "force-dynamic";
 
-function Evidence({ label, lat, lng, acc, dist, ua, ip }: { label: string; lat: number | null; lng: number | null; acc: number | null; dist: number | null; ua: string | null; ip: unknown }) {
+function Evidence({ label, lat, lng, acc, dist, ua, ip, via }: { label: string; lat: number | null; lng: number | null; acc: number | null; dist: number | null; ua: string | null; ip: unknown; via?: string | null }) {
   if (lat === null || lng === null) return null;
   return (
     <div className="min-w-0 text-xs text-muted">
-      <div className="font-medium text-text">{label}</div>
+      <div className="font-medium text-text">{label}{via === "shop_network" ? <span className="ml-1.5 font-normal text-accent">· verified by shop network</span> : null}</div>
       <div className="tabular">
         {lat.toFixed(6)}, {lng.toFixed(6)} · ±{acc !== null ? Math.round(Number(acc)) : "?"} m · {dist !== null ? Math.round(Number(dist)) : "?"} m from site
       </div>
@@ -120,8 +120,8 @@ export default async function ReviewPage() {
                     />
                   </div>
                   <div className="mt-3 grid gap-3 border-t border-border pt-3 sm:grid-cols-2">
-                    <Evidence label="Clock in" lat={e.in_lat} lng={e.in_lng} acc={e.in_accuracy_m} dist={e.in_distance_m} ua={e.in_user_agent} ip={e.in_ip} />
-                    <Evidence label="Clock out" lat={e.out_lat} lng={e.out_lng} acc={e.out_accuracy_m} dist={e.out_distance_m} ua={e.out_user_agent} ip={e.out_ip} />
+                    <Evidence label="Clock in" lat={e.in_lat} lng={e.in_lng} acc={e.in_accuracy_m} dist={e.in_distance_m} ua={e.in_user_agent} ip={e.in_ip} via={e.in_verified_by} />
+                    <Evidence label="Clock out" lat={e.out_lat} lng={e.out_lng} acc={e.out_accuracy_m} dist={e.out_distance_m} ua={e.out_user_agent} ip={e.out_ip} via={e.out_verified_by} />
                   </div>
                   <ul className="mt-2 space-y-0.5 text-xs text-muted">
                     {e.flags.map((f) => (FLAG_LABELS[f] ? <li key={f}>• {FLAG_LABELS[f]!.detail}</li> : null))}

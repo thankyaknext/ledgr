@@ -167,8 +167,12 @@ How it works:
    - more than 250 km/h of travel between punches
    - an unregistered device
    - an entry left open past the limit (default 16 h)
-6. Optional **rotating entrance code**: a 6-digit TOTP-style code shown on `/kiosk` (and as a QR code) must be entered with each punch.
-7. Rate limit: 6 attempts per minute per user. Idempotency keys stop double punches.
+6. Optional **trusted shop connection** (Settings → Clock-in verification → Trust this connection):
+   - When GPS is too weak (desktop PCs have none; phones struggle inside steel buildings), a punch is still accepted if it arrives from the shop's own public internet address **and** the rough reading could be the site (the uncertainty circle reaches the site).
+   - IPv4 is trusted as a single address; IPv6 as the /64 prefix, because every phone on the same Wi-Fi gets its own IPv6 address.
+   - Each entry records `in_verified_by` / `out_verified_by` (`gps` or `shop_network`), shown in the review queue.
+7. Optional **rotating entrance code**: a 6-digit TOTP-style code shown on `/kiosk` (and as a QR code) must be entered with each punch.
+8. Rate limit: 6 attempts per minute per user. Idempotency keys stop double punches.
 
 **Plain-language expectations:**
 - This stops casual fraud: clocking in from home, from the road, or with a changed phone clock.

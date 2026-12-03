@@ -32,3 +32,22 @@ test("supervisor sees flagged entries in the review queue", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "Time review" })).toBeVisible();
   await expect(page.getByText("Too-perfect accuracy").first()).toBeVisible();
 });
+
+test("shop desktop without GPS can clock in once the shop connection is trusted", async ({ page, context }) => {
+  await signIn(page, "robert.katana");
+  // Desktop-style reading: right place, but ±500 m.
+  await setLocation(context, SHOP.latitude, SHOP.longitude, 500);
+  await page.goto("/clock");
+  await page.getByRole("button", { name: "Clock in" }).click();
+  const card = page.locator("section[aria-labelledby=clock-heading]");
+  await expect(card).toContainText(/too imprecise/, { timeout: 25_000 });
+
+  await page.goto("/admin/settings");
+  await page.getByRole("button", { name: "Trust this connection" }).click();
+  await expect(page.getByText("Trusted", { exact: true })).toBeVisible();
+
+  await page.goto("/clock");
+  await page.getByRole("button", { name: "Clock in" }).click();
+  await expect(page.getByText(/Clocked in at Lathe Bay \(verified by shop network\)/)).toBeVisible({ timeout: 25_000 });
+  await expect(page.locator("#clock-heading")).toHaveText("Clocked in");
+});

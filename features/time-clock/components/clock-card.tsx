@@ -59,6 +59,55 @@ function PermissionHelp() {
   );
 }
 
+function isMobileDevice(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+}
+
+/** What to do when the reading is too imprecise, for the device in hand. */
+function PrecisionHelp({ approximate }: { approximate: boolean }) {
+  const [mobile, setMobile] = React.useState<boolean | null>(null);
+  React.useEffect(() => setMobile(isMobileDevice()), []);
+  if (mobile === null) return null;
+  if (!mobile) {
+    return (
+      <div className="mt-2 rounded-md border border-border bg-canvas px-3 py-2.5 text-sm">
+        <div className="font-medium">This computer has no GPS</div>
+        <p className="mt-1 text-muted">
+          Computers can only estimate their location from Wi-Fi, often hundreds of metres off. Clock in on your phone instead,
+          or ask an admin to trust the shop&apos;s internet connection (Settings → Clock-in verification) so punches from the
+          shop network are accepted.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <details className="mt-2 rounded-md border border-border bg-canvas px-3 py-2 text-sm" open={approximate}>
+      <summary className="cursor-pointer py-1 font-medium">{approximate ? "Turn on precise location" : "How to get a better reading"}</summary>
+      <div className="mt-2 space-y-3 pb-1">
+        <div>
+          <div className="font-medium">iPhone / iPad</div>
+          <p className="mt-0.5 text-muted">
+            Settings → Privacy &amp; Security → Location Services → <strong>Safari Websites</strong> → turn on{" "}
+            <strong>Precise Location</strong>.
+          </p>
+        </div>
+        <div>
+          <div className="font-medium">Android</div>
+          <p className="mt-0.5 text-muted">
+            Settings → Location → App location permissions → <strong>Chrome</strong> → turn on{" "}
+            <strong>Use precise location</strong>.
+          </p>
+        </div>
+        <p className="text-muted">
+          Inside a steel building GPS is weak: step near a door or window, connect to the shop Wi-Fi, wait a few seconds, then
+          try again.
+        </p>
+      </div>
+    </details>
+  );
+}
+
 export function ClockCard({ openEntry, maxAccuracyM, presenceCodeEnabled, hasSites, todayMinutesClosed, timezone, compact }: ClockCardProps) {
   const router = useRouter();
   const now = useNow();
@@ -211,6 +260,7 @@ export function ClockCard({ openEntry, maxAccuracyM, presenceCodeEnabled, hasSit
               </span>
             ) : null}
           </FormAlert>
+          {result.code === "poor_accuracy" ? <PrecisionHelp approximate={Boolean(result.approximate)} /> : null}
         </div>
       ) : null}
     </section>

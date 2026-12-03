@@ -3,6 +3,8 @@ import { atLeast } from "@/lib/auth/roles";
 import { PageHeader } from "@/components/ui/page-header";
 import { SettingsForm } from "@/features/admin/components/settings-form";
 import { AntiFraudExplainer } from "@/features/admin/components/anti-fraud-explainer";
+import { TrustedNetworks } from "@/features/admin/components/trusted-networks";
+import { clientIp } from "@/lib/server/request";
 
 export const metadata = { title: "Settings" };
 
@@ -16,6 +18,7 @@ export default async function SettingsPage() {
       <SettingsForm
         isOwner={atLeast(ctx.role, "owner")}
         explainer={<AntiFraudExplainer />}
+        networks={<TrustedNetworks networks={(s.trusted_networks ?? []).map(String)} currentIp={await clientIp()} />}
         initial={{
           orgName: ctx.org.name,
           timezone: s.timezone,
