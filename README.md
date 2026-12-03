@@ -33,7 +33,7 @@ Fill `.env.local` from the output of `npx supabase status -o env` (`API_URL`, `A
 npm run db:fresh
 ```
 
-That resets the database (applies every migration in `supabase/migrations`), regenerates types and seeds demo data.
+That resets the database (applies every migration in `supabase/migrations`) and seeds demo data. Run `npm run db:types` only after changing the schema yourself.
 
 ```bash
 npm run dev
@@ -65,7 +65,7 @@ To clock in from somewhere other than the shop, either temporarily move a site u
 | `npm run db:reset` | Drop and re-apply all migrations (local) |
 | `npm run db:types` | Regenerate `lib/database.types.ts` from the local schema |
 | `npm run db:seed` | (Re)create the demo organization. Safe to re-run; works against hosted Supabase too |
-| `npm run db:fresh` | reset + types + seed |
+| `npm run db:fresh` | reset + seed |
 
 ### Environment variables
 

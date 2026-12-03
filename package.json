@@ -16,7 +16,7 @@
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local --schema public > lib/database.types.ts",
     "db:seed": "tsx scripts/seed.ts",
-    "db:fresh": "npm run db:reset && npm run db:types && npm run db:seed"
+    "db:fresh": "npm run db:reset && npm run db:seed"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
