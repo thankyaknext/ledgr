@@ -3,13 +3,13 @@
 For the owner or admin setting up ShopLedger for a shop.
 
 ## 1. First day
-1. **Add your site** (Admin → Sites & geofence → Add site). Stand in the shop and tap **Use my current location**, or drag the pin onto the building. Size the circle to cover the building and lot. 80–150 m suits most shops. Add the office as a separate site if people clock in there.
+1. **Add your site** (Admin → Sites & geofence → Add site). Stand in the shop and tap **Use my current location**, or drag the pin onto the building. Choose a circle or a square and size it to cover the building and lot. A square's size is the distance from the pin to each side. Add each building as its own site, for example the lathe bay and the milling bay.
 2. **Add machines** (Admin → Machines) in the right department. They appear in the log forms.
 3. **Add lathe tools** (Admin → Tools): station, insert, edges per insert and expected life per edge.
 4. **Invite people** (Admin → Users → Add person): choose a role and departments.
    - *Email invitation* sends a link to set a password.
    - *Temporary password* is for people without email access. Hand it over in person.
-5. **Create work orders and parts** (Work orders → New work order → Add part). Supervisors can do this too.
+5. **Create work orders and parts** (Work orders → New work order → Add part). List the part's operations (e.g. `OP1, OP2`) to get a counter per operation. Supervisors can do this too.
 6. For Turning, set up **inspection plans** per part number (Turning → Inspection → Inspection plans).
 
 ## 2. Roles

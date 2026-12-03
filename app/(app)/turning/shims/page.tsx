@@ -31,7 +31,7 @@ export default async function ShimsPage() {
     <div>
       <PageHeader title="Turning" description="Tool-height and workholding shims, so the same stack can be repeated." />
       <LinkTabs items={mod.sections} active="shims" />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader><CardTitle>Record shims</CardTitle></CardHeader>
           <CardContent><ShimForm machines={machines} tools={tools ?? []} recent={recent} /></CardContent>

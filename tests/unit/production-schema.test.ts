@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { productionLogSchema } from "@/features/production/schema";
 
 const base = {
-  department: "cutter",
+  department: "saw",
   workOrderId: "6d64976c-55fe-4822-8b5f-7a46f4698a61",
   partId: "6d64976c-55fe-4822-8b5f-7a46f4698a62",
   pieces: "12",

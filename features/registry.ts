@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Scissors, Disc3, Boxes, Wrench } from "lucide-react";
+import { Slice, Disc3, Boxes, Wrench } from "lucide-react";
 
 /**
  * Department module registry: the single place departments are registered.
@@ -32,17 +32,17 @@ export interface DepartmentModule {
 
 export const DEPARTMENT_MODULES: DepartmentModule[] = [
   {
-    key: "cutter",
-    name: "Cutter",
-    icon: Scissors,
+    key: "saw",
+    name: "Saw",
+    icon: Slice,
     description: "Raw stock cut for each job.",
-    basePath: "/cutter",
+    basePath: "/saw",
     maturity: "active",
     sections: [
-      { key: "log", label: "Log cuts", href: "/cutter" },
-      { key: "history", label: "History", href: "/cutter/history" },
+      { key: "log", label: "Log cuts", href: "/saw" },
+      { key: "history", label: "History", href: "/saw/history" },
     ],
-    quickActions: [{ label: "Log a cut", href: "/cutter" }],
+    quickActions: [{ label: "Log a cut", href: "/saw" }],
   },
   {
     key: "turning",

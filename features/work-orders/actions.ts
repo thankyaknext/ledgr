@@ -26,7 +26,7 @@ export async function savePart(input: unknown): Promise<ActionResult<{ id: strin
   if (!parsed.success) return fail("Check the highlighted fields.", zodFieldErrors(parsed.error.issues));
   const ctx = await requireSession("supervisor");
   const { id, ...v } = parsed.data;
-  const row = { ...v, revision: v.revision || null, material: v.material || null, quantity: v.quantity ?? null, organization_id: ctx.org.id };
+  const row = { ...v, operations: [...new Set(v.operations)], revision: v.revision || null, material: v.material || null, quantity: v.quantity ?? null, organization_id: ctx.org.id };
   const res = id
     ? await ctx.supabase.from("parts").update(row).eq("id", id).eq("organization_id", ctx.org.id).select("id").single()
     : await ctx.supabase.from("parts").insert(row).select("id").single();

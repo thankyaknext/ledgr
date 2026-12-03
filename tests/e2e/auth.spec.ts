@@ -9,14 +9,14 @@ test("protected pages redirect to sign-in when logged out", async ({ page }) => 
 
 test("wrong password shows a friendly error that does not reveal the account", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("Email").fill("nobody@demo.shopledger.test");
+  await page.getByLabel("Email").fill("nobody@csrmachine.test");
   await page.getByLabel("Password", { exact: true }).fill("not-the-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.locator("form [role=alert]")).toContainText("That email and password do not match");
 });
 
 test("sign in, session survives a refresh, sign out", async ({ page }) => {
-  await signIn(page, "turner");
+  await signIn(page, "justin.brunner");
   await page.reload();
   await expect(page).toHaveURL(/\/dashboard/);
   await page.getByRole("button", { name: "Menu", exact: true }).click();
@@ -30,14 +30,14 @@ test("password reset by email", async ({ page, request }) => {
   const mailpit = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
   await request.delete(`${mailpit}/api/v1/messages`);
   await page.goto("/forgot-password");
-  await page.getByLabel("Email").fill("tech@demo.shopledger.test");
+  await page.getByLabel("Email").fill("robert.katana@csrmachine.test");
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByRole("status")).toContainText("If an account exists");
 
   let link = "";
   await expect(async () => {
     const list = await (await request.get(`${mailpit}/api/v1/messages`)).json();
-    const msg = list.messages?.find((m: { To: { Address: string }[] }) => m.To.some((t) => t.Address === "tech@demo.shopledger.test"));
+    const msg = list.messages?.find((m: { To: { Address: string }[] }) => m.To.some((t) => t.Address === "robert.katana@csrmachine.test"));
     expect(msg).toBeTruthy();
     const body = await (await request.get(`${mailpit}/api/v1/message/${msg.ID}`)).json();
     const match = /href="([^"]+auth\/confirm[^"]+)"/.exec(body.HTML as string);

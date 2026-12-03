@@ -81,6 +81,7 @@ export const productionLogSchema = z.object({
   partId: z.string().uuid("Choose a work order and part."),
   machineId: z.string().uuid().optional().or(z.literal("").transform(() => undefined)),
   setupId: z.string().uuid().optional().or(z.literal("").transform(() => undefined)),
+  operation: z.string().trim().max(20).optional().or(z.literal("").transform(() => undefined)),
   pieces: z.preprocess(
     (v) => (typeof v === "string" ? (v.trim() === "" ? undefined : Number(v)) : v),
     z.number({ message: "Enter how many pieces." }).int("Whole pieces only.").min(1, "At least 1 piece.").max(100_000, "That is a lot of pieces. Check the number."),

@@ -26,5 +26,9 @@ export const partSchema = z.object({
   part_number: z.string().trim().min(1, "Enter the part number.").max(60),
   revision: z.string().trim().max(20).optional(),
   material: z.string().trim().max(80).optional(),
+  operations: z.preprocess(
+    (v) => (typeof v === "string" ? v.split(/[,\s]+/).map((s) => s.trim().toUpperCase()).filter(Boolean) : v),
+    z.array(z.string().max(20)).max(12, "Up to 12 operations."),
+  ),
   quantity: z.preprocess((v) => (v === "" || v === null || v === undefined ? undefined : Number(v)), z.number().int().min(1).max(1_000_000).optional()),
 });

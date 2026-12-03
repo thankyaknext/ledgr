@@ -33,7 +33,7 @@ export default async function MaintenancePage({ searchParams }: { searchParams: 
   return (
     <div>
       <PageHeader title="Maintenance" description="Machine maintenance log. Preventive schedules, work requests and spare parts come later." />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
         <Card className="h-fit">
           <CardHeader><CardTitle>Log maintenance</CardTitle></CardHeader>
           <CardContent>

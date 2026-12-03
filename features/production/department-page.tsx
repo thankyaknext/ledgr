@@ -39,7 +39,7 @@ export async function DepartmentLogPage({
       <PageHeader title={mod.name} description={mod.description} />
       <LinkTabs items={mod.sections.map((s) => ({ key: s.key, label: s.label, href: s.href }))} active={activeTab} />
       {intro}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card>
           <CardHeader><CardTitle>{withCut ? "Log a cut" : "Log pieces"}</CardTitle></CardHeader>
           <CardContent>

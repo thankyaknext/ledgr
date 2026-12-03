@@ -34,6 +34,7 @@ export interface LastEntry {
   job: JobOption;
   machineId: string | null;
   setupId: string | null;
+  operation: string | null;
   pieces: number;
   cut: CutValues | null;
 }
@@ -109,6 +110,7 @@ export function ProductionLogForm({
   const [job, setJob] = React.useState<JobOption | null>(initialJob ?? last?.job ?? null);
   const [machineId, setMachineId] = React.useState<string>(last?.machineId ?? (machines.length === 1 ? machines[0]!.id : ""));
   const [setupId, setSetupId] = React.useState<string>(last?.setupId ?? "");
+  const [operation, setOperation] = React.useState<string>(last?.operation ?? "");
   const [pieces, setPieces] = React.useState<string>("");
   const [notes, setNotes] = React.useState("");
   const [showNotes, setShowNotes] = React.useState(false);
@@ -131,6 +133,16 @@ export function ProductionLogForm({
     if (!progress.setups.some((s) => s.id === setupId)) setSetupId(progress.setups[0]?.id ?? "");
   }, [withSetup, progress, setupId]);
 
+  // Operations (OP1, OP2…) apply to machining departments, not the saw.
+  const operations = React.useMemo(() => (department === "saw" ? [] : (progress?.operations ?? [])), [department, progress?.operations]);
+  React.useEffect(() => {
+    if (operations.length === 0) return;
+    if (!operations.some((o) => o.operation === operation)) {
+      const req = progress?.required ?? 0;
+      setOperation((operations.find((o) => o.pieces < req) ?? operations[0]!).operation);
+    }
+  }, [operations, operation, progress?.required]);
+
   const selectedSetup = progress?.setups.find((s) => s.id === setupId);
 
   function duplicateLast() {
@@ -138,6 +150,7 @@ export function ProductionLogForm({
     setJob(last.job);
     setMachineId(last.machineId ?? "");
     setSetupId(last.setupId ?? "");
+    setOperation(last.operation ?? "");
     setPieces(String(last.pieces));
     if (last.cut) setCut(last.cut);
     toast.message("Filled from your last entry. Check and save.");
@@ -153,6 +166,7 @@ export function ProductionLogForm({
       partId: job?.partId ?? "",
       machineId: machineId || undefined,
       setupId: withSetup ? setupId || undefined : undefined,
+      operation: operations.length ? operation || undefined : undefined,
       pieces,
       notes: notes || undefined,
       idempotencyKey: idemKey.current,
@@ -189,7 +203,8 @@ export function ProductionLogForm({
 
   const stepPieces = (d: number) => setPieces((p) => String(Math.max(1, (Number(p) || 0) + d)));
   const required = progress?.required ?? job?.quantity ?? 0;
-  const done = progress?.departmentTotal ?? 0;
+  const selectedOp = operations.find((o) => o.operation === operation);
+  const done = selectedOp ? selectedOp.pieces : (progress?.departmentTotal ?? 0);
   const machineOptions = machines.filter((m) => m.status !== "retired");
 
   return (
@@ -200,10 +215,31 @@ export function ProductionLogForm({
         <JobPicker id={`${department}-job`} value={job} onChange={setJob} recent={recent} />
       </Field>
 
+      {operations.length > 0 ? (
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-medium">Operation</legend>
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3" role="radiogroup">
+            {operations.map((o) => (
+              <label
+                key={o.operation}
+                className={cn(
+                  "flex min-h-12 cursor-pointer flex-col justify-center rounded-md border px-3 py-1.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
+                  operation === o.operation ? "border-accent bg-accent-soft text-accent" : "border-border-strong hover:bg-surface",
+                )}
+              >
+                <input type="radio" name={`${department}-operation`} value={o.operation} checked={operation === o.operation} onChange={() => setOperation(o.operation)} className="sr-only" />
+                <span className="text-sm font-semibold">{o.operation}</span>
+                <span className="text-xs tabular">{o.pieces} / {required} done</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
+
       {job ? (
         <div className="rounded-md bg-surface px-3 py-2.5">
           <div className="mb-1.5 flex items-baseline justify-between text-sm">
-            <span className="text-muted">{department === "cutter" ? "Cut so far" : "Logged so far"}</span>
+            <span className="text-muted">{department === "saw" ? "Cut so far" : selectedOp ? `${selectedOp.operation} so far` : "Logged so far"}</span>
             <span className="font-semibold tabular">
               {done} / {required}
               {done > required ? <span className="ml-1 text-warning">(+{done - required})</span> : null}
@@ -298,7 +334,7 @@ export function ProductionLogForm({
         </div>
       ) : null}
 
-      <Field label={department === "cutter" ? "Pieces cut" : "Pieces"} htmlFor={`${department}-pieces`} error={errors.pieces} required>
+      <Field label={department === "saw" ? "Pieces cut" : "Pieces"} htmlFor={`${department}-pieces`} error={errors.pieces} required>
         <div className="flex items-stretch gap-2">
           <button type="button" onClick={() => stepPieces(-1)} className="flex size-12 shrink-0 items-center justify-center rounded-md border border-border-strong hover:bg-surface" aria-label="One fewer piece">
             <Minus className="size-5" />

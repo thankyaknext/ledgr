@@ -43,7 +43,7 @@ export function filtersToQuery(f: LogFilters): string {
 }
 
 export const LOG_SELECT =
-  "id, department, pieces, notes, logged_at, user_id, work_order_id, part_id, machine_id, setup_id, updated_at, " +
+  "id, department, operation, pieces, notes, logged_at, user_id, work_order_id, part_id, machine_id, setup_id, updated_at, " +
   "profiles:profiles!production_logs_user_id_fkey(full_name, email), " +
   "work_orders:work_orders!production_logs_organization_id_work_order_id_fkey(number), " +
   "parts:parts!production_logs_organization_id_part_id_fkey(part_number, name), " +
@@ -53,6 +53,7 @@ export const LOG_SELECT =
 export interface LogRow {
   id: string;
   department: string;
+  operation: string | null;
   pieces: number;
   notes: string | null;
   logged_at: string;
@@ -191,6 +192,7 @@ export async function lastEntry(ctx: SessionContext, department: string) {
     },
     machineId: r.machine_id,
     setupId: r.setup_id,
+    operation: r.operation,
     pieces: r.pieces,
     cut: c
       ? {

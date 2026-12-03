@@ -27,13 +27,15 @@ export interface JobProgress {
   cut: number;
   machined: number;
   setups: { id: string; label: string; status: "draft" | "final"; firstRunApproved: boolean }[];
+  /** Operations defined on the part (OP1, OP2…) with pieces logged against each. */
+  operations: { operation: string; pieces: number }[];
   /** Tight-tolerance check reminder (turning only). */
   checkDue: { everyN: number; since: number; characteristics: string[] } | null;
 }
 
 export async function jobProgress(partId: string, department: string): Promise<JobProgress | null> {
   const ctx = await requireSession();
-  const [{ data: prog }, { data: dept }, { data: setups }] = await Promise.all([
+  const [{ data: prog }, { data: dept }, { data: setups }, { data: ops }] = await Promise.all([
     ctx.supabase.from("part_progress").select("*").eq("part_id", partId).maybeSingle(),
     ctx.supabase.from("production_by_department").select("pieces").eq("part_id", partId).eq("department", department).maybeSingle(),
     department === "turning"
@@ -45,6 +47,7 @@ export async function jobProgress(partId: string, department: string): Promise<J
           .order("created_at", { ascending: false })
           .limit(10)
       : Promise.resolve({ data: [] as never[] }),
+    ctx.supabase.from("part_operation_progress").select("operation, pieces, seq").eq("part_id", partId).order("seq"),
   ]);
   if (!prog) return null;
   let checkDue: JobProgress["checkDue"] = null;
@@ -71,6 +74,7 @@ export async function jobProgress(partId: string, department: string): Promise<J
     }
   }
   return {
+    operations: (ops ?? []).map((o) => ({ operation: o.operation ?? "", pieces: o.pieces ?? 0 })),
     checkDue,
     required: prog.quantity_required ?? 0,
     departmentTotal: dept?.pieces ?? 0,

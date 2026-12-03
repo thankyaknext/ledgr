@@ -1,6 +1,6 @@
 # ShopLedger
 
-Shop administration for machining companies: location-verified time clock, and fast shop-floor logging for the Cutter, Turning, Milling and Maintenance departments. Built multi-tenant from day one: every row belongs to an organization, and Postgres Row Level Security keeps organizations fully isolated.
+Shop administration for machining companies: location-verified time clock, and fast shop-floor logging for the Saw, Turning, Milling and Maintenance departments. Built multi-tenant from day one: every row belongs to an organization, and Postgres Row Level Security keeps organizations fully isolated.
 
 The product name lives in one constant: `lib/config.ts → APP_NAME`.
 
@@ -39,20 +39,17 @@ That resets the database (applies every migration in `supabase/migrations`), reg
 npm run dev
 ```
 
-Open http://localhost:3000. Demo accounts (password `Demo!Shop2026`):
+Open http://localhost:3000. Seeded accounts for **CSR Machine Inc.** (password `Demo!Shop2026`):
 
-| Role | Email | Departments |
-|---|---|---|
-| Owner | `owner@demo.shopledger.test` | all |
-| Admin | `admin@demo.shopledger.test` | all |
-| Supervisor | `supervisor@demo.shopledger.test` | Cutter, Turning |
-| Supervisor | `supervisor2@demo.shopledger.test` | Milling, Maintenance |
-| Operator | `cutter@demo.shopledger.test` | Cutter |
-| Operator | `turner@demo.shopledger.test` | Turning |
-| Operator | `turner2@demo.shopledger.test` | Turning, Cutter |
-| Operator | `tech@demo.shopledger.test` | Maintenance, Milling |
+| Title | Role | Email | Departments |
+|---|---|---|---|
+| CEO | Owner | `robert.katana@csrmachine.test` | all |
+| Day Supervisor | Supervisor | `jeffrey.penalba@csrmachine.test` | Saw, Turning, Milling, Maintenance |
+| Machinist | Operator | `justin.brunner@csrmachine.test` | Saw, Turning, Milling |
 
-The demo shop's geofence is in Nisku, Alberta. To clock in from your desk, either edit the "Main Shop" site under **Admin → Sites & geofence → Use my current location**, or use browser devtools → Sensors to override your location. Emails sent locally (password reset, invites) appear in Mailpit at http://127.0.0.1:54324.
+Seeded work: **WO-1539**, Tryton Tool Services, 100 × *Top Sub* (part number `TOP-SUB`, 4145H MOD), with operations OP1 and OP2. All 100 blanks are cut, and recent OP1/OP2 production is logged by Justin and Jeffrey. The sites are the **Lathe Bay** (square, 140 × 140 m) and the **Milling Bay** (square, 80 × 80 m).
+
+To clock in from somewhere other than the shop, either temporarily move a site under **Admin → Sites & geofence → Use my current location**, or use browser devtools → Sensors to override your location. Emails sent locally (password reset, invites) appear in Mailpit at http://127.0.0.1:54324.
 
 **First-run setup (empty database):** with no organizations, `/` redirects to `/setup`, which creates the first organization and its owner. Run `npm run db:reset` without seeding to try it.
 
@@ -64,7 +61,7 @@ The demo shop's geofence is in Nisku, Alberta. To clock in from your desk, eithe
 | `npm run lint`, `npm run typecheck` | ESLint, `tsc --noEmit` |
 | `npm test` | Vitest: unit tests (geofence, tolerance, units, time, CSV, schemas) **and** the RLS suite when a local DB is reachable |
 | `npm run test:rls` | Tenant-isolation SQL suite (`supabase/tests/rls_isolation.sql`) via `psql` |
-| `npm run test:e2e` | Playwright flows (login, reset password, clock in/out inside and outside the fence, log a cut, turning pieces, out-of-tolerance inspection, setup reuse). Needs `npm run build` first; it starts `npm run start` and reseeds the DB |
+| `npm run test:e2e` | Playwright flows (login, reset password, clock in/out inside and outside the fence, log a saw cut, OP1 pieces, out-of-tolerance inspection, setup reuse). Needs `npm run build` first; it starts `npm run start` and reseeds the DB |
 | `npm run db:reset` | Drop and re-apply all migrations (local) |
 | `npm run db:types` | Regenerate `lib/database.types.ts` from the local schema |
 | `npm run db:seed` | (Re)create the demo organization. Safe to re-run; works against hosted Supabase too |
@@ -113,7 +110,7 @@ Seeding a hosted project with demo data is possible (`npm run db:seed` with the 
 app/
   (auth)/            login (/), forgot-password, reset-password, setup, no-access
   (app)/             protected app shell: dashboard, clock, timesheet, orders, parts,
-                     cutter, turning/*, milling, maintenance, team, review, admin/*, account
+                     saw, turning/*, milling, maintenance, team, review, admin/*, account
   (kiosk)/kiosk      full-screen rotating entrance code
   api/export/*       CSV exports
   auth/confirm       email link handler
@@ -158,10 +155,10 @@ It also checks RPCs, storage paths, role escalation, server-forced timestamps, s
 How it works:
 1. The phone takes one fresh, high-accuracy reading (`maximumAge: 0`) only when the worker taps Clock in or Clock out. There is no background tracking.
 2. The browser sends the raw reading to a server action. The server authenticates the user and calls `public.clock_punch`, which is executable **only by the service role**, so the user agent, IP and device hash can't be forged by calling the API directly.
-3. The database computes the Haversine distance to every active site, applies the accuracy rule, and uses `now()` for the time.
+3. The database measures the reading against every active site and picks the one it is deepest inside (or closest to). Sites are circles (radius) or north-up squares (half-width from the centre to each side). It applies the accuracy rule and uses `now()` for the time.
    - **Accuracy:** readings worse than `max_accuracy_m` (default 100 m, overridable per site) are rejected.
-   - **Strict mode** (default): `distance + accuracy ≤ radius`, so the whole uncertainty circle must be inside.
-   - **Lenient mode:** `distance ≤ radius`.
+   - **Strict mode** (default): `reach + accuracy ≤ radius`, so the whole uncertainty circle must be inside. For a circle, reach is the distance to the centre; for a square, it is the larger of the north and east offsets.
+   - **Lenient mode:** `reach ≤ radius`.
 4. Evidence is stored on the entry: coordinates, accuracy, altitude, heading, distance, matched site, user agent, salted device hash and IP.
 5. Anomalies are **flagged for supervisor review, never silently blocked**:
    - the same coordinates in 3 or more punches

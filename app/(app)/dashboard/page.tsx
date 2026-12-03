@@ -11,6 +11,7 @@ import { visibleModules } from "@/features/registry";
 import { ClockCardServer } from "@/features/time-clock/components/clock-card-server";
 import { WorkOrderStatusBadge } from "@/features/work-orders/components/status-badge";
 import { recentJobs } from "@/features/production/queries";
+import { partStages, rollUp } from "@/features/work-orders/progress";
 import { addDays, dailyTotals, formatMinutes, localDay, weekStart, zonedDayStartIso } from "@/lib/time/duration";
 
 export const metadata = { title: "Dashboard" };
@@ -40,14 +41,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const totals = dailyTotals(weekEntries ?? [], tz);
   const weekMin = [...totals.values()].reduce((a, b) => a + b, 0);
   const partIds = (orders ?? []).flatMap((o) => o.parts.map((p) => p.id));
-  const { data: progress } = partIds.length ? await ctx.supabase.from("part_progress").select("*").in("part_id", partIds) : { data: [] };
-  const woProg = new Map<string, { req: number; done: number }>();
-  for (const p of progress ?? []) {
-    const cur = woProg.get(p.work_order_id!) ?? { req: 0, done: 0 };
-    cur.req += p.quantity_required ?? 0;
-    cur.done += Math.min(p.quantity_required ?? 0, p.pieces_machined || p.pieces_cut || 0);
-    woProg.set(p.work_order_id!, cur);
-  }
+  const woProg = rollUp(await partStages(ctx, { partIds }));
   const first = ctx.profile.full_name.split(" ")[0] || "there";
   const dateLabel = new Intl.DateTimeFormat("en-CA", { weekday: "long", month: "long", day: "numeric", timeZone: tz }).format(new Date());
 
@@ -106,7 +100,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </section>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section aria-labelledby="my-work">
           <h2 id="my-work" className="mb-3 text-sm font-semibold">Your recent jobs</h2>
           {recent.length === 0 ? (

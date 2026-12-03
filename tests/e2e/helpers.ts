@@ -1,11 +1,12 @@
 import { expect, type BrowserContext, type Page } from "@playwright/test";
 
 export const PASSWORD = "Demo!Shop2026";
-export const SHOP = { latitude: 53.33652, longitude: -113.53088 };
+/** Lathe Bay centre (a north-up square, 70 m to each side). */
+export const SHOP = { latitude: 51.65106600144373, longitude: -113.87798299312846 };
 
 export async function signIn(page: Page, who: string) {
   await page.goto("/");
-  await page.getByLabel("Email").fill(`${who}@demo.shopledger.test`);
+  await page.getByLabel("Email").fill(`${who}@csrmachine.test`);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
@@ -19,5 +20,5 @@ export async function setLocation(context: BrowserContext, lat: number, lng: num
 
 /** Offset a point by metres north. */
 export function north(m: number) {
-  return { latitude: SHOP.latitude + m / 111_320, longitude: SHOP.longitude };
+  return { latitude: SHOP.latitude + m / 111_195, longitude: SHOP.longitude };
 }

@@ -1,39 +1,43 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./helpers";
 
-test("operator logs a cut with raw stock dimensions in under 20 seconds", async ({ page }) => {
-  await signIn(page, "cutter");
-  await page.goto("/cutter");
+test("machinist logs a saw cut with raw stock dimensions in under 20 seconds", async ({ page }) => {
+  await signIn(page, "justin.brunner");
+  await page.goto("/saw");
   const started = Date.now();
   // Last job, machine and stock are pre-filled from the previous entry; pick a job explicitly anyway.
   // The last job is pre-filled; switch to another job with the search-as-you-type picker.
   await page.getByRole("button", { name: /^Job:/ }).click();
-  await page.getByRole("combobox").fill("VS-220");
-  await page.getByRole("option", { name: /WO-24055 · VS-220/ }).click();
+  await page.getByRole("combobox").fill("TOP");
+  await page.getByRole("option", { name: /WO-1539 · TOP-SUB/ }).click();
   await page.getByRole("radio", { name: "Round bar" }).check({ force: true });
-  await page.getByLabel(/^Diameter/).fill("0.875");
-  await page.getByLabel(/^Length/).fill("9-1/2");
+  await page.getByLabel(/^Diameter/).fill("6.75");
+  await page.getByLabel(/^Length/).fill("25-1/4");
   await page.getByLabel(/Pieces cut/).fill("12");
   await page.getByRole("button", { name: /Log 12 pieces/ }).click();
   await expect(page.getByText("Logged 12 pieces.")).toBeVisible();
   expect(Date.now() - started).toBeLessThan(20_000);
-  await expect(page.getByRole("table")).toContainText("Ø0.875 in × 9.5 in");
+  await expect(page.getByRole("table")).toContainText("Ø6.75 in × 25.25 in");
 });
 
-test("operator logs turning pieces against a setup", async ({ page }) => {
-  await signIn(page, "turner");
+test("machinist logs OP1 pieces and the OP1 counter goes up", async ({ page }) => {
+  await signIn(page, "justin.brunner");
   await page.goto("/turning");
-  await expect(page.getByRole("button", { name: /Job: WO-24051 · HP-1180/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Job: WO-1539 · TOP-SUB/ })).toBeVisible();
+  const op1 = page.getByRole("radio", { name: /OP1/ });
+  await op1.check({ force: true });
+  const before = Number(/(\d+) \/ 100 done/.exec((await page.locator("label").filter({ has: op1 }).textContent()) ?? "")?.[1]);
   await page.getByLabel(/^Pieces/).fill("7");
   await page.getByRole("button", { name: /Log 7 pieces/ }).click();
   await expect(page.getByText("Logged 7 pieces.")).toBeVisible();
+  await expect(page.locator("label").filter({ has: op1 })).toContainText(`${before + 7} / 100 done`);
 });
 
 test("out-of-tolerance measurement needs a note and is flagged red", async ({ page }) => {
-  await signIn(page, "turner");
+  await signIn(page, "justin.brunner");
   await page.goto("/turning/inspection/new?type=tight_tolerance");
-  await expect(page.getByLabel(/Rod OD/)).toBeVisible();
-  await page.getByLabel(/Rod OD/).fill("1.2490");
+  await expect(page.getByLabel(/Bore ID/)).toBeVisible();
+  await page.getByLabel(/Bore ID/).fill("2.8300");
   await expect(page.getByText("Out of tolerance").first()).toBeVisible();
   await page.getByLabel(/Piece no/).fill("88");
   await page.getByRole("button", { name: "Save inspection" }).click();
@@ -45,10 +49,10 @@ test("out-of-tolerance measurement needs a note and is flagged red", async ({ pa
 });
 
 test("setup reuse: one tap clones the last setup for the part", async ({ page }) => {
-  await signIn(page, "turner");
+  await signIn(page, "justin.brunner");
   await page.goto("/turning/setups/new");
-  await expect(page.getByText(/Last setup used for HP-1180/)).toBeVisible();
+  await expect(page.getByText(/Last setup used for TOP-SUB/)).toBeVisible();
   await page.getByRole("button", { name: "Reuse this setup" }).click();
   await expect(page).toHaveURL(/\/turning\/setups\/[0-9a-f-]{36}/);
-  await expect(page.getByLabel("Program")).toHaveValue("O1180");
+  await expect(page.getByLabel("Program")).toHaveValue(/^O15(39|40)$/);
 });

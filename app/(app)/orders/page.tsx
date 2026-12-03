@@ -9,6 +9,7 @@ import { inputClass } from "@/components/ui/input";
 import { WorkOrderDialog } from "@/features/work-orders/components/forms";
 import { WorkOrderStatusBadge } from "@/features/work-orders/components/status-badge";
 import { cn } from "@/lib/utils";
+import { partStages, rollUp } from "@/features/work-orders/progress";
 
 export const metadata = { title: "Work orders" };
 
@@ -35,14 +36,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   }
   const { data: orders } = await query.order("due_date", { ascending: true, nullsFirst: false }).limit(200);
   const partIds = (orders ?? []).flatMap((o) => o.parts.map((p) => p.id));
-  const { data: progress } = partIds.length ? await ctx.supabase.from("part_progress").select("*").in("part_id", partIds) : { data: [] };
-  const byWo = new Map<string, { req: number; done: number }>();
-  for (const p of progress ?? []) {
-    const cur = byWo.get(p.work_order_id!) ?? { req: 0, done: 0 };
-    cur.req += p.quantity_required ?? 0;
-    cur.done += Math.min(p.quantity_required ?? 0, p.pieces_machined || p.pieces_cut || 0);
-    byWo.set(p.work_order_id!, cur);
-  }
+  const byWo = rollUp(await partStages(ctx, { partIds }));
   const today = new Date().toISOString().slice(0, 10);
   const dateFmt = new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -88,7 +82,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                     </div>
                   </div>
                   <div>
-                    <div className="mb-1 flex justify-between text-xs text-muted"><span>Progress</span><span className="tabular">{prog.done}/{prog.req || o.quantity_ordered}</span></div>
+                    <div className="mb-1 flex justify-between text-xs text-muted"><span>Finished</span><span className="tabular">{prog.done}/{prog.req || o.quantity_ordered}</span></div>
                     <ProgressBar value={prog.done} max={prog.req || o.quantity_ordered} label={`${o.number} progress`} />
                   </div>
                   <div className={cn("text-sm sm:text-right", overdue ? "font-medium text-danger" : "text-muted")}>

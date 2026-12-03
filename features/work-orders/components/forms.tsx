@@ -77,12 +77,12 @@ export function WorkOrderDialog({ initial, trigger }: { initial?: WO; trigger?: 
   );
 }
 
-type PartV = { id?: string; work_order_id: string; name: string; part_number: string; revision: string; material: string; quantity: string };
+type PartV = { id?: string; work_order_id: string; name: string; part_number: string; revision: string; material: string; quantity: string; operations: string };
 
 export function PartDialog({ workOrderId, initial }: { workOrderId: string; initial?: PartV }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
-  const [v, setV] = React.useState<PartV>(initial ?? { work_order_id: workOrderId, name: "", part_number: "", revision: "", material: "", quantity: "" });
+  const [v, setV] = React.useState<PartV>(initial ?? { work_order_id: workOrderId, name: "", part_number: "", revision: "", material: "", quantity: "", operations: "OP1, OP2" });
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [error, setError] = React.useState<string | null>(null);
   const [pending, start] = React.useTransition();
@@ -130,6 +130,9 @@ export function PartDialog({ workOrderId, initial }: { workOrderId: string; init
               <NumberInput id="p-qty" integer value={v.quantity} onChange={(e) => setV({ ...v, quantity: e.target.value.replace(/\D/g, "") })} />
             </Field>
           </div>
+          <Field label="Operations" htmlFor="p-ops" hint="In order, separated by commas. Each gets its own piece counter." error={errors.operations}>
+            <Input id="p-ops" value={v.operations} onChange={(e) => setV({ ...v, operations: e.target.value })} placeholder="OP1, OP2" />
+          </Field>
           <Button type="submit" size="lg" className="w-full" loading={pending}>Save part</Button>
         </form>
       </DialogContent>

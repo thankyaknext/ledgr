@@ -39,6 +39,7 @@ export function LogTable({ ctx, rows, showStock = false, showDepartment = false,
               <TD className="whitespace-nowrap tabular text-muted">{fmt.format(new Date(r.logged_at))}</TD>
               <TD className="min-w-40">
                 <Link href={`/parts/${r.part_id}`} className="font-medium hover:underline">{r.work_orders?.number} · {r.parts?.part_number}</Link>
+                {r.operation ? <span className="ml-1.5 rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-accent">{r.operation}</span> : null}
                 <div className="text-xs text-muted">{r.parts?.name}{r.notes ? ` · ${r.notes}` : ""}</div>
               </TD>
               {showDepartment ? <TD className="capitalize">{r.department}</TD> : null}

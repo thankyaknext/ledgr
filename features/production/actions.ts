@@ -12,7 +12,7 @@ export async function createProductionLog(input: unknown): Promise<ActionResult<
   const ctx = await requireSession();
   const v = parsed.data;
   if (!ctx.myDepartments.includes(v.department)) return fail("You are not assigned to this department.");
-  if (v.department === "cutter" && !v.cut) return fail("Enter the raw stock dimensions.");
+  if (v.department === "saw" && !v.cut) return fail("Enter the raw stock dimensions.");
   const payload = {
     organization_id: ctx.org.id,
     department: v.department,
@@ -20,6 +20,7 @@ export async function createProductionLog(input: unknown): Promise<ActionResult<
     part_id: v.partId,
     machine_id: v.machineId ?? null,
     setup_id: v.setupId ?? null,
+    operation: v.operation ?? null,
     pieces: v.pieces,
     notes: v.notes ?? null,
     idempotency_key: v.idempotencyKey,

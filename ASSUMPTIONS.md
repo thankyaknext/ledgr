@@ -33,7 +33,8 @@ Decisions made without blocking on questions. Each is easy to revisit.
 - **Setups** are versioned per part number and operation. "Reuse" clones the newest setup (finalized first) into a new draft. Finalized setups are immutable (enforced by a trigger). Photos can only be added while a setup is a draft.
 - **"Shim"** means tool-height and workholding shims (tool height, center height, holder, fixture, chuck jaws). The model is isolated in `shim_logs` with `items` as a JSON stack, so a different meaning only changes that table and the form.
 - A part belongs to one work order (`parts.work_order_id`). The same part number on a new work order is a new part row. "Last used" and plan lookups go by part number.
-- Running totals: "cut" = Cutter department pieces; "machined" = every other production department.
+- Running totals: "cut" = Saw department pieces; "machined" = every other production department.
+- **Operations:** each part lists its operations in order (e.g. `OP1, OP2`). Machining logs record which operation they are for, and each operation has its own counter. A part counts as finished when its last operation reaches the quantity. Parts without operations fall back to one "Machined" counter.
 
 ## Maintenance (requirements not fully specified)
 - v1 is a maintenance log per machine (date, type, description, technician = the logged-in user, downtime minutes, optional photo) plus per-machine history and a downtime total.
@@ -50,3 +51,11 @@ Decisions made without blocking on questions. Each is easy to revisit.
 - Next.js 15 (latest stable line at build time) with Tailwind v4. Tokens are CSS-first (`@theme`) rather than a `tailwind.config.js`.
 - `cut_details` and other 1:1 children are joined through composite keys, so PostgREST returns arrays. The query layer normalizes them.
 - PWA-lite: web manifest and icons, installable. No service worker or offline cache in v1.
+
+## CSR Machine Inc. (customer data)
+- "Cutter" was renamed **Saw** throughout (department key `saw`, route `/saw`). Migration `20261203000900` moves existing data. Internal names such as `cut_details` and "pieces cut" are unchanged, because a saw cuts.
+- **"Square radius" of 70 m / 40 m** is read as a north-up square with 70 m / 40 m from the centre to each side (140 × 140 m and 80 × 80 m). Squares are a new site shape; admins can switch a site back to a circle in the site editor. Rotated rectangles aren't supported yet.
+- Titles map to roles: CEO → Owner, Day Supervisor → Supervisor, Machinist → Operator. The title itself is stored as a job title on the membership.
+- Staff emails use the placeholder domain `csrmachine.test`. Replace them with real addresses in Admin → Users before going live (or invite people by email).
+- **Top Sub part number** was not given; the seed uses `TOP-SUB`, editable on the work order page.
+- Departments: Justin (Machinist) works Saw, Turning and Milling; Jeffrey (Day Supervisor) has all four.

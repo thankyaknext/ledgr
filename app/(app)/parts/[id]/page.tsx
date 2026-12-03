@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Stat } from "@/components/ui/stat";
 import { Badge } from "@/components/ui/badge";
 import { ProgressBar } from "@/components/ui/progress";
+import { partStages } from "@/features/work-orders/progress";
 import { listProductionLogs } from "@/features/production/queries";
 import { LogTable } from "@/features/production/components/log-table";
 import { ResultPill } from "@/features/turning/components/inspection-form";
@@ -17,10 +18,10 @@ export default async function PartPage({ params }: { params: Promise<{ id: strin
   const { data: part } = await ctx.supabase.from("parts").select("*, work_orders!inner(id, number, customer, quantity_ordered, status, due_date)").eq("id", id).eq("organization_id", ctx.org.id).maybeSingle();
   if (!part) notFound();
   const turning = ctx.departments.some((d) => d.key === "turning");
-  const [{ data: byDept }, cutterLogs, otherLogs, { data: setups }, { data: inspections }, { data: shims }] = await Promise.all([
+  const [{ data: byDept }, sawLogs, otherLogs, { data: setups }, { data: inspections }, { data: shims }] = await Promise.all([
     ctx.supabase.from("production_by_department").select("department, pieces").eq("part_id", id),
-    listProductionLogs(ctx, "cutter", { partId: id }, 50),
-    listProductionLogs(ctx, null, { partId: id }, 100).then((r) => r.filter((l) => l.department !== "cutter").slice(0, 30)),
+    listProductionLogs(ctx, "saw", { partId: id }, 50),
+    listProductionLogs(ctx, null, { partId: id }, 100).then((r) => r.filter((l) => l.department !== "saw").slice(0, 30)),
     turning
       ? ctx.supabase
           .from("setups")
@@ -38,6 +39,10 @@ export default async function PartPage({ params }: { params: Promise<{ id: strin
   const dept = new Map((byDept ?? []).map((d) => [d.department!, d.pieces ?? 0]));
   const fmt = new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: ctx.settings.timezone });
   const deptList = ctx.departments.filter((d) => d.key !== "maintenance");
+  const stageInfo = part.operations.length ? (await partStages(ctx, { partIds: [id] })).get(id) : undefined;
+  const counters = stageInfo
+    ? stageInfo.stages.map((st) => ({ key: st.label, name: st.label === "Saw" ? "Saw (cut)" : st.label, n: st.done }))
+    : deptList.map((d) => ({ key: d.key, name: d.name, n: dept.get(d.key) ?? 0 }));
 
   return (
     <div className="space-y-8">
@@ -48,8 +53,8 @@ export default async function PartPage({ params }: { params: Promise<{ id: strin
       />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Required" value={required} />
-        {deptList.map((d) => {
-          const n = dept.get(d.key) ?? 0;
+        {counters.map((d) => {
+          const n = d.n;
           return (
             <div key={d.key} className="rounded-lg border border-border px-4 py-3">
               <div className="text-xs font-medium text-muted">{d.name}</div>
@@ -61,8 +66,8 @@ export default async function PartPage({ params }: { params: Promise<{ id: strin
       </div>
 
       <section>
-        <h2 className="mb-3 text-sm font-semibold">Cutter history</h2>
-        <LogTable ctx={ctx} rows={cutterLogs} showStock emptyText="No raw stock cut for this part yet." />
+        <h2 className="mb-3 text-sm font-semibold">Saw history</h2>
+        <LogTable ctx={ctx} rows={sawLogs} showStock emptyText="No raw stock cut for this part yet." />
       </section>
 
       <section>
