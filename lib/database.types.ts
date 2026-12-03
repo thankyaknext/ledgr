@@ -139,6 +139,12 @@ isOneToOne: false
       foreignKeyName: "insert_changes_organization_id_part_id_fkey"
       columns: ["organization_id","part_id"]
 isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","part_id"]
+    },{
+      foreignKeyName: "insert_changes_organization_id_part_id_fkey"
+      columns: ["organization_id","part_id"]
+isOneToOne: false
       referencedRelation: "part_progress"
       referencedColumns: ["organization_id","part_id"]
     },{
@@ -165,6 +171,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "work_orders"
       referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "insert_changes_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
     },{
       foreignKeyName: "insert_changes_part_in_wo_fk"
       columns: ["organization_id","work_order_id","part_id"]
@@ -259,6 +271,12 @@ isOneToOne: false
       foreignKeyName: "inspection_records_organization_id_part_id_fkey"
       columns: ["organization_id","part_id"]
 isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","part_id"]
+    },{
+      foreignKeyName: "inspection_records_organization_id_part_id_fkey"
+      columns: ["organization_id","part_id"]
+isOneToOne: false
       referencedRelation: "part_progress"
       referencedColumns: ["organization_id","part_id"]
     },{
@@ -291,6 +309,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "work_orders"
       referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "inspection_records_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
     },{
       foreignKeyName: "inspection_records_part_in_wo_fk"
       columns: ["organization_id","work_order_id","part_id"]
@@ -391,14 +415,14 @@ isOneToOne: false
                   ]
                 },"memberships": {
                   Row: {
-                    "active": boolean,"created_at": string,"created_by": string | null,"id": string,"invited_at": string | null,"organization_id": string,"role": Database["public"]['Enums']["app_role"],"updated_at": string,"updated_by": string | null,"user_id": string
+                    "active": boolean,"created_at": string,"created_by": string | null,"id": string,"invited_at": string | null,"job_title": string | null,"organization_id": string,"role": Database["public"]['Enums']["app_role"],"updated_at": string,"updated_by": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: string,"invited_at"?: string | null,"organization_id": string,"role"?: Database["public"]['Enums']["app_role"],"updated_at"?: string,"updated_by"?: string | null,"user_id": string
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: string,"invited_at"?: string | null,"job_title"?: string | null,"organization_id": string,"role"?: Database["public"]['Enums']["app_role"],"updated_at"?: string,"updated_by"?: string | null,"user_id": string
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: string,"invited_at"?: string | null,"organization_id"?: string,"role"?: Database["public"]['Enums']["app_role"],"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: string,"invited_at"?: string | null,"job_title"?: string | null,"organization_id"?: string,"role"?: Database["public"]['Enums']["app_role"],"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -471,14 +495,14 @@ isOneToOne: true
                   ]
                 },"parts": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"id": string,"material": string | null,"name": string,"organization_id": string,"part_number": string,"quantity": number | null,"revision": string | null,"updated_at": string,"updated_by": string | null,"work_order_id": string
+                    "created_at": string,"created_by": string | null,"id": string,"material": string | null,"name": string,"operations": (string)[],"organization_id": string,"part_number": string,"quantity": number | null,"revision": string | null,"updated_at": string,"updated_by": string | null,"work_order_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"material"?: string | null,"name": string,"organization_id": string,"part_number": string,"quantity"?: number | null,"revision"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"work_order_id": string
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"material"?: string | null,"name": string,"operations"?: (string)[],"organization_id": string,"part_number": string,"quantity"?: number | null,"revision"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"work_order_id": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"material"?: string | null,"name"?: string,"organization_id"?: string,"part_number"?: string,"quantity"?: number | null,"revision"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"work_order_id"?: string
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"material"?: string | null,"name"?: string,"operations"?: (string)[],"organization_id"?: string,"part_number"?: string,"quantity"?: number | null,"revision"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"work_order_id"?: string
                   }
                   Relationships: [
                     {
@@ -497,14 +521,14 @@ isOneToOne: false
                   ]
                 },"production_logs": {
                   Row: {
-                    "created_at": string,"deleted_at": string | null,"department": string,"id": string,"idempotency_key": string | null,"logged_at": string,"machine_id": string | null,"notes": string | null,"organization_id": string,"part_id": string,"pieces": number,"setup_id": string | null,"updated_at": string,"updated_by": string | null,"user_id": string,"work_order_id": string
+                    "created_at": string,"deleted_at": string | null,"department": string,"id": string,"idempotency_key": string | null,"logged_at": string,"machine_id": string | null,"notes": string | null,"operation": string | null,"organization_id": string,"part_id": string,"pieces": number,"setup_id": string | null,"updated_at": string,"updated_by": string | null,"user_id": string,"work_order_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"deleted_at"?: string | null,"department": string,"id"?: string,"idempotency_key"?: string | null,"logged_at"?: string,"machine_id"?: string | null,"notes"?: string | null,"organization_id": string,"part_id": string,"pieces": number,"setup_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string,"work_order_id": string
+                    "created_at"?: string,"deleted_at"?: string | null,"department": string,"id"?: string,"idempotency_key"?: string | null,"logged_at"?: string,"machine_id"?: string | null,"notes"?: string | null,"operation"?: string | null,"organization_id": string,"part_id": string,"pieces": number,"setup_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string,"work_order_id": string
                   }
                   Update: {
-                    "created_at"?: string,"deleted_at"?: string | null,"department"?: string,"id"?: string,"idempotency_key"?: string | null,"logged_at"?: string,"machine_id"?: string | null,"notes"?: string | null,"organization_id"?: string,"part_id"?: string,"pieces"?: number,"setup_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string,"work_order_id"?: string
+                    "created_at"?: string,"deleted_at"?: string | null,"department"?: string,"id"?: string,"idempotency_key"?: string | null,"logged_at"?: string,"machine_id"?: string | null,"notes"?: string | null,"operation"?: string | null,"organization_id"?: string,"part_id"?: string,"pieces"?: number,"setup_id"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string,"work_order_id"?: string
                   }
                   Relationships: [
                     {
@@ -529,6 +553,12 @@ isOneToOne: false
       foreignKeyName: "production_logs_organization_id_part_id_fkey"
       columns: ["organization_id","part_id"]
 isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","part_id"]
+    },{
+      foreignKeyName: "production_logs_organization_id_part_id_fkey"
+      columns: ["organization_id","part_id"]
+isOneToOne: false
       referencedRelation: "part_progress"
       referencedColumns: ["organization_id","part_id"]
     },{
@@ -543,6 +573,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "work_orders"
       referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "production_logs_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
     },{
       foreignKeyName: "production_logs_part_in_wo_fk"
       columns: ["organization_id","work_order_id","part_id"]
@@ -655,6 +691,12 @@ isOneToOne: false
       foreignKeyName: "setups_organization_id_part_id_fkey"
       columns: ["organization_id","part_id"]
 isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","part_id"]
+    },{
+      foreignKeyName: "setups_organization_id_part_id_fkey"
+      columns: ["organization_id","part_id"]
+isOneToOne: false
       referencedRelation: "part_progress"
       referencedColumns: ["organization_id","part_id"]
     },{
@@ -669,6 +711,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "work_orders"
       referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "setups_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
     },{
       foreignKeyName: "setups_part_in_wo_fk"
       columns: ["organization_id","work_order_id","part_id"]
@@ -717,6 +765,12 @@ isOneToOne: false
       foreignKeyName: "shim_logs_organization_id_part_id_fkey"
       columns: ["organization_id","part_id"]
 isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","part_id"]
+    },{
+      foreignKeyName: "shim_logs_organization_id_part_id_fkey"
+      columns: ["organization_id","part_id"]
+isOneToOne: false
       referencedRelation: "part_progress"
       referencedColumns: ["organization_id","part_id"]
     },{
@@ -753,6 +807,12 @@ isOneToOne: false
       foreignKeyName: "shim_logs_part_in_wo_fk"
       columns: ["organization_id","work_order_id","part_id"]
 isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
+    },{
+      foreignKeyName: "shim_logs_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
       referencedRelation: "part_progress"
       referencedColumns: ["organization_id","work_order_id","part_id"]
     },{
@@ -771,14 +831,14 @@ isOneToOne: false
                   ]
                 },"sites": {
                   Row: {
-                    "active": boolean,"created_at": string,"created_by": string | null,"id": string,"lat": number,"lng": number,"max_accuracy_m": number | null,"name": string,"organization_id": string,"radius_m": number,"updated_at": string,"updated_by": string | null
+                    "active": boolean,"created_at": string,"created_by": string | null,"id": string,"lat": number,"lng": number,"max_accuracy_m": number | null,"name": string,"organization_id": string,"radius_m": number,"shape": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: string,"lat": number,"lng": number,"max_accuracy_m"?: number | null,"name": string,"organization_id": string,"radius_m": number,"updated_at"?: string,"updated_by"?: string | null
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: string,"lat": number,"lng": number,"max_accuracy_m"?: number | null,"name": string,"organization_id": string,"radius_m": number,"shape"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: string,"lat"?: number,"lng"?: number,"max_accuracy_m"?: number | null,"name"?: string,"organization_id"?: string,"radius_m"?: number,"updated_at"?: string,"updated_by"?: string | null
+                    "active"?: boolean,"created_at"?: string,"created_by"?: string | null,"id"?: string,"lat"?: number,"lng"?: number,"max_accuracy_m"?: number | null,"name"?: string,"organization_id"?: string,"radius_m"?: number,"shape"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -956,6 +1016,12 @@ isOneToOne: false
       foreignKeyName: "insert_changes_organization_id_part_id_fkey"
       columns: ["organization_id","part_id"]
 isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","part_id"]
+    },{
+      foreignKeyName: "insert_changes_organization_id_part_id_fkey"
+      columns: ["organization_id","part_id"]
+isOneToOne: false
       referencedRelation: "part_progress"
       referencedColumns: ["organization_id","part_id"]
     },{
@@ -986,6 +1052,12 @@ isOneToOne: false
       foreignKeyName: "insert_changes_part_in_wo_fk"
       columns: ["organization_id","work_order_id","part_id"]
 isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
+    },{
+      foreignKeyName: "insert_changes_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
       referencedRelation: "part_progress"
       referencedColumns: ["organization_id","work_order_id","part_id"]
     },{
@@ -994,6 +1066,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "parts"
       referencedColumns: ["organization_id","work_order_id","id"]
+    }
+                  ]
+                },"part_operation_progress": {
+                  Row: {
+                    "operation": string | null,"organization_id": string,"part_id": string,"pieces": number | null,"quantity_required": number | null,"seq": number | null,"work_order_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "parts_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "parts_organization_id_work_order_id_fkey"
+      columns: ["organization_id","work_order_id"]
+isOneToOne: false
+      referencedRelation: "work_orders"
+      referencedColumns: ["organization_id","id"]
     }
                   ]
                 },"part_progress": {
@@ -1038,6 +1130,12 @@ isOneToOne: false
       foreignKeyName: "production_logs_organization_id_part_id_fkey"
       columns: ["organization_id","part_id"]
 isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","part_id"]
+    },{
+      foreignKeyName: "production_logs_organization_id_part_id_fkey"
+      columns: ["organization_id","part_id"]
+isOneToOne: false
       referencedRelation: "part_progress"
       referencedColumns: ["organization_id","part_id"]
     },{
@@ -1052,6 +1150,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "work_orders"
       referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "production_logs_part_in_wo_fk"
+      columns: ["organization_id","work_order_id","part_id"]
+isOneToOne: false
+      referencedRelation: "part_operation_progress"
+      referencedColumns: ["organization_id","work_order_id","part_id"]
     },{
       foreignKeyName: "production_logs_part_in_wo_fk"
       columns: ["organization_id","work_order_id","part_id"]

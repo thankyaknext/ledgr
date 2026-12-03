@@ -15,6 +15,7 @@ const inviteSchema = z.discriminatedUnion("mode", [
     mode: z.literal("invite"),
     email: emailSchema,
     fullName: z.string().trim().min(2, "Enter a name.").max(120),
+    jobTitle: z.string().trim().max(60).optional(),
     role: roleEnum,
     departments: z.array(z.string()).max(20),
   }),
@@ -22,6 +23,7 @@ const inviteSchema = z.discriminatedUnion("mode", [
     mode: z.literal("create"),
     email: emailSchema,
     fullName: z.string().trim().min(2, "Enter a name.").max(120),
+    jobTitle: z.string().trim().max(60).optional(),
     role: roleEnum,
     departments: z.array(z.string()).max(20),
     tempPassword: passwordSchema,
@@ -66,7 +68,7 @@ export async function inviteUser(input: unknown): Promise<ActionResult> {
   // Membership through the admin's own session: RLS + owner guard apply.
   const { data: membership, error: mErr } = await ctx.supabase
     .from("memberships")
-    .insert({ organization_id: ctx.org.id, user_id: userId, role: v.role, invited_at: new Date().toISOString(), created_by: ctx.userId })
+    .insert({ organization_id: ctx.org.id, user_id: userId, role: v.role, job_title: v.jobTitle || null, invited_at: new Date().toISOString(), created_by: ctx.userId })
     .select("id")
     .single();
   if (mErr || !membership) {
@@ -85,6 +87,7 @@ export async function inviteUser(input: unknown): Promise<ActionResult> {
 const updateSchema = z.object({
   membershipId: z.string().uuid(),
   role: roleEnum,
+  jobTitle: z.string().trim().max(60).optional(),
   active: z.boolean(),
   departments: z.array(z.string()).max(20),
 });
@@ -99,7 +102,7 @@ export async function updateMember(input: unknown): Promise<ActionResult> {
   }
   const { error } = await ctx.supabase
     .from("memberships")
-    .update({ role: v.role, active: v.active })
+    .update({ role: v.role, active: v.active, job_title: v.jobTitle || null })
     .eq("id", v.membershipId)
     .eq("organization_id", ctx.org.id);
   if (error) return fail(friendlyDbError(error));

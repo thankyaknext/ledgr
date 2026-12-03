@@ -23,18 +23,60 @@ export function insideFence(distanceM: number, accuracyM: number, radiusM: numbe
   return mode === "strict" ? distanceM + accuracyM <= radiusM : distanceM <= radiusM;
 }
 
+export type SiteShape = "circle" | "square";
+
 export interface SiteLike {
   id: string;
   name: string;
   lat: number;
   lng: number;
+  /** Circle: radius. Square: half the side (centre to edge), north-up. */
   radius_m: number;
   max_accuracy_m: number | null;
+  shape?: SiteShape;
+}
+
+/** North/east offset in metres of a point from a centre (local flat-earth, fine within a few km). */
+export function localOffset(lat: number, lng: number, clat: number, clng: number): { north: number; east: number } {
+  return {
+    north: EARTH_RADIUS_M * toRad(lat - clat),
+    east: EARTH_RADIUS_M * toRad(lng - clng) * Math.cos(toRad(clat)),
+  };
+}
+
+/** Distance measure that matters for the shape: circle = distance; square = larger of |north|, |east|. */
+export function siteReach(lat: number, lng: number, site: Pick<SiteLike, "lat" | "lng" | "shape">): number {
+  if (site.shape === "square") {
+    const o = localOffset(lat, lng, site.lat, site.lng);
+    return Math.max(Math.abs(o.north), Math.abs(o.east));
+  }
+  return haversineMeters(lat, lng, site.lat, site.lng);
+}
+
+/** Signed distance to the fence edge: negative inside, positive = metres to walk. Mirrors app.site_gap_m. */
+export function siteGap(lat: number, lng: number, site: Pick<SiteLike, "lat" | "lng" | "shape" | "radius_m">): number {
+  if (site.shape === "square") {
+    const reach = siteReach(lat, lng, site);
+    if (reach <= site.radius_m) return reach - site.radius_m;
+    const o = localOffset(lat, lng, site.lat, site.lng);
+    return Math.hypot(Math.max(Math.abs(o.north) - site.radius_m, 0), Math.max(Math.abs(o.east) - site.radius_m, 0));
+  }
+  return haversineMeters(lat, lng, site.lat, site.lng) - site.radius_m;
 }
 
 export type FenceDecision =
   | { ok: true; site: SiteLike; distanceM: number }
   | { ok: false; reason: "no_sites" | "poor_accuracy" | "outside"; site?: SiteLike; distanceM?: number; message: string };
+
+/** The site the reading is deepest inside, or closest to (smallest edge gap). */
+export function bestSite<T extends SiteLike>(lat: number, lng: number, sites: T[]): { site: T; gapM: number } | null {
+  let best: { site: T; gapM: number } | null = null;
+  for (const site of sites) {
+    const g = siteGap(lat, lng, site);
+    if (!best || g < best.gapM) best = { site, gapM: g };
+  }
+  return best;
+}
 
 export function nearestSite<T extends SiteLike>(lat: number, lng: number, sites: T[]): { site: T; distanceM: number } | null {
   let best: { site: T; distanceM: number } | null = null;
@@ -55,9 +97,11 @@ export function evaluateFence(
   sites: SiteLike[],
   opts: { mode: GeofenceMode; defaultMaxAccuracyM: number },
 ): FenceDecision {
-  const near = nearestSite(reading.lat, reading.lng, sites);
-  if (!near) return { ok: false, reason: "no_sites", message: "No work sites are set up yet. Ask an admin to add one." };
-  const { site, distanceM } = near;
+  const best = bestSite(reading.lat, reading.lng, sites);
+  if (!best) return { ok: false, reason: "no_sites", message: "No work sites are set up yet. Ask an admin to add one." };
+  const { site, gapM } = best;
+  const distanceM = haversineMeters(reading.lat, reading.lng, site.lat, site.lng);
+  const reach = siteReach(reading.lat, reading.lng, site);
   const maxAcc = site.max_accuracy_m ?? opts.defaultMaxAccuracyM;
   if (reading.accuracy > maxAcc) {
     return {
@@ -68,10 +112,10 @@ export function evaluateFence(
       message: `Your location is too imprecise (about ${Math.round(reading.accuracy)} m). Step outside or near a window, wait a few seconds, and try again.`,
     };
   }
-  if (!insideFence(distanceM, reading.accuracy, site.radius_m, opts.mode)) {
+  if (!insideFence(reach, reading.accuracy, site.radius_m, opts.mode)) {
     const message =
-      distanceM > site.radius_m
-        ? `You are about ${friendlyDistance(distanceM - site.radius_m)} from ${site.name}. Move closer and try again.`
+      gapM > 0
+        ? `You are about ${friendlyDistance(gapM)} from ${site.name}. Move closer and try again.`
         : `You are near the edge of ${site.name} and your location is not precise enough (about ${Math.round(reading.accuracy)} m). Move further inside and try again.`;
     return { ok: false, reason: "outside", site, distanceM, message };
   }

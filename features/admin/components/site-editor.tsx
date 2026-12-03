@@ -22,6 +22,7 @@ export interface SiteEditorValue {
   lng: number;
   radius_m: number;
   max_accuracy_m: number | null;
+  shape: "circle" | "square";
   active: boolean;
 }
 
@@ -69,10 +70,10 @@ export function SiteEditor({ initial, orgMaxAccuracy }: { initial: SiteEditorVal
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_320px]" noValidate>
+    <form onSubmit={submit} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]" noValidate>
       <div className="min-w-0 space-y-3">
         <div className="overflow-hidden rounded-lg border border-border">
-          <SiteMap lat={v.lat} lng={v.lng} radius={v.radius_m} accuracy={lastFix} onMove={move} />
+          <SiteMap lat={v.lat} lng={v.lng} radius={v.radius_m} shape={v.shape} accuracy={lastFix} onMove={move} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="secondary" onClick={useHere} loading={state.status === "locating"}>
@@ -97,7 +98,29 @@ export function SiteEditor({ initial, orgMaxAccuracy }: { initial: SiteEditorVal
             <NumberInput id="lng" value={lngText} onChange={(e) => setLngText(e.target.value)} onBlur={() => { const n = Number(lngText); if (Number.isFinite(n)) setV({ ...v, lng: n }); }} />
           </Field>
         </div>
-        <Field label="Radius" htmlFor="radius" hint="How far from the pin people can clock in." error={errors.radius_m}>
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-medium">Shape</legend>
+          <div className="grid grid-cols-2 gap-1 rounded-md bg-surface p-1" role="radiogroup" aria-label="Fence shape">
+            {(["circle", "square"] as const).map((sh) => (
+              <button
+                key={sh}
+                type="button"
+                role="radio"
+                aria-checked={v.shape === sh}
+                onClick={() => setV({ ...v, shape: sh })}
+                className={`h-10 rounded-sm text-sm font-medium ${v.shape === sh ? "bg-canvas shadow-sm" : "text-muted"}`}
+              >
+                {sh === "circle" ? "Circle" : "Square"}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <Field
+          label={v.shape === "square" ? "Half-width" : "Radius"}
+          htmlFor="radius"
+          hint={v.shape === "square" ? `Pin to each side. The square is ${v.radius_m * 2} × ${v.radius_m * 2} m, north-up.` : "How far from the pin people can clock in."}
+          error={errors.radius_m}
+        >
           <div className="space-y-2">
             <input
               type="range"

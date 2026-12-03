@@ -35,7 +35,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
                 <div className="min-w-0">
                   <div className="font-medium">{s.name}</div>
                   <div className="text-sm text-muted tabular">
-                    {s.lat.toFixed(5)}, {s.lng.toFixed(5)} · radius {Number(s.radius_m)} m · accuracy ≤ {Number(s.max_accuracy_m ?? ctx.settings.max_accuracy_m)} m
+                    {s.lat.toFixed(5)}, {s.lng.toFixed(5)} · {s.shape === "square" ? `square ${Number(s.radius_m) * 2} × ${Number(s.radius_m) * 2} m` : `radius ${Number(s.radius_m)} m`} · accuracy ≤ {Number(s.max_accuracy_m ?? ctx.settings.max_accuracy_m)} m
                   </div>
                 </div>
                 {s.active ? <Badge tone="success">Active</Badge> : <Badge>Inactive</Badge>}

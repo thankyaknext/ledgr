@@ -48,7 +48,7 @@ export function InviteUserButton({ departments, roles }: { departments: Dept[]; 
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [mode, setMode] = React.useState<"invite" | "create">("invite");
-  const [v, setV] = React.useState({ email: "", fullName: "", role: "operator" as AppRole, departments: [] as string[], tempPassword: "" });
+  const [v, setV] = React.useState({ email: "", fullName: "", jobTitle: "", role: "operator" as AppRole, departments: [] as string[], tempPassword: "" });
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [error, setError] = React.useState<string | null>(null);
   const [pending, start] = React.useTransition();
@@ -76,7 +76,7 @@ export function InviteUserButton({ departments, roles }: { departments: Dept[]; 
               }
               toast.success(res.message ?? "Added");
               setOpen(false);
-              setV({ email: "", fullName: "", role: "operator", departments: [], tempPassword: "" });
+              setV({ email: "", fullName: "", jobTitle: "", role: "operator", departments: [], tempPassword: "" });
               router.refresh();
             });
           }}
@@ -98,6 +98,9 @@ export function InviteUserButton({ departments, roles }: { departments: Dept[]; 
           {error ? <FormAlert>{error}</FormAlert> : null}
           <Field label="Full name" htmlFor="inv-name" error={errors.fullName} required>
             <Input id="inv-name" value={v.fullName} onChange={(e) => setV({ ...v, fullName: e.target.value })} />
+          </Field>
+          <Field label="Job title" htmlFor="inv-title" hint="Shown on the user list, e.g. Machinist.">
+            <Input id="inv-title" value={v.jobTitle} onChange={(e) => setV({ ...v, jobTitle: e.target.value })} />
           </Field>
           <Field label="Email" htmlFor="inv-email" error={errors.email} required>
             <Input id="inv-email" type="email" inputMode="email" autoCapitalize="none" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} />
@@ -128,7 +131,7 @@ export function EditMemberButton({
   roles,
   isSelf,
 }: {
-  member: { membershipId: string; name: string; role: AppRole; active: boolean; departments: string[] };
+  member: { membershipId: string; name: string; jobTitle: string; role: AppRole; active: boolean; departments: string[] };
   departments: Dept[];
   roles: AppRole[];
   isSelf: boolean;
@@ -161,6 +164,9 @@ export function EditMemberButton({
           }}
         >
           {error ? <FormAlert>{error}</FormAlert> : null}
+          <Field label="Job title" htmlFor={`title-${member.membershipId}`}>
+            <Input id={`title-${member.membershipId}`} value={v.jobTitle} onChange={(e) => setV({ ...v, jobTitle: e.target.value })} />
+          </Field>
           <Field label="Role" htmlFor={`role-${member.membershipId}`}>
             <NativeSelect id={`role-${member.membershipId}`} disabled={isSelf} value={v.role} onChange={(e) => setV({ ...v, role: e.target.value as AppRole })}>
               {roleOptions.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}

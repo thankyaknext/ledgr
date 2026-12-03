@@ -13,7 +13,7 @@ export default async function UsersPage() {
   const [{ data: members }, { data: departments }] = await Promise.all([
     ctx.supabase
       .from("memberships")
-      .select("id, role, active, invited_at, user_id, profiles(full_name, email), membership_departments(department)")
+      .select("id, role, job_title, active, invited_at, user_id, profiles(full_name, email), membership_departments(department)")
       .eq("organization_id", ctx.org.id)
       .order("active", { ascending: false })
       .order("role", { ascending: false }),
@@ -32,7 +32,7 @@ export default async function UsersPage() {
       <TableWrap>
         <Table>
           <THead>
-            <tr><TH>Person</TH><TH>Role</TH><TH>Departments</TH><TH>Status</TH><TH><span className="sr-only">Edit</span></TH></tr>
+            <tr><TH>Person</TH><TH>Title</TH><TH>Role</TH><TH>Departments</TH><TH>Status</TH><TH><span className="sr-only">Edit</span></TH></tr>
           </THead>
           <tbody>
             {(members ?? []).map((m) => {
@@ -49,6 +49,7 @@ export default async function UsersPage() {
                       </div>
                     </div>
                   </TD>
+                  <TD>{m.job_title ?? "—"}</TD>
                   <TD>{ROLE_LABEL[m.role]}</TD>
                   <TD className="text-muted">
                     {broad ? "All" : m.membership_departments.map((d) => deptName.get(d.department) ?? d.department).join(", ") || "—"}
@@ -60,7 +61,7 @@ export default async function UsersPage() {
                         isSelf={m.user_id === ctx.userId}
                         departments={depts}
                         roles={roles}
-                        member={{ membershipId: m.id, name, role: m.role, active: m.active, departments: m.membership_departments.map((d) => d.department) }}
+                        member={{ membershipId: m.id, name, jobTitle: m.job_title ?? "", role: m.role, active: m.active, departments: m.membership_departments.map((d) => d.department) }}
                       />
                     )}
                   </TD>

@@ -16,6 +16,7 @@ export const siteSchema = z.object({
     (v) => (v === "" || v === null || v === undefined ? null : Number(v)),
     z.number().min(5).max(5000).nullable(),
   ),
+  shape: z.enum(["circle", "square"]),
   active: z.boolean(),
 });
 export type SiteInput = z.input<typeof siteSchema>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateFence, friendlyDistance, haversineMeters, insideFence, nearestSite, offsetMeters } from "@/lib/geo/fence";
+import { bestSite, evaluateFence, friendlyDistance, haversineMeters, insideFence, nearestSite, offsetMeters, siteGap } from "@/lib/geo/fence";
 
 const SHOP = { id: "s1", name: "Main Shop", lat: 53.33652, lng: -113.53088, radius_m: 120, max_accuracy_m: null };
 
@@ -101,5 +101,40 @@ describe("friendlyDistance", () => {
     expect(friendlyDistance(3)).toBe("10 m");
     expect(friendlyDistance(344)).toBe("340 m");
     expect(friendlyDistance(1234)).toBe("1.2 km");
+  });
+});
+
+describe("square sites", () => {
+  // CSR Machine lathe bay: 70 m from centre to each side (140 m x 140 m), north-up.
+  const lathe = { id: "l", name: "Lathe Bay", lat: 51.65106600144373, lng: -113.87798299312846, radius_m: 70, max_accuracy_m: null, shape: "square" as const };
+  const mill = { id: "m", name: "Milling Bay", lat: 51.65052607696651, lng: -113.87791535517614, radius_m: 40, max_accuracy_m: null, shape: "square" as const };
+  const opts = { mode: "strict" as const, defaultMaxAccuracyM: 100 };
+
+  it("accepts a corner that a 70 m circle would reject", () => {
+    const corner = offsetMeters(lathe.lat, lathe.lng, 60, 60); // ~85 m from centre
+    expect(evaluateFence({ ...corner, accuracy: 5 }, [lathe], opts).ok).toBe(true);
+    expect(evaluateFence({ ...corner, accuracy: 5 }, [{ ...lathe, shape: "circle" }], opts).ok).toBe(false);
+  });
+
+  it("strict mode needs the accuracy circle inside the square", () => {
+    const p = offsetMeters(lathe.lat, lathe.lng, 0, 60);
+    expect(evaluateFence({ ...p, accuracy: 9 }, [lathe], opts).ok).toBe(true);
+    expect(evaluateFence({ ...p, accuracy: 11 }, [lathe], opts).ok).toBe(false);
+    expect(evaluateFence({ ...p, accuracy: 11 }, [lathe], { ...opts, mode: "lenient" }).ok).toBe(true);
+  });
+
+  it("reports the walking distance to the nearest edge", () => {
+    const p = offsetMeters(lathe.lat, lathe.lng, 0, 400); // 400 m east of the lathe bay centre
+    const r = evaluateFence({ ...p, accuracy: 8 }, [lathe, mill], opts);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.message).toBe("You are about 330 m from Lathe Bay. Move closer and try again.");
+    expect(siteGap(p.lat, p.lng, lathe)).toBeCloseTo(330, 0);
+  });
+
+  it("picks the bay the worker is inside, even when the bays overlap", () => {
+    const inMill = offsetMeters(mill.lat, mill.lng, -30, 0); // south part of the milling bay, outside the lathe bay
+    const best = bestSite(inMill.lat, inMill.lng, [lathe, mill]);
+    expect(best?.site.name).toBe("Milling Bay");
+    expect(evaluateFence({ ...inMill, accuracy: 5 }, [lathe, mill], opts).ok).toBe(true);
   });
 });
