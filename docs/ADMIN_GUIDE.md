@@ -38,6 +38,12 @@ Turning a person's **Active** switch off removes access at once, even if they ar
 - Signed checklists can't be edited or deleted. The **daily sheet** on the same page shows every lathe for any day, like the paper sheet. Supervisors see "Daily lathe checks: X of Y done" on the dashboard, in red when a lathe is blocked by a reported problem.
 - To change the list of checks, edit `features/turning/checklist.ts` (each signed record keeps the labels it was signed with).
 
+### Lathe board
+**Turning → Lathes** shows every lathe as a tile:
+- **The circle:** filled green when today's checklist is signed, dashed when it isn't (tap it to do the checklist), red when a reported problem is blocking the lathe.
+- **The status dropdown:** **Available**, **Crashed** or **Down for maintenance**. Anyone in Turning can mark a lathe Crashed or Down (a note is required). Only a supervisor can set it back to Available. Crashed and down lathes can't have pieces logged, and every change records who, when and the note.
+- Add, rename or retire lathes under Admin → Machines (department Turning).
+
 ## 5. Edits and history
 Production, time, setup and inspection changes are never silent. Edits need a reason, deletes are soft, and supervisors can open **History** on any log row to see who changed what, when, and the old and new values.
 

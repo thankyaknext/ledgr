@@ -9,6 +9,7 @@ import { MaintenanceForm } from "@/features/maintenance/components/maintenance-f
 import { MAINTENANCE_TYPE_LABEL } from "@/features/maintenance/schema";
 import { localDay } from "@/lib/time/duration";
 import { cn } from "@/lib/utils";
+import { MACHINE_STATUS_LABEL, naturalCompare } from "@/lib/machines";
 
 export const metadata = { title: "Maintenance" };
 
@@ -43,9 +44,9 @@ export default async function MaintenancePage({ searchParams }: { searchParams: 
         <div>
           <nav className="mb-3 flex flex-wrap gap-1.5" aria-label="Filter by machine">
             <Link href="/maintenance" aria-current={!selected ? "page" : undefined} className={cn("rounded-md border px-2.5 py-1.5 text-sm", !selected ? "border-accent bg-accent-soft font-medium text-accent" : "border-border hover:bg-surface")}>All machines</Link>
-            {(machines ?? []).map((m) => (
+            {[...(machines ?? [])].sort((a, b) => naturalCompare(a.name, b.name)).map((m) => (
               <Link key={m.id} href={`/maintenance?machine=${m.id}`} aria-current={selected?.id === m.id ? "page" : undefined} className={cn("rounded-md border px-2.5 py-1.5 text-sm", selected?.id === m.id ? "border-accent bg-accent-soft font-medium text-accent" : "border-border hover:bg-surface")}>
-                {m.name}{m.status === "down" ? " · down" : ""}
+                {m.name}{m.status === "active" ? "" : ` · ${MACHINE_STATUS_LABEL[m.status].toLowerCase()}`}
               </Link>
             ))}
           </nav>

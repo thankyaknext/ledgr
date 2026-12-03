@@ -22,3 +22,14 @@ export async function setLocation(context: BrowserContext, lat: number, lng: num
 export function north(m: number) {
   return { latitude: SHOP.latitude + m / 111_195, longitude: SHOP.longitude };
 }
+
+/** Choose a machine in a log form's Machine dropdown by its name (e.g. "L2"). */
+export async function pickMachine(page: Page, name: string) {
+  const select = page.getByLabel("Machine", { exact: true });
+  const value = await select.evaluate((el, n) => {
+    const opt = [...(el as HTMLSelectElement).options].find((o) => o.text.trim().split(/\s|\(/)[0] === n);
+    return opt?.value ?? "";
+  }, name);
+  if (!value) throw new Error(`Machine ${name} not found`);
+  await select.selectOption(value);
+}

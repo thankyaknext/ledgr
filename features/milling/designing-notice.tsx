@@ -2,6 +2,7 @@ import { Boxes } from "lucide-react";
 import type { SessionContext } from "@/lib/auth/session";
 import { machinesFor } from "@/features/production/queries";
 import { Badge } from "@/components/ui/badge";
+import { MACHINE_STATUS_LABEL } from "@/lib/machines";
 
 /** Placeholder until Milling trackers are specified. Piece logging already works. */
 export async function MillingDesigningNotice({ ctx }: { ctx: SessionContext }) {
@@ -22,7 +23,7 @@ export async function MillingDesigningNotice({ ctx }: { ctx: SessionContext }) {
         <div className="mb-1.5 text-xs font-medium text-muted">Milling machines</div>
         <ul className="flex flex-wrap gap-1.5">
           {machines.length ? machines.map((m) => (
-            <li key={m.id}><Badge tone={m.status === "down" ? "danger" : "outline"}>{m.name}{m.status === "down" ? " · down" : ""}</Badge></li>
+            <li key={m.id}><Badge tone={m.status === "active" ? "outline" : "danger"}>{m.name}{m.status === "active" ? "" : ` · ${MACHINE_STATUS_LABEL[m.status].toLowerCase()}`}</Badge></li>
           )) : <li className="text-sm text-muted">None yet</li>}
         </ul>
       </div>

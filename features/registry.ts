@@ -53,7 +53,7 @@ export const DEPARTMENT_MODULES: DepartmentModule[] = [
     maturity: "active",
     sections: [
       { key: "pieces", label: "Pieces", href: "/turning" },
-      { key: "checklist", label: "Daily checklist", href: "/turning/checklist" },
+      { key: "checklist", label: "Lathes", href: "/turning/checklist" },
       { key: "tools", label: "Tools & inserts", href: "/turning/tools" },
       { key: "setups", label: "Setups", href: "/turning/setups" },
       { key: "shims", label: "Shims", href: "/turning/shims" },

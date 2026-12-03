@@ -316,6 +316,39 @@ begin
       failures := failures || ('clearance: still blocked after a supervisor cleared it: ' || sqlerrm)::text;
     end;
   end;
+  -- Machine status: anyone in the department can take a lathe out; only a supervisor returns it.
+  perform pg_temp.as_superuser();
+  declare m4 uuid;
+  begin
+    insert into public.machines (organization_id, department, name) values (oa, 'turning', 'Status lathe') returning id into m4;
+    insert into public.machine_checks (organization_id, machine_id, check_date, items, checked_by)
+      values (oa, m4, app.org_today(oa), '[{"key":"coolant","label":"Coolant","status":"ok"}]', uo);
+    perform pg_temp.as_user(uo);
+    perform public.set_machine_status(m4, 'crashed', 'Turret crash');
+    begin
+      insert into public.production_logs (organization_id, department, user_id, work_order_id, part_id, machine_id, pieces) values (oa, 'turning', uo, wa, pa, m4, 1);
+      failures := failures || 'status: pieces logged on a crashed lathe'::text;
+    exception when others then null;
+    end;
+    begin
+      perform public.set_machine_status(m4, 'active', 'looks fine');
+      failures := failures || 'status: an operator put a crashed lathe back to available'::text;
+    exception when others then null;
+    end;
+    begin
+      perform public.set_machine_status(mb, 'crashed', 'other org');
+      failures := failures || 'status: changed another organization''s machine'::text;
+    exception when others then null;
+    end;
+    perform pg_temp.as_user(ua);
+    perform public.set_machine_status(m4, 'active', 'Repaired');
+    perform pg_temp.as_user(uo);
+    begin
+      insert into public.production_logs (organization_id, department, user_id, work_order_id, part_id, machine_id, pieces) values (oa, 'turning', uo, wa, pa, m4, 1);
+    exception when others then
+      failures := failures || ('status: still blocked after a supervisor restored it: ' || sqlerrm)::text;
+    end;
+  end;
   select count(*) into n from public.org_secrets;
   if n <> 0 then failures := failures || 'roles: presence secret readable'::text; end if;
 

@@ -33,6 +33,15 @@ const OLD_DOMAINS = ["demo.shopledger.test"];
 const LATHE_BAY = { lat: 51.65106600144373, lng: -113.87798299312846, half: 35 };
 const MILLING_BAY = { lat: 51.65052607696651, lng: -113.87791535517614, half: 17.5 };
 
+/** The shop's turning department, L1–L21, with models. */
+const LATHES: [string, string][] = [
+  ["L1", "Captain L370"], ["L2", "Captain L370"], ["L3", "Cadet"], ["L4", "Spectrum LB4000 EX"], ["L5", "Spectrum LB4000 EX"],
+  ["L6", "Captain L470"], ["L7", "Captain L470"], ["L8", "Captain L370"], ["L9", "Captain L370"], ["L10", "Captain L470"],
+  ["L11", "Captain L470"], ["L12", "Cadet L1420"], ["L13", "Cadet"], ["L14", "Crown"], ["L15", "LB35 Longbed"],
+  ["L16", "LB35 Shortbed"], ["L17", "Captain L370"], ["L18", "Crown L1060"], ["L19", "Cadet Longbed"], ["L20", "Crown"],
+  ["L21", "Cadet L1420"],
+];
+
 type Role = Database["public"]["Enums"]["app_role"];
 const PEOPLE: { key: string; email: string; name: string; title: string; role: Role; departments: string[] }[] = [
   { key: "robert", email: `robert.katana@${SEED_DOMAIN}`, name: "Robert Katana", title: "CEO", role: "owner", departments: [] },
@@ -138,8 +147,7 @@ async function main() {
       .from("machines")
       .insert([
         { organization_id: orgId, department: "saw", name: "Saw 1", machine_type: "Automatic horizontal band saw" },
-        { organization_id: orgId, department: "turning", name: "Lathe 1", machine_type: "CNC lathe, 15 in chuck" },
-        { organization_id: orgId, department: "turning", name: "Lathe 2", machine_type: "CNC lathe, 15 in chuck" },
+        ...LATHES.map(([name, model]) => ({ organization_id: orgId, department: "turning", name, machine_type: model })),
         { organization_id: orgId, department: "milling", name: "Mill 1", machine_type: "3-axis VMC" },
       ], { defaultToNull: false })
       .select(),
@@ -197,7 +205,7 @@ async function main() {
     await db
       .from("setups")
       .insert({
-        organization_id: orgId, part_id: part.id, work_order_id: wo.id, machine_id: M["Lathe 1"]!, part_number: "M016328-01", operation: "OP1",
+        organization_id: orgId, part_id: part.id, work_order_id: wo.id, machine_id: M["L1"]!, part_number: "M016328-01", operation: "OP1",
         setup_date: iso(shopTime(5, 8)).slice(0, 10), set_up_by: U("justin"), started_at: iso(shopTime(5, 8, 0)), ended_at: iso(shopTime(5, 9, 25)),
         chuck: "15 in 3-jaw hydraulic", jaw_type: "Soft jaws", jaw_bore_size: 6.75, tailstock: false, steady_rest: true, stick_out: 14.5,
         stop_position: "Spider stop, Z-14.500", program_name: "O1539", program_revision: "A", tool_layout: op1Layout,
@@ -211,7 +219,7 @@ async function main() {
     await db
       .from("setups")
       .insert({
-        organization_id: orgId, part_id: part.id, work_order_id: wo.id, machine_id: M["Lathe 2"]!, part_number: "M016328-01", operation: "OP2",
+        organization_id: orgId, part_id: part.id, work_order_id: wo.id, machine_id: M["L2"]!, part_number: "M016328-01", operation: "OP2",
         setup_date: iso(shopTime(3, 7)).slice(0, 10), set_up_by: U("jeffrey"), started_at: iso(shopTime(3, 7, 0)), ended_at: iso(shopTime(3, 8, 10)),
         chuck: "15 in 3-jaw hydraulic", jaw_type: "Soft jaws bored to 6.500", jaw_bore_size: 6.5, tailstock: false, steady_rest: true, stick_out: 12.0,
         stop_position: "Locate on OP1 shoulder", program_name: "O1540", program_revision: "A",
@@ -245,7 +253,7 @@ async function main() {
         .from("production_logs")
         .insert({
           organization_id: orgId, department: "turning", operation: r.op, user_id: U(r.who), work_order_id: wo.id, part_id: part.id,
-          machine_id: r.op === "OP1" ? M["Lathe 1"]! : M["Lathe 2"]!, setup_id: r.op === "OP1" ? op1.id : op2.id,
+          machine_id: r.op === "OP1" ? M["L1"]! : M["L2"]!, setup_id: r.op === "OP1" ? op1.id : op2.id,
           pieces: r.pieces, logged_at: iso(shopTime(r.daysAgo, r.hh, 30)),
         })
         .select(),
@@ -258,28 +266,28 @@ async function main() {
     await db
       .from("tools")
       .insert([
-        { organization_id: orgId, machine_id: M["Lathe 1"]!, station: "T01", description: "OD rough 80°", holder: "MCLNR 2525M16", operation: "od_rough", default_insert: "CNMG 643", edges_per_insert: 4, expected_life_pieces: 30 },
-        { organization_id: orgId, machine_id: M["Lathe 1"]!, station: "T02", description: "OD finish 55°", holder: "MDJNR 2525M15", operation: "od_finish", default_insert: "DNMG 442", edges_per_insert: 4, expected_life_pieces: 50 },
-        { organization_id: orgId, machine_id: M["Lathe 1"]!, station: "T04", description: "Box thread 4 TPI", holder: "Thread bar 1.5", operation: "thread", default_insert: "4 TPI V-0.038R", edges_per_insert: 3, expected_life_pieces: 40 },
-        { organization_id: orgId, machine_id: M["Lathe 1"]!, station: "T05", description: "Boring bar 1.25", holder: "S20S-SCLCR3", operation: "bore", default_insert: "CCMT 32.52", edges_per_insert: 2, expected_life_pieces: 60 },
-        { organization_id: orgId, machine_id: M["Lathe 2"]!, station: "T01", description: "OD rough 80°", holder: "MCLNR 2525M16", operation: "od_rough", default_insert: "CNMG 643", edges_per_insert: 4, expected_life_pieces: 30 },
-        { organization_id: orgId, machine_id: M["Lathe 2"]!, station: "T03", description: "Pin thread 4 TPI", holder: "SER 2525M", operation: "thread", default_insert: "4 TPI V-0.038R", edges_per_insert: 3, expected_life_pieces: 40 },
+        { organization_id: orgId, machine_id: M["L1"]!, station: "T01", description: "OD rough 80°", holder: "MCLNR 2525M16", operation: "od_rough", default_insert: "CNMG 643", edges_per_insert: 4, expected_life_pieces: 30 },
+        { organization_id: orgId, machine_id: M["L1"]!, station: "T02", description: "OD finish 55°", holder: "MDJNR 2525M15", operation: "od_finish", default_insert: "DNMG 442", edges_per_insert: 4, expected_life_pieces: 50 },
+        { organization_id: orgId, machine_id: M["L1"]!, station: "T04", description: "Box thread 4 TPI", holder: "Thread bar 1.5", operation: "thread", default_insert: "4 TPI V-0.038R", edges_per_insert: 3, expected_life_pieces: 40 },
+        { organization_id: orgId, machine_id: M["L1"]!, station: "T05", description: "Boring bar 1.25", holder: "S20S-SCLCR3", operation: "bore", default_insert: "CCMT 32.52", edges_per_insert: 2, expected_life_pieces: 60 },
+        { organization_id: orgId, machine_id: M["L2"]!, station: "T01", description: "OD rough 80°", holder: "MCLNR 2525M16", operation: "od_rough", default_insert: "CNMG 643", edges_per_insert: 4, expected_life_pieces: 30 },
+        { organization_id: orgId, machine_id: M["L2"]!, station: "T03", description: "Pin thread 4 TPI", holder: "SER 2525M", operation: "thread", default_insert: "4 TPI V-0.038R", edges_per_insert: 3, expected_life_pieces: 40 },
       ])
       .select(),
     "tools",
   );
   const T = (machine: string, station: string) => toolRows.find((t) => t.machine_id === M[machine] && t.station === station)!;
   const changes = [
-    { tool: T("Lathe 1", "T01"), daysAgo: 5.2, edge: 1, kind: "new_insert", reason: "planned", who: "justin" },
-    { tool: T("Lathe 1", "T01"), daysAgo: 3.6, edge: 2, kind: "index", reason: "worn", who: "justin" },
-    { tool: T("Lathe 1", "T01"), daysAgo: 1.9, edge: 3, kind: "index", reason: "worn", who: "jeffrey" },
-    { tool: T("Lathe 1", "T02"), daysAgo: 5.2, edge: 1, kind: "new_insert", reason: "planned", who: "justin" },
-    { tool: T("Lathe 1", "T04"), daysAgo: 5.2, edge: 1, kind: "new_insert", reason: "planned", who: "justin" },
-    { tool: T("Lathe 1", "T04"), daysAgo: 2.3, edge: 2, kind: "index", reason: "chipped", who: "jeffrey" },
-    { tool: T("Lathe 1", "T05"), daysAgo: 5.2, edge: 1, kind: "new_insert", reason: "planned", who: "justin" },
-    { tool: T("Lathe 2", "T01"), daysAgo: 3.2, edge: 1, kind: "new_insert", reason: "planned", who: "jeffrey" },
-    { tool: T("Lathe 2", "T01"), daysAgo: 0.9, edge: 2, kind: "index", reason: "worn", who: "jeffrey" },
-    { tool: T("Lathe 2", "T03"), daysAgo: 3.2, edge: 1, kind: "new_insert", reason: "planned", who: "jeffrey" },
+    { tool: T("L1", "T01"), daysAgo: 5.2, edge: 1, kind: "new_insert", reason: "planned", who: "justin" },
+    { tool: T("L1", "T01"), daysAgo: 3.6, edge: 2, kind: "index", reason: "worn", who: "justin" },
+    { tool: T("L1", "T01"), daysAgo: 1.9, edge: 3, kind: "index", reason: "worn", who: "jeffrey" },
+    { tool: T("L1", "T02"), daysAgo: 5.2, edge: 1, kind: "new_insert", reason: "planned", who: "justin" },
+    { tool: T("L1", "T04"), daysAgo: 5.2, edge: 1, kind: "new_insert", reason: "planned", who: "justin" },
+    { tool: T("L1", "T04"), daysAgo: 2.3, edge: 2, kind: "index", reason: "chipped", who: "jeffrey" },
+    { tool: T("L1", "T05"), daysAgo: 5.2, edge: 1, kind: "new_insert", reason: "planned", who: "justin" },
+    { tool: T("L2", "T01"), daysAgo: 3.2, edge: 1, kind: "new_insert", reason: "planned", who: "jeffrey" },
+    { tool: T("L2", "T01"), daysAgo: 0.9, edge: 2, kind: "index", reason: "worn", who: "jeffrey" },
+    { tool: T("L2", "T03"), daysAgo: 3.2, edge: 1, kind: "new_insert", reason: "planned", who: "jeffrey" },
   ] as const;
   must(
     await db
@@ -309,15 +317,15 @@ async function main() {
   const checks: Database["public"]["Tables"]["machine_checks"]["Insert"][] = [];
   for (let d = 9; d >= 1; d--) {
     if (!weekday(d)) continue;
-    checks.push({ organization_id: orgId, machine_id: M["Lathe 1"]!, check_date: localDate(d), checked_by: U("justin"), checked_at: iso(shopTime(d, 6, 52)),
+    checks.push({ organization_id: orgId, machine_id: M["L1"]!, check_date: localDate(d), checked_by: U("justin"), checked_at: iso(shopTime(d, 6, 52)),
       items: checkItems(d === 4 ? { coolant: "fixed" } : {}), notes: d === 4 ? "Coolant topped up, concentration 7%." : null });
-    checks.push({ organization_id: orgId, machine_id: M["Lathe 2"]!, check_date: localDate(d), checked_by: U("jeffrey"), checked_at: iso(shopTime(d, 6, 40)),
+    checks.push({ organization_id: orgId, machine_id: M["L2"]!, check_date: localDate(d), checked_by: U("jeffrey"), checked_at: iso(shopTime(d, 6, 40)),
       items: checkItems(d === 2 ? { slides: "issue" } : d === 5 ? { waylube: "fixed" } : {}),
       notes: d === 2 ? "Steady rest roller noisy, booked repair." : d === 5 ? "Way lube reservoir was low." : null,
       ...(d === 2 ? { cleared_by: U("jeffrey"), cleared_at: iso(shopTime(d, 7, 35)), clear_note: "Replaced steady rest roller bearing, ran test part OK." } : {}) });
   }
-  // Today: Lathe 1 is checked, Lathe 2 still needs its check before anyone runs it.
-  checks.push({ organization_id: orgId, machine_id: M["Lathe 1"]!, check_date: localDate(0), checked_by: U("justin"), checked_at: iso(shopTime(0, 6, 50)), items: checkItems() });
+  // Today: L1 is checked, L2 still needs its check before anyone runs it.
+  checks.push({ organization_id: orgId, machine_id: M["L1"]!, check_date: localDate(0), checked_by: U("justin"), checked_at: iso(shopTime(0, 6, 50)), items: checkItems() });
   must(await db.from("machine_checks").insert(checks, { defaultToNull: false }).select("id"), "machine checks");
 
   console.log("Shims…");
@@ -325,8 +333,8 @@ async function main() {
     await db
       .from("shim_logs")
       .insert([
-        { organization_id: orgId, machine_id: M["Lathe 1"]!, tool_id: T("Lathe 1", "T04").id, setup_id: op1.id, work_order_id: wo.id, part_id: part.id, location: "center_height", items: [{ thickness: 0.003, quantity: 1 }, { thickness: 0.002, quantity: 1 }], reason: "Thread bar below center", recorded_by: U("justin"), recorded_at: iso(shopTime(5, 9, 10)) },
-        { organization_id: orgId, machine_id: M["Lathe 2"]!, tool_id: T("Lathe 2", "T03").id, setup_id: op2.id, work_order_id: wo.id, part_id: part.id, location: "tool_height", items: [{ thickness: 0.005, quantity: 1 }], reason: "Pin thread flank finish", recorded_by: U("jeffrey"), recorded_at: iso(shopTime(3, 8, 0)) },
+        { organization_id: orgId, machine_id: M["L1"]!, tool_id: T("L1", "T04").id, setup_id: op1.id, work_order_id: wo.id, part_id: part.id, location: "center_height", items: [{ thickness: 0.003, quantity: 1 }, { thickness: 0.002, quantity: 1 }], reason: "Thread bar below center", recorded_by: U("justin"), recorded_at: iso(shopTime(5, 9, 10)) },
+        { organization_id: orgId, machine_id: M["L2"]!, tool_id: T("L2", "T03").id, setup_id: op2.id, work_order_id: wo.id, part_id: part.id, location: "tool_height", items: [{ thickness: 0.005, quantity: 1 }], reason: "Pin thread flank finish", recorded_by: U("jeffrey"), recorded_at: iso(shopTime(3, 8, 0)) },
       ])
       .select(),
     "shims",
@@ -369,16 +377,16 @@ async function main() {
     }
     if (o.approve) await db.from("inspection_records").update({ approved_by: U(o.approve), approved_at: iso(o.at + HOUR / 2) }).eq("id", rec.id);
   }
-  await inspect({ type: "first_run", setup: op1.id, machine: "Lathe 1", who: "justin", piece: 1, at: shopTime(5, 9, 50),
+  await inspect({ type: "first_run", setup: op1.id, machine: "L1", who: "justin", piece: 1, at: shopTime(5, 9, 50),
     values: [["Body OD", 6.502], ["Bore ID", 2.8165], ["Overall length", 24.01], ["Box counterbore", 5.2345]], approve: "jeffrey" });
-  await inspect({ type: "first_run", setup: op2.id, machine: "Lathe 2", who: "jeffrey", piece: 1, at: shopTime(3, 8, 40),
+  await inspect({ type: "first_run", setup: op2.id, machine: "L2", who: "jeffrey", piece: 1, at: shopTime(3, 8, 40),
     values: [["Body OD", 6.501], ["Overall length", 24.004]], approve: "robert" });
   // Bore drifting upward on OP1: shows on the trend chart, one value out of tolerance (acknowledged).
   const bore = [2.8158, 2.8166, 2.8174, 2.8189, 2.8203, 2.8226, 2.8262, 2.8275, 2.8241];
   for (let i = 0; i < bore.length; i++) {
     const v = bore[i]!;
     await inspect({
-      type: "tight_tolerance", setup: op1.id, machine: "Lathe 1", who: i % 3 === 1 ? "jeffrey" : "justin", piece: 10 * (i + 1),
+      type: "tight_tolerance", setup: op1.id, machine: "L1", who: i % 3 === 1 ? "jeffrey" : "justin", piece: 10 * (i + 1),
       at: shopTime(5 - Math.floor(i / 2), 11 + (i % 2) * 3),
       values: [["Bore ID", v, v > 2.827 ? "Bore oversize 0.0005. Indexed T05 boring insert, next piece 2.8241." : undefined], ["Body OD", 6.501 - i * 0.0004]],
       ack: v > 2.827 ? "jeffrey" : undefined,
@@ -435,8 +443,8 @@ async function main() {
       .from("maintenance_logs")
       .insert([
         { organization_id: orgId, machine_id: M["Saw 1"]!, performed_on: iso(now - 8 * 24 * HOUR).slice(0, 10), type: "scheduled", description: "New blade before WO-1539 (1-1/4 x 0.042, 2/3 TPI). Checked blade tracking and guides.", technician_id: U("jeffrey"), downtime_minutes: 40 },
-        { organization_id: orgId, machine_id: M["Lathe 1"]!, performed_on: iso(now - 6 * 24 * HOUR).slice(0, 10), type: "lubrication", description: "Way lube topped up, chuck greased, coolant at 7%.", technician_id: U("jeffrey"), downtime_minutes: 20 },
-        { organization_id: orgId, machine_id: M["Lathe 2"]!, performed_on: iso(now - 2 * 24 * HOUR).slice(0, 10), type: "repair", description: "Steady rest roller bearing noisy. Replaced bearing, re-centred rest.", technician_id: U("jeffrey"), downtime_minutes: 45 },
+        { organization_id: orgId, machine_id: M["L1"]!, performed_on: iso(now - 6 * 24 * HOUR).slice(0, 10), type: "lubrication", description: "Way lube topped up, chuck greased, coolant at 7%.", technician_id: U("jeffrey"), downtime_minutes: 20 },
+        { organization_id: orgId, machine_id: M["L2"]!, performed_on: iso(now - 2 * 24 * HOUR).slice(0, 10), type: "repair", description: "Steady rest roller bearing noisy. Replaced bearing, re-centred rest.", technician_id: U("jeffrey"), downtime_minutes: 45 },
       ])
       .select(),
     "maintenance",

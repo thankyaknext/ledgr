@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardCheck } from "lucide-react";
 import { requireDepartment } from "@/lib/auth/department";
 import { PageHeader } from "@/components/ui/page-header";
 import { LinkTabs } from "@/components/ui/tabs";
@@ -12,9 +12,9 @@ import { LATHE_CHECKS } from "@/features/turning/checklist";
 import { checksForDay, today } from "@/features/turning/checklist-queries";
 import { CheckCell } from "@/features/turning/components/check-cell";
 import { ClearCheckButton } from "@/features/turning/components/clear-check-button";
+import { LatheBoard } from "@/features/turning/components/lathe-board";
 import { atLeast } from "@/lib/auth/roles";
 import { addDays } from "@/lib/time/duration";
-import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Daily checklist" };
 
@@ -27,61 +27,54 @@ export default async function ChecklistPage({ searchParams }: { searchParams: Pr
   const [machines, todays, sheet] = await Promise.all([machinesFor(ctx, "turning"), checksForDay(ctx, todayStr), checksForDay(ctx, day)]);
   const time = new Intl.DateTimeFormat("en-CA", { hour: "numeric", minute: "2-digit", timeZone: ctx.settings.timezone });
   const dayLabel = new Intl.DateTimeFormat("en-CA", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
-  const done = machines.filter((m) => todays.has(m.id)).length;
-  const blocked = machines.filter((m) => todays.get(m.id)?.blocked).length;
   const supervisor = atLeast(ctx.role, "supervisor");
+  const blockedChecks = machines.flatMap((m) => {
+    const c = todays.get(m.id);
+    return c?.blocked ? [{ m, c }] : [];
+  });
 
   return (
     <div>
-      <PageHeader title="Turning" description="Check each lathe before running it. Pieces can't be logged on a lathe until today's checklist is signed." />
+      <PageHeader title="Turning" description="Tap a lathe's circle to do its daily checklist. Pieces can only be logged on an available lathe with today's checklist signed." />
       <LinkTabs items={mod.sections} active="checklist" />
 
       <section aria-labelledby="today-h" className="mb-10">
-        <h2 id="today-h" className="mb-3 text-sm font-semibold">Today <span className="font-normal text-muted">· {done} of {machines.length} checked{blocked ? ` · ${blocked} blocked` : ""}</span></h2>
+        <h2 id="today-h" className="mb-3 text-sm font-semibold">Lathes today</h2>
         {machines.length === 0 ? (
           <EmptyState icon={ClipboardCheck} title="No lathes" description="An admin adds machines under Admin → Machines." />
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {machines.map((m) => {
+          <LatheBoard
+            isSupervisor={supervisor}
+            timezone={ctx.settings.timezone}
+            machines={machines.map((m) => {
               const c = todays.get(m.id);
-              return (
-                <li key={m.id} className={cn("flex flex-col gap-3 rounded-lg border p-4", c ? (c.blocked ? "border-danger/50 bg-danger-soft/40" : c.hasIssue ? "border-warning/40" : "border-success/40") : "border-border")}>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-semibold">{m.name}</div>
-                      {m.status === "down" ? <div className="text-xs text-danger">Marked down</div> : null}
-                    </div>
-                    {c ? (
-                      c.blocked ? (
-                        <span className="flex items-center gap-1 text-sm font-semibold text-danger"><AlertTriangle className="size-5" aria-hidden /> Blocked</span>
-                      ) : c.hasIssue ? (
-                        <AlertTriangle className="size-5 text-warning" aria-label="Problem cleared" />
-                      ) : (
-                        <CheckCircle2 className="size-5 text-success" aria-label="Checked" />
-                      )
-                    ) : null}
-                  </div>
-                  {c ? (
-                    <>
-                      <Link href={`/turning/checklist/${m.id}`} className="text-sm hover:underline">
-                        Signed by <strong>{c.checkedBy}</strong> at {time.format(new Date(c.checkedAt))}
-                        {c.hasIssue ? <span className={cn("block", c.blocked ? "text-danger" : "text-muted")}>Problem reported: {c.notes}</span> : null}
-                        {c.clearedAt ? <span className="block text-muted">Cleared by {c.clearedBy} at {time.format(new Date(c.clearedAt))}: {c.clearNote}</span> : null}
-                      </Link>
-                      {c.blocked ? (
-                        supervisor ? <ClearCheckButton checkId={c.id} machineName={m.name} problem={c.notes} /> : <p className="text-sm text-danger">Can&apos;t run until a supervisor clears it.</p>
-                      ) : null}
-                    </>
-                  ) : (
-                    <Button asChild size="lg">
-                      <Link href={`/turning/checklist/${m.id}`}>Start checklist</Link>
-                    </Button>
-                  )}
-                </li>
-              );
+              return {
+                id: m.id,
+                name: m.name,
+                model: m.machine_type,
+                status: m.status,
+                statusNote: m.status_note,
+                statusChangedBy: m.changer?.full_name ?? null,
+                statusChangedAt: m.status_changed_at,
+                check: c ? { done: true, blocked: c.blocked, checkedBy: c.checkedBy, checkedAt: c.checkedAt } : null,
+              };
             })}
-          </ul>
+          />
         )}
+        {supervisor && blockedChecks.length > 0 ? (
+          <div className="mt-6">
+            <h3 className="mb-2 text-sm font-semibold text-danger">Checklist problems waiting for you</h3>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {blockedChecks.map(({ m, c }) => (
+                <li key={m.id} className="rounded-lg border border-danger/40 bg-danger-soft/40 p-4 text-sm">
+                  <div className="mb-1 font-semibold">{m.name}</div>
+                  <p className="mb-3">{c.notes} <span className="text-muted">({c.checkedBy}, {time.format(new Date(c.checkedAt))})</span></p>
+                  <ClearCheckButton checkId={c.id} machineName={m.name} problem={c.notes} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </section>
 
       <section aria-labelledby="sheet-h">

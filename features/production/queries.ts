@@ -1,6 +1,7 @@
 import "server-only";
 import type { SessionContext } from "@/lib/auth/session";
 import { addDays, zonedDayStartIso } from "@/lib/time/duration";
+import { naturalCompare } from "@/lib/machines";
 
 export interface JobOption {
   partId: string;
@@ -136,10 +137,14 @@ export async function recentJobs(ctx: SessionContext, department?: string, max =
 }
 
 export async function machinesFor(ctx: SessionContext, department?: string) {
-  let q = ctx.supabase.from("machines").select("id, name, department, status").eq("organization_id", ctx.org.id).neq("status", "retired").order("name");
+  let q = ctx.supabase
+    .from("machines")
+    .select("id, name, department, status, machine_type, status_note, status_changed_at, changer:profiles!machines_status_changed_by_fkey(full_name)")
+    .eq("organization_id", ctx.org.id)
+    .neq("status", "retired");
   if (department) q = q.eq("department", department);
   const { data } = await q;
-  return data ?? [];
+  return (data ?? []).sort((a, b) => naturalCompare(a.name, b.name));
 }
 
 export async function orgPeople(ctx: SessionContext) {

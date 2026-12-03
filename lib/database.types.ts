@@ -369,14 +369,14 @@ isOneToOne: false
                   ]
                 },"machines": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"department": string,"id": string,"machine_type": string | null,"name": string,"notes": string | null,"organization_id": string,"status": Database["public"]['Enums']["machine_status"],"updated_at": string,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"department": string,"id": string,"machine_type": string | null,"name": string,"notes": string | null,"organization_id": string,"status": Database["public"]['Enums']["machine_status"],"status_changed_at": string | null,"status_changed_by": string | null,"status_note": string | null,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"department": string,"id"?: string,"machine_type"?: string | null,"name": string,"notes"?: string | null,"organization_id": string,"status"?: Database["public"]['Enums']["machine_status"],"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"department": string,"id"?: string,"machine_type"?: string | null,"name": string,"notes"?: string | null,"organization_id": string,"status"?: Database["public"]['Enums']["machine_status"],"status_changed_at"?: string | null,"status_changed_by"?: string | null,"status_note"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"department"?: string,"id"?: string,"machine_type"?: string | null,"name"?: string,"notes"?: string | null,"organization_id"?: string,"status"?: Database["public"]['Enums']["machine_status"],"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"department"?: string,"id"?: string,"machine_type"?: string | null,"name"?: string,"notes"?: string | null,"organization_id"?: string,"status"?: Database["public"]['Enums']["machine_status"],"status_changed_at"?: string | null,"status_changed_by"?: string | null,"status_note"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -390,6 +390,12 @@ isOneToOne: false
       columns: ["organization_id"]
 isOneToOne: false
       referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "machines_status_changed_by_fkey"
+      columns: ["status_changed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -1281,6 +1287,9 @@ isOneToOne: false
               "customer": string,"due_date": string,"part_id": string,"part_name": string,"part_number": string,"quantity": number,"status": Database["public"]['Enums']["work_order_status"],"work_order_id": string,"work_order_number": string
             }[]
                            },
+"set_machine_status":
+{ Args: { "p_machine": string,"p_note"?: string,"p_status": Database["public"]['Enums']["machine_status"] }; Returns: undefined
+                           },
 "soft_delete_record":
 { Args: { "p_id": string,"p_reason": string,"p_table": string }; Returns: undefined
                            },
@@ -1298,7 +1307,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "operator"|"supervisor"|"admin"|"owner","correction_status": "pending"|"approved"|"rejected","geofence_mode": "strict"|"lenient","insert_change_kind": "new_insert"|"index","insert_change_reason": "planned"|"worn"|"chipped"|"broken"|"tolerance_drift"|"other","inspection_result": "pass"|"warn"|"fail","inspection_type": "first_run"|"tight_tolerance","length_unit": "in"|"mm","machine_status": "active"|"down"|"retired","maintenance_type": "scheduled"|"repair"|"inspection"|"lubrication","setup_status": "draft"|"final","shim_location": "tool_height"|"center_height"|"holder"|"fixture"|"chuck_jaws"|"other","stock_shape": "round"|"square"|"hex"|"flat"|"tube","time_entry_status": "open"|"closed"|"needs_review"|"corrected","tool_operation": "od_rough"|"od_finish"|"face"|"groove"|"thread"|"bore"|"drill"|"cut_off"|"other","unit_system": "imperial"|"metric","work_order_status": "open"|"in_progress"|"on_hold"|"completed"|"cancelled"
+            "app_role": "operator"|"supervisor"|"admin"|"owner","correction_status": "pending"|"approved"|"rejected","geofence_mode": "strict"|"lenient","insert_change_kind": "new_insert"|"index","insert_change_reason": "planned"|"worn"|"chipped"|"broken"|"tolerance_drift"|"other","inspection_result": "pass"|"warn"|"fail","inspection_type": "first_run"|"tight_tolerance","length_unit": "in"|"mm","machine_status": "active"|"down"|"retired"|"crashed"|"maintenance","maintenance_type": "scheduled"|"repair"|"inspection"|"lubrication","setup_status": "draft"|"final","shim_location": "tool_height"|"center_height"|"holder"|"fixture"|"chuck_jaws"|"other","stock_shape": "round"|"square"|"hex"|"flat"|"tube","time_entry_status": "open"|"closed"|"needs_review"|"corrected","tool_operation": "od_rough"|"od_finish"|"face"|"groove"|"thread"|"bore"|"drill"|"cut_off"|"other","unit_system": "imperial"|"metric","work_order_status": "open"|"in_progress"|"on_hold"|"completed"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1414,7 +1423,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["operator", "supervisor", "admin", "owner"],"correction_status": ["pending", "approved", "rejected"],"geofence_mode": ["strict", "lenient"],"insert_change_kind": ["new_insert", "index"],"insert_change_reason": ["planned", "worn", "chipped", "broken", "tolerance_drift", "other"],"inspection_result": ["pass", "warn", "fail"],"inspection_type": ["first_run", "tight_tolerance"],"length_unit": ["in", "mm"],"machine_status": ["active", "down", "retired"],"maintenance_type": ["scheduled", "repair", "inspection", "lubrication"],"setup_status": ["draft", "final"],"shim_location": ["tool_height", "center_height", "holder", "fixture", "chuck_jaws", "other"],"stock_shape": ["round", "square", "hex", "flat", "tube"],"time_entry_status": ["open", "closed", "needs_review", "corrected"],"tool_operation": ["od_rough", "od_finish", "face", "groove", "thread", "bore", "drill", "cut_off", "other"],"unit_system": ["imperial", "metric"],"work_order_status": ["open", "in_progress", "on_hold", "completed", "cancelled"]
+            "app_role": ["operator", "supervisor", "admin", "owner"],"correction_status": ["pending", "approved", "rejected"],"geofence_mode": ["strict", "lenient"],"insert_change_kind": ["new_insert", "index"],"insert_change_reason": ["planned", "worn", "chipped", "broken", "tolerance_drift", "other"],"inspection_result": ["pass", "warn", "fail"],"inspection_type": ["first_run", "tight_tolerance"],"length_unit": ["in", "mm"],"machine_status": ["active", "down", "retired", "crashed", "maintenance"],"maintenance_type": ["scheduled", "repair", "inspection", "lubrication"],"setup_status": ["draft", "final"],"shim_location": ["tool_height", "center_height", "holder", "fixture", "chuck_jaws", "other"],"stock_shape": ["round", "square", "hex", "flat", "tube"],"time_entry_status": ["open", "closed", "needs_review", "corrected"],"tool_operation": ["od_rough", "od_finish", "face", "groove", "thread", "bore", "drill", "cut_off", "other"],"unit_system": ["imperial", "metric"],"work_order_status": ["open", "in_progress", "on_hold", "completed", "cancelled"]
           }
         }
 } as const

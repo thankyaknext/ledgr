@@ -65,3 +65,8 @@ Decisions made without blocking on questions. Each is easy to revisit.
 - "Necessary" is enforced in the database: pieces can't be logged on a lathe until that day's checklist (the shop's local date) is signed. A reported problem **blocks the lathe** (confirmed): no pieces can be logged on it until a supervisor (or admin/owner) clears it with a note saying what was done. The clearance is the only change ever allowed to a signed checklist and is recorded in the audit trail.
 - Sign-off = the logged-in operator ticks a confirmation and signs, which records their name and the server time. One checklist per lathe per day; signed checklists can't be edited or deleted.
 - Seeded lathes: Lathe 1 and Lathe 2. The paper sheet has rows for up to 20 lathes; add the rest under Admin → Machines (department Turning) and they appear automatically.
+
+## Lathes and machine status
+- The turning department is L1–L21, with models as given on the shop's list (L1/L2/L8/L9/L17 Captain L370; L6/L7/L10/L11 Captain L470; L4/L5 Spectrum LB4000 EX; L12/L21 Cadet L1420; L3/L13 Cadet; L19 Cadet Longbed; L14/L20 Crown; L18 Crown L1060; L15 LB35 Longbed; L16 LB35 Shortbed). The demo setups, tools and history use L1 and L2.
+- Machine status is **Available**, **Crashed** or **Down for maintenance** (plus Retired, admin only). Anyone in the machine's department can take it out of service with a note; returning it to Available needs a supervisor. Out-of-service machines can't have pieces logged in any department.
+- The dashboard's "X of Y" daily-check count only includes available lathes.

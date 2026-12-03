@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { pickMachine, signIn } from "./helpers";
 
 test("machinist logs a saw cut with raw stock dimensions in under 20 seconds", async ({ page }) => {
   await signIn(page, "justin.brunner");
@@ -24,7 +24,7 @@ test("machinist logs OP1 pieces and the OP1 counter goes up", async ({ page }) =
   await signIn(page, "justin.brunner");
   await page.goto("/turning");
   await expect(page.getByRole("button", { name: /Job: WO-1539 · M016328-01/ })).toBeVisible();
-  await page.getByRole("radio", { name: "Lathe 1" }).check({ force: true }); // checked today in the seed
+  await pickMachine(page, "L1"); // checked today in the seed
   const op1 = page.getByRole("radio", { name: /OP1/ });
   await op1.check({ force: true });
   const before = Number(/(\d+) \/ 100 done/.exec((await page.locator("label").filter({ has: op1 }).textContent()) ?? "")?.[1]);
@@ -61,13 +61,13 @@ test("setup reuse: one tap clones the last setup for the part", async ({ page })
 test("a lathe can't run until its daily checklist is signed off", async ({ page, browser }) => {
   await signIn(page, "justin.brunner");
   await page.goto("/turning");
-  await page.getByRole("radio", { name: "Lathe 2" }).check({ force: true }); // not checked yet today
-  await expect(page.getByText(/Lathe 2 hasn.t had today.s daily checklist/)).toBeVisible();
+  await pickMachine(page, "L2"); // not checked yet today
+  await expect(page.getByText(/L2 hasn.t had today.s daily checklist/)).toBeVisible();
   await expect(page.locator("main form button[type=submit]").first()).toBeDisabled();
 
   // Operator does the checklist and reports a problem.
   await page.getByRole("link", { name: "Do the checklist" }).click();
-  await expect(page.getByRole("heading", { name: "Lathe 2 · daily check" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "L2 · daily check" })).toBeVisible();
   const sign = page.getByRole("button", { name: "Sign off checklist" });
   await page.getByRole("radio", { name: "Topped up" }).first().check({ force: true });
   await page.locator("fieldset").filter({ hasText: "Conveyor working" }).getByRole("radio", { name: "Problem" }).check({ force: true });
@@ -80,8 +80,8 @@ test("a lathe can't run until its daily checklist is signed off", async ({ page,
 
   // Blocked on the pieces screen.
   await page.goto("/turning");
-  await page.getByRole("radio", { name: "Lathe 2" }).check({ force: true });
-  await expect(page.getByText(/Lathe 2 has a problem reported on today.s checklist/)).toBeVisible();
+  await pickMachine(page, "L2");
+  await expect(page.getByText(/L2 has a problem reported on today.s checklist/)).toBeVisible();
   await expect(page.locator("main form button[type=submit]").first()).toBeDisabled();
 
   // Supervisor clears it with a note.
@@ -97,9 +97,35 @@ test("a lathe can't run until its daily checklist is signed off", async ({ page,
 
   // Now the operator can run it.
   await page.reload();
-  await page.getByRole("radio", { name: "Lathe 2" }).check({ force: true });
+  await pickMachine(page, "L2");
   await page.getByRole("radio", { name: /OP2/ }).check({ force: true });
   await page.getByLabel(/^Pieces/).fill("3");
   await page.getByRole("button", { name: /Log 3 pieces/ }).click();
   await expect(page.getByText("Logged 3 pieces.")).toBeVisible();
+});
+
+test("lathe board: an operator marks a lathe crashed, only a supervisor returns it", async ({ page, browser }) => {
+  await signIn(page, "justin.brunner");
+  await page.goto("/turning/checklist");
+  await expect(page.getByLabel("L21 status")).toBeVisible();
+  await page.getByLabel("L5 status").selectOption("crashed");
+  await page.getByLabel("What happened?").fill("Tool hit the chuck jaws, X axis alarm");
+  await page.getByRole("button", { name: "Mark as crashed" }).click();
+  await expect(page.getByText("L5: Marked as crashed.")).toBeVisible();
+  await expect(page.getByLabel("L5 status").locator("option[value=active]")).toBeDisabled();
+
+  await page.goto("/turning");
+  await pickMachine(page, "L5");
+  await expect(page.getByText(/L5 is marked/)).toBeVisible();
+  await expect(page.locator("main form button[type=submit]").first()).toBeDisabled();
+
+  const supCtx = await browser.newContext();
+  const sup = await supCtx.newPage();
+  await signIn(sup, "jeffrey.penalba");
+  await sup.goto("/turning/checklist");
+  await sup.getByLabel("L5 status").selectOption("active");
+  await sup.getByLabel(/Note/).fill("Jaws replaced, test cut OK");
+  await sup.getByRole("button", { name: "Set to Available" }).click();
+  await expect(sup.getByText("L5: Back to available.")).toBeVisible();
+  await supCtx.close();
 });

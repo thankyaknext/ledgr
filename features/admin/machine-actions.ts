@@ -9,7 +9,7 @@ const machineSchema = z.object({
   name: z.string().trim().min(1, "Enter a name.").max(80),
   department: z.string().min(1, "Choose a department."),
   machine_type: z.string().trim().max(120).optional(),
-  status: z.enum(["active", "down", "retired"]),
+  status: z.enum(["active", "crashed", "maintenance", "retired"]),
   notes: z.string().trim().max(1000).optional(),
 });
 

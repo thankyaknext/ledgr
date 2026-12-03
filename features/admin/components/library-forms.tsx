@@ -35,7 +35,7 @@ function useSave(onDone: () => void) {
   return { errors, error, pending, run };
 }
 
-export interface MachineV { id?: string; name: string; department: string; machine_type: string; status: "active" | "down" | "retired"; notes: string }
+export interface MachineV { id?: string; name: string; department: string; machine_type: string; status: "active" | "crashed" | "maintenance" | "retired"; notes: string }
 
 export function MachineDialog({ initial, departments }: { initial?: MachineV; departments: { key: string; name: string }[] }) {
   const [open, setOpen] = React.useState(false);
@@ -58,7 +58,7 @@ export function MachineDialog({ initial, departments }: { initial?: MachineV; de
             </Field>
             <Field label="Status" htmlFor="m-status">
               <NativeSelect id="m-status" value={v.status} onChange={(e) => setV({ ...v, status: e.target.value as MachineV["status"] })}>
-                <option value="active">Active</option><option value="down">Down</option><option value="retired">Retired</option>
+                <option value="active">Available</option><option value="crashed">Crashed</option><option value="maintenance">Down for maintenance</option><option value="retired">Retired</option>
               </NativeSelect>
             </Field>
           </div>

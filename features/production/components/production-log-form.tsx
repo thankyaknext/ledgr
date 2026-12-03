@@ -11,6 +11,7 @@ import { Input, NativeSelect, NumberInput, Textarea } from "@/components/ui/inpu
 import { FormAlert } from "@/components/ui/form-alert";
 import { ProgressBar } from "@/components/ui/progress";
 import { cn, newIdempotencyKey } from "@/lib/utils";
+import { MACHINE_STATUS_LABEL, type MachineStatus } from "@/lib/machines";
 import { SHAPE_FIELDS, SHAPE_LABEL, SHAPES, productionLogSchema, type Shape } from "../schema";
 import { createProductionLog } from "../actions";
 import { jobProgress } from "../job-actions";
@@ -99,7 +100,7 @@ export function ProductionLogForm({
   blockedMachineIds,
 }: {
   department: string;
-  machines: { id: string; name: string; status: string }[];
+  machines: { id: string; name: string; status: MachineStatus }[];
   recent: JobOption[];
   last: LastEntry | null;
   withCut?: boolean;
@@ -208,8 +209,9 @@ export function ProductionLogForm({
   }
 
   const selectedMachine = machines.find((m) => m.id === machineId);
-  const isBlocked = Boolean(blockedMachineIds && machineId && blockedMachineIds.includes(machineId));
-  const needsCheck = Boolean(checkedMachineIds && machineId && !isBlocked && !checkedMachineIds.includes(machineId));
+  const outOfService = Boolean(selectedMachine && selectedMachine.status !== "active");
+  const isBlocked = !outOfService && Boolean(blockedMachineIds && machineId && blockedMachineIds.includes(machineId));
+  const needsCheck = !outOfService && Boolean(checkedMachineIds && machineId && !isBlocked && !checkedMachineIds.includes(machineId));
   const stepPieces = (d: number) => setPieces((p) => String(Math.max(1, (Number(p) || 0) + d)));
   const required = progress?.required ?? job?.quantity ?? 0;
   const selectedOp = operations.find((o) => o.operation === operation);
@@ -275,13 +277,18 @@ export function ProductionLogForm({
             name={`${department}-machine`}
             value={machineId}
             onChange={setMachineId}
-            options={machineOptions.map((m) => ({ value: m.id, label: m.status === "down" ? `${m.name} (down)` : m.name }))}
+            options={machineOptions.map((m) => ({ value: m.id, label: m.status === "active" ? m.name : `${m.name} (${MACHINE_STATUS_LABEL[m.status].toLowerCase()})` }))}
           />
         ) : (
           <Field label="Machine" htmlFor={`${department}-machine`}>
             <NativeSelect id={`${department}-machine`} value={machineId} onChange={(e) => setMachineId(e.target.value)}>
               <option value="">Choose a machine</option>
-              {machineOptions.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+              {machineOptions.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}{m.status === "active" ? "" : ` (${MACHINE_STATUS_LABEL[m.status].toLowerCase()})`}
+                  {checkedMachineIds && m.status === "active" ? (checkedMachineIds.includes(m.id) ? " ✓ checked" : blockedMachineIds?.includes(m.id) ? " (checklist problem)" : " (checklist not done)") : ""}
+                </option>
+              ))}
             </NativeSelect>
           </Field>
         )
@@ -289,6 +296,15 @@ export function ProductionLogForm({
 
       {checkedMachineIds && !machineId ? (
         <p className="text-sm text-muted">Choose the lathe you are running.</p>
+      ) : null}
+      {outOfService && selectedMachine ? (
+        <div className="flex items-start gap-2 rounded-md border border-danger/40 bg-danger-soft px-3 py-3 text-sm text-danger" role="alert">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            {selectedMachine.name} is marked <strong>{MACHINE_STATUS_LABEL[selectedMachine.status].toLowerCase()}</strong>. A supervisor must set it back to
+            Available before it runs.
+          </span>
+        </div>
       ) : null}
       {isBlocked ? (
         <div className="flex flex-col gap-3 rounded-md border border-danger/40 bg-danger-soft px-3 py-3 text-sm text-danger sm:flex-row sm:items-center sm:justify-between" role="alert">
@@ -400,7 +416,7 @@ export function ProductionLogForm({
       )}
 
       <div className="flex flex-col gap-2 sm:flex-row-reverse">
-        <Button type="submit" size="xl" className="w-full sm:flex-1" loading={pending} disabled={needsCheck || isBlocked || Boolean(checkedMachineIds && !machineId)}>
+        <Button type="submit" size="xl" className="w-full sm:flex-1" loading={pending} disabled={needsCheck || isBlocked || outOfService || Boolean(checkedMachineIds && !machineId)}>
           {pieces ? `Log ${pieces} ${pieces === "1" ? "piece" : "pieces"}` : "Log pieces"}
         </Button>
         {last ? (

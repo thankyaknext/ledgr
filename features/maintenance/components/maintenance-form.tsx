@@ -60,7 +60,7 @@ export function MaintenanceForm({ orgId, machines, today, defaultMachineId }: { 
       <div className="grid grid-cols-2 gap-3">
         <Field label="Machine" htmlFor="mt-machine" error={errors.machineId} required>
           <NativeSelect id="mt-machine" value={machineId} onChange={(e) => setMachineId(e.target.value)}>
-            {machines.map((m) => <option key={m.id} value={m.id}>{m.name}{m.status === "down" ? " (down)" : ""}</option>)}
+            {machines.map((m) => <option key={m.id} value={m.id}>{m.name}{m.status === "crashed" ? " (crashed)" : m.status === "maintenance" || m.status === "down" ? " (down for maintenance)" : ""}</option>)}
           </NativeSelect>
         </Field>
         <Field label="Date" htmlFor="mt-date" error={errors.performedOn}>
