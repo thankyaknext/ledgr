@@ -24,6 +24,7 @@ test("machinist logs OP1 pieces and the OP1 counter goes up", async ({ page }) =
   await signIn(page, "justin.brunner");
   await page.goto("/turning");
   await expect(page.getByRole("button", { name: /Job: WO-1539 · M016328-01/ })).toBeVisible();
+  await page.getByRole("radio", { name: "Lathe 1" }).check({ force: true }); // checked today in the seed
   const op1 = page.getByRole("radio", { name: /OP1/ });
   await op1.check({ force: true });
   const before = Number(/(\d+) \/ 100 done/.exec((await page.locator("label").filter({ has: op1 }).textContent()) ?? "")?.[1]);
@@ -55,4 +56,30 @@ test("setup reuse: one tap clones the last setup for the part", async ({ page })
   await page.getByRole("button", { name: "Reuse this setup" }).click();
   await expect(page).toHaveURL(/\/turning\/setups\/[0-9a-f-]{36}/);
   await expect(page.getByLabel("Program")).toHaveValue(/^O15(39|40)$/);
+});
+
+test("a lathe can't run until its daily checklist is signed off", async ({ page }) => {
+  await signIn(page, "justin.brunner");
+  await page.goto("/turning");
+  await page.getByRole("radio", { name: "Lathe 2" }).check({ force: true }); // not checked yet today
+  await expect(page.getByText(/Lathe 2 hasn.t had today.s daily checklist/)).toBeVisible();
+  await expect(page.locator("main form button[type=submit]").first()).toBeDisabled();
+
+  await page.getByRole("link", { name: "Do the checklist" }).click();
+  await expect(page.getByRole("heading", { name: "Lathe 2 · daily check" })).toBeVisible();
+  const sign = page.getByRole("button", { name: "Sign off checklist" });
+  await expect(sign).toBeDisabled();
+  await page.getByRole("radio", { name: "Topped up" }).first().check({ force: true }); // spindle oil topped up
+  await page.getByRole("button", { name: "Mark the rest OK" }).click();
+  await page.getByRole("checkbox").check();
+  await sign.click();
+  await expect(page.getByText("Checklist signed. Machine is ready to run.")).toBeVisible();
+  await expect(page.getByRole("table")).toContainText("Justin Brunner");
+
+  await page.goto("/turning");
+  await page.getByRole("radio", { name: "Lathe 2" }).check({ force: true });
+  await page.getByRole("radio", { name: /OP2/ }).check({ force: true });
+  await page.getByLabel(/^Pieces/).fill("3");
+  await page.getByRole("button", { name: /Log 3 pieces/ }).click();
+  await expect(page.getByText("Logged 3 pieces.")).toBeVisible();
 });

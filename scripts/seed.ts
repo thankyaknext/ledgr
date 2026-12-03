@@ -237,7 +237,7 @@ async function main() {
     { who: "justin", op: "OP2", daysAgo: 2, hh: 14, pieces: 11 },
     { who: "justin", op: "OP1", daysAgo: 1, hh: 10, pieces: 13 },
     { who: "jeffrey", op: "OP2", daysAgo: 1, hh: 14, pieces: 14 },
-    { who: "justin", op: "OP2", daysAgo: 0, hh: 9, pieces: 9 },
+    { who: "justin", op: "OP2", daysAgo: 1, hh: 16, pieces: 9 },
   ];
   for (const r of runs) {
     must(
@@ -296,6 +296,28 @@ async function main() {
       .select(),
     "insert changes",
   );
+
+  console.log("Daily machine checklists…");
+  const localDate = (daysAgo: number) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(now - daysAgo * 24 * HOUR));
+  const CHECK_KEYS = [
+    ["spindle_oil", "Spindle oil"], ["hydraulic_oil", "Hydraulic oil"], ["coolant", "Coolant"], ["waylube", "Way lube"],
+    ["conveyor", "Conveyor working"], ["slides", "Check slides"], ["lights", "Lights working"],
+  ] as const;
+  const checkItems = (overrides: Partial<Record<(typeof CHECK_KEYS)[number][0], "ok" | "fixed" | "issue">> = {}) =>
+    CHECK_KEYS.map(([key, label]) => ({ key, label, status: overrides[key] ?? "ok" }));
+  const checks: Database["public"]["Tables"]["machine_checks"]["Insert"][] = [];
+  for (let d = 9; d >= 1; d--) {
+    if (!weekday(d)) continue;
+    checks.push({ organization_id: orgId, machine_id: M["Lathe 1"]!, check_date: localDate(d), checked_by: U("justin"), checked_at: iso(shopTime(d, 6, 52)),
+      items: checkItems(d === 4 ? { coolant: "fixed" } : {}), notes: d === 4 ? "Coolant topped up, concentration 7%." : null });
+    checks.push({ organization_id: orgId, machine_id: M["Lathe 2"]!, check_date: localDate(d), checked_by: U("jeffrey"), checked_at: iso(shopTime(d, 6, 40)),
+      items: checkItems(d === 2 ? { slides: "issue" } : d === 5 ? { waylube: "fixed" } : {}),
+      notes: d === 2 ? "Steady rest roller noisy, booked repair." : d === 5 ? "Way lube reservoir was low." : null });
+  }
+  // Today: Lathe 1 is checked, Lathe 2 still needs its check before anyone runs it.
+  checks.push({ organization_id: orgId, machine_id: M["Lathe 1"]!, check_date: localDate(0), checked_by: U("justin"), checked_at: iso(shopTime(0, 6, 50)), items: checkItems() });
+  must(await db.from("machine_checks").insert(checks, { defaultToNull: false }).select("id"), "machine checks");
 
   console.log("Shims…");
   must(

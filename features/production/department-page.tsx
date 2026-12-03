@@ -6,6 +6,7 @@ import { getDepartmentModule } from "@/features/registry";
 import { lastEntry, machinesFor, recentJobs, todayLogs } from "@/features/production/queries";
 import { ProductionLogForm } from "@/features/production/components/production-log-form";
 import { LogTable } from "@/features/production/components/log-table";
+import { checksForDay, today as orgToday } from "@/features/turning/checklist-queries";
 
 /**
  * Generic "log pieces" page used by every department module. Departments opt
@@ -28,11 +29,13 @@ export async function DepartmentLogPage({
   intro?: React.ReactNode;
 }) {
   const mod = getDepartmentModule(department)!;
-  const [machines, recent, last, today] = await Promise.all([
+  const requiresCheck = department === "turning";
+  const [machines, recent, last, today, checks] = await Promise.all([
     machinesFor(ctx, department),
     recentJobs(ctx, department),
     lastEntry(ctx, department),
     todayLogs(ctx, department),
+    requiresCheck ? checksForDay(ctx, orgToday(ctx)) : Promise.resolve(null),
   ]);
   return (
     <div>
@@ -43,7 +46,7 @@ export async function DepartmentLogPage({
         <Card>
           <CardHeader><CardTitle>{withCut ? "Log a cut" : "Log pieces"}</CardTitle></CardHeader>
           <CardContent>
-            <ProductionLogForm department={department} machines={machines} recent={recent} last={last} withCut={withCut} withSetup={withSetup} />
+            <ProductionLogForm department={department} machines={machines} recent={recent} last={last} withCut={withCut} withSetup={withSetup} checkedMachineIds={checks ? [...checks.keys()] : undefined} />
           </CardContent>
         </Card>
         <div>

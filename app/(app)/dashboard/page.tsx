@@ -35,6 +35,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           ctx.supabase.from("time_entries").select("id", { count: "exact", head: true }).eq("organization_id", ctx.org.id).eq("status", "needs_review"),
           ctx.supabase.from("inspection_records").select("id", { count: "exact", head: true }).eq("organization_id", ctx.org.id).eq("type", "first_run").is("approved_at", null).is("deleted_at", null),
           ctx.supabase.from("tool_life_stats").select("tool_id", { count: "exact", head: true }).eq("organization_id", ctx.org.id).in("life_status", ["near", "over"]),
+          ctx.supabase.from("machines").select("id", { count: "exact", head: true }).eq("organization_id", ctx.org.id).eq("department", "turning").neq("status", "retired"),
+          ctx.supabase.from("machine_checks").select("has_issue").eq("organization_id", ctx.org.id).eq("check_date", today),
         ])
       : Promise.resolve(null),
   ]);
@@ -79,6 +81,25 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           ) : null}
         </div>
       ) : null}
+
+      {supervisor && sup && ctx.myDepartments.includes("turning") && (sup[4].count ?? 0) > 0 ? (() => {
+        const checked = sup[5].data?.length ?? 0;
+        const lathes = sup[4].count ?? 0;
+        const problems = (sup[5].data ?? []).filter((c) => c.has_issue).length;
+        const allDone = checked >= lathes && problems === 0;
+        return (
+          <Link
+            href="/turning/checklist"
+            className={`flex items-center justify-between rounded-lg border px-4 py-3 text-sm ${allDone ? "border-success/30 bg-success-soft text-success" : problems ? "border-danger/30 bg-danger-soft text-danger" : "border-warning/30 bg-warning-soft text-warning"}`}
+          >
+            <span className="flex items-center gap-2">
+              <ClipboardCheck className="size-4" aria-hidden /> Daily lathe checks: {checked} of {lathes} done today
+              {problems ? ` · ${problems} problem${problems === 1 ? "" : "s"} reported` : ""}
+            </span>
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        );
+      })() : null}
 
       {modules.length ? (
         <section aria-labelledby="qa">

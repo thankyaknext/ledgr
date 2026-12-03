@@ -92,6 +92,7 @@ begin
       insert into public.inspection_records (organization_id, type, work_order_id, part_id, inspected_by) values (o, 'first_run', w, p, u) returning id into rr;
       insert into public.inspection_measurements (organization_id, record_id, characteristic_id, measured) values (o, rr, c, 1);
       insert into public.maintenance_logs (organization_id, machine_id, type, description, technician_id) values (o, m, 'repair', 'test', u);
+      insert into public.machine_checks (organization_id, machine_id, check_date, items, checked_by) values (o, m, current_date, '[{"key":"coolant","label":"Coolant","status":"ok"}]', u);
       update public.work_orders set notes = 'audited' where id = w; -- creates an audit_log row
       insert into storage.objects (bucket_id, name, owner_id) values ('shop-photos', o::text || '/rls-test.jpg', u::text);
       if v_state = 'A' then wa := w; pa := p; ma := m; la := l; ta := tl; sa := s; ca := c; ra := rr; ea := e; sia := si;
@@ -265,6 +266,26 @@ begin
     update public.production_logs set logged_at = now() - interval '30 days' where id = la;
     failures := failures || 'roles: log timestamp could be changed'::text;
   exception when others then null;
+  end;
+  -- Signed daily checklists are immutable, even for the operator who signed.
+  update public.machine_checks set notes = 'changed later' where organization_id = oa;
+  get diagnostics rc = row_count;
+  if rc <> 0 then failures := failures || 'checklist: signed checklist was edited'::text; end if;
+  delete from public.machine_checks where organization_id = oa;
+  get diagnostics rc = row_count;
+  if rc <> 0 then failures := failures || 'checklist: signed checklist was deleted'::text; end if;
+  -- No pieces on a lathe without today's checklist.
+  perform pg_temp.as_superuser();
+  declare m2 uuid;
+  begin
+    insert into public.machines (organization_id, department, name) values (oa, 'turning', 'Unchecked lathe') returning id into m2;
+    perform pg_temp.as_user(uo);
+    begin
+      insert into public.production_logs (organization_id, department, user_id, work_order_id, part_id, machine_id, pieces)
+        values (oa, 'turning', uo, wa, pa, m2, 1);
+      failures := failures || 'checklist: pieces logged on an unchecked lathe'::text;
+    exception when others then null;
+    end;
   end;
   select count(*) into n from public.org_secrets;
   if n <> 0 then failures := failures || 'roles: presence secret readable'::text; end if;

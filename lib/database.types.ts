@@ -329,6 +329,38 @@ isOneToOne: false
       referencedColumns: ["organization_id","work_order_id","id"]
     }
                   ]
+                },"machine_checks": {
+                  Row: {
+                    "check_date": string,"checked_at": string,"checked_by": string,"created_at": string,"has_issue": boolean | null,"id": string,"idempotency_key": string | null,"items": NonNullable<Json>,"machine_id": string,"notes": string | null,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "check_date": string,"checked_at"?: string,"checked_by"?: string,"created_at"?: string,"has_issue"?: never,"id"?: string,"idempotency_key"?: string | null,"items": NonNullable<Json>,"machine_id": string,"notes"?: string | null,"organization_id": string
+                  }
+                  Update: {
+                    "check_date"?: string,"checked_at"?: string,"checked_by"?: string,"created_at"?: string,"has_issue"?: never,"id"?: string,"idempotency_key"?: string | null,"items"?: NonNullable<Json>,"machine_id"?: string,"notes"?: string | null,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "machine_checks_checked_by_fkey"
+      columns: ["checked_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "machine_checks_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "machine_checks_organization_id_machine_id_fkey"
+      columns: ["organization_id","machine_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
                 },"machines": {
                   Row: {
                     "created_at": string,"created_by": string | null,"department": string,"id": string,"machine_type": string | null,"name": string,"notes": string | null,"organization_id": string,"status": Database["public"]['Enums']["machine_status"],"updated_at": string,"updated_by": string | null

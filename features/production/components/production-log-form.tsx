@@ -95,6 +95,7 @@ export function ProductionLogForm({
   withSetup = false,
   unitLabel = "in",
   initialJob,
+  checkedMachineIds,
 }: {
   department: string;
   machines: { id: string; name: string; status: string }[];
@@ -104,6 +105,8 @@ export function ProductionLogForm({
   withSetup?: boolean;
   unitLabel?: string;
   initialJob?: JobOption | null;
+  /** When set (turning), machines must have today's signed checklist before pieces can be logged. */
+  checkedMachineIds?: string[];
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -201,6 +204,8 @@ export function ProductionLogForm({
     });
   }
 
+  const selectedMachine = machines.find((m) => m.id === machineId);
+  const needsCheck = Boolean(checkedMachineIds && machineId && !checkedMachineIds.includes(machineId));
   const stepPieces = (d: number) => setPieces((p) => String(Math.max(1, (Number(p) || 0) + d)));
   const required = progress?.required ?? job?.quantity ?? 0;
   const selectedOp = operations.find((o) => o.operation === operation);
@@ -276,6 +281,21 @@ export function ProductionLogForm({
             </NativeSelect>
           </Field>
         )
+      ) : null}
+
+      {checkedMachineIds && !machineId ? (
+        <p className="text-sm text-muted">Choose the lathe you are running.</p>
+      ) : null}
+      {needsCheck ? (
+        <div className="flex flex-col gap-3 rounded-md border border-warning/40 bg-warning-soft px-3 py-3 text-sm text-warning sm:flex-row sm:items-center sm:justify-between" role="alert">
+          <div className="flex items-start gap-2">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>{selectedMachine?.name ?? "This machine"} hasn&apos;t had today&apos;s daily checklist. Check it before running it.</span>
+          </div>
+          <Button asChild size="sm" className="shrink-0">
+            <Link href={`/turning/checklist/${machineId}`}>Do the checklist</Link>
+          </Button>
+        </div>
       ) : null}
 
       {withSetup && job ? (
@@ -365,7 +385,7 @@ export function ProductionLogForm({
       )}
 
       <div className="flex flex-col gap-2 sm:flex-row-reverse">
-        <Button type="submit" size="xl" className="w-full sm:flex-1" loading={pending}>
+        <Button type="submit" size="xl" className="w-full sm:flex-1" loading={pending} disabled={needsCheck || Boolean(checkedMachineIds && !machineId)}>
           {pieces ? `Log ${pieces} ${pieces === "1" ? "piece" : "pieces"}` : "Log pieces"}
         </Button>
         {last ? (

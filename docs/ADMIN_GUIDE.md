@@ -31,10 +31,16 @@ Turning a person's **Active** switch off removes access at once, even if they ar
 - **Stronger checks:** Settings → *Require the rotating entrance code*. Then open **Open entrance screen** on a tablet at the door (signed in as a supervisor). Workers type the 6-digit code or scan the QR code.
 - Read *What this prevents / cannot fully prevent* in Settings. It sets honest expectations about fake-GPS apps.
 
-## 4. Edits and history
+## 4. Daily lathe checklist
+- Before running a lathe, the operator opens **Turning → Daily checklist**, answers each check (spindle oil, hydraulic oil, coolant, way lube, conveyor, slides, lights) as OK, topped up/fixed, or problem, confirms they checked it themselves, and signs off. A problem needs a note.
+- **Pieces can't be logged on a lathe until today's checklist is signed.** The pieces screen shows a "Do the checklist" button if it's missing.
+- Signed checklists can't be edited or deleted. The **daily sheet** on the same page shows every lathe for any day, like the paper sheet. Supervisors see "Daily lathe checks: X of Y done" on the dashboard, in red when a problem was reported.
+- To change the list of checks, edit `features/turning/checklist.ts` (each signed record keeps the labels it was signed with).
+
+## 5. Edits and history
 Production, time, setup and inspection changes are never silent. Edits need a reason, deletes are soft, and supervisors can open **History** on any log row to see who changed what, when, and the old and new values.
 
-## 5. Settings worth knowing
+## 6. Settings worth knowing
 - **Fence mode:** strict (default) or lenient.
 - **Max GPS accuracy:** 100 m by default. Sites can override it.
 - **Open-entry limit:** 16 h before a forgotten clock-out is flagged.
