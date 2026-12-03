@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/features/auth/sign-out";
 import { Logo } from "./logo";
+import { ThemeToggle } from "./theme-toggle";
 
 export interface ShellProps {
   orgName: string;
@@ -227,7 +228,10 @@ export function AppShell({ orgName, userName, email, role, departmentKeys, revie
             <span className="hidden text-sm text-muted lg:inline" aria-hidden>Organization</span>
             <span className="truncate text-sm font-medium" title={orgName}>{orgName}</span>
           </div>
-          <UserMenu userName={userName} email={email} role={role} orgName={orgName} />
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <UserMenu userName={userName} email={email} role={role} orgName={orgName} />
+          </div>
         </header>
 
         <main id="main" className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pb-[calc(var(--sl-tabbar-h)+env(safe-area-inset-bottom)+24px)] pt-5 sm:pt-6 lg:px-8 lg:pb-12">

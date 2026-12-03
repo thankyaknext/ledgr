@@ -3,7 +3,7 @@
 /*
  * ShopLedger design tokens. See DESIGN.md.
  * Every color in the app comes from these variables. To reskin, edit this
- * block. Dark mode: add a [data-theme="dark"] block redefining the same names.
+ * block (light) and the dark block below it.
  */
 :root {
   /* Surfaces */
@@ -22,12 +22,12 @@
   --sl-text-muted: #6b6862; /* 5.5:1 on canvas */
   --sl-text-subtle: #8c8981; /* placeholders and decorative only */
 
-  /* Accent (indigo) */
-  --sl-accent: #3e43b0;
-  --sl-accent-hover: #353a9c;
-  --sl-accent-soft: #eeeffb;
+  /* Accent (deep teal) */
+  --sl-accent: #0f766e;
+  --sl-accent-hover: #115e59;
+  --sl-accent-soft: #e6f4f1;
   --sl-accent-fg: #ffffff;
-  --sl-focus: #5b61d6;
+  --sl-focus: #0d9488;
 
   /* Status */
   --sl-success: #2e7d4f;
@@ -36,6 +36,11 @@
   --sl-warning-soft: #fbf3e4;
   --sl-danger: #b3362e;
   --sl-danger-soft: #fbedeb;
+  /* Solid fills that carry white text (badges, danger buttons) */
+  --sl-success-strong: #2e7d4f;
+  --sl-warning-strong: #93600a;
+  --sl-danger-strong: #b3362e;
+  --sl-on-strong: #ffffff;
 
   /* Shape & motion */
   --sl-radius-sm: 6px;
@@ -51,6 +56,72 @@
   --sl-touch: 48px;
 
   color-scheme: light;
+}
+
+/*
+ * Dark theme. Same token names, so every component follows. Applied when the
+ * user picks Dark, or picks System and the device is in dark mode.
+ * (The theme widget sets <html data-theme="light|dark|system">.)
+ */
+:root[data-theme="dark"] {
+  --sl-canvas: #161514;
+  --sl-surface: #1f1e1c;
+  --sl-surface-2: #2a2926;
+  --sl-overlay: rgb(0 0 0 / 0.6);
+  --sl-border: #2f2d2a;
+  --sl-border-strong: #3e3c38;
+  --sl-input-border: #7d7a73;
+  --sl-text: #ecebe8;
+  --sl-text-muted: #a8a49c;
+  --sl-text-subtle: #7d7a73;
+  --sl-accent: #2dd4bf;
+  --sl-accent-hover: #5eead4;
+  --sl-accent-soft: #0f2f2b;
+  --sl-accent-fg: #04201d;
+  --sl-focus: #5eead4;
+  --sl-success: #5fd08f;
+  --sl-success-soft: #13291c;
+  --sl-warning: #e7b25a;
+  --sl-warning-soft: #2c2313;
+  --sl-danger: #f2867c;
+  --sl-danger-soft: #341b19;
+  --sl-success-strong: #2e7d4f;
+  --sl-warning-strong: #93600a;
+  --sl-danger-strong: #b3362e;
+  --sl-on-strong: #ffffff;
+  --sl-shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --sl-canvas: #161514;
+    --sl-surface: #1f1e1c;
+    --sl-surface-2: #2a2926;
+    --sl-overlay: rgb(0 0 0 / 0.6);
+    --sl-border: #2f2d2a;
+    --sl-border-strong: #3e3c38;
+    --sl-input-border: #7d7a73;
+    --sl-text: #ecebe8;
+    --sl-text-muted: #a8a49c;
+    --sl-text-subtle: #7d7a73;
+    --sl-accent: #2dd4bf;
+    --sl-accent-hover: #5eead4;
+    --sl-accent-soft: #0f2f2b;
+    --sl-accent-fg: #04201d;
+    --sl-focus: #5eead4;
+    --sl-success: #5fd08f;
+    --sl-success-soft: #13291c;
+    --sl-warning: #e7b25a;
+    --sl-warning-soft: #2c2313;
+    --sl-danger: #f2867c;
+    --sl-danger-soft: #341b19;
+    --sl-success-strong: #2e7d4f;
+    --sl-warning-strong: #93600a;
+    --sl-danger-strong: #b3362e;
+    --sl-on-strong: #ffffff;
+    --sl-shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.5);
+    color-scheme: dark;
+  }
 }
 
 @theme inline {
@@ -75,6 +146,10 @@
   --color-warning-soft: var(--sl-warning-soft);
   --color-danger: var(--sl-danger);
   --color-danger-soft: var(--sl-danger-soft);
+  --color-success-strong: var(--sl-success-strong);
+  --color-warning-strong: var(--sl-warning-strong);
+  --color-danger-strong: var(--sl-danger-strong);
+  --color-on-strong: var(--sl-on-strong);
 
   --radius-sm: var(--sl-radius-sm);
   --radius-md: var(--sl-radius);

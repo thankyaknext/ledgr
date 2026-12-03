@@ -7,8 +7,8 @@ export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={cn("size-7", className)} aria-hidden>
       <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--sl-accent)" />
-      <path d="M10 9h12M10 14h12M10 19h7" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="22" cy="21.5" r="3" fill="none" stroke="#fff" strokeWidth="2.2" />
+      <path d="M10 9h12M10 14h12M10 19h7" stroke="var(--sl-accent-fg)" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="22" cy="21.5" r="3" fill="none" stroke="var(--sl-accent-fg)" strokeWidth="2.2" />
     </svg>
   );
 }

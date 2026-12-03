@@ -6,7 +6,7 @@ import { Circle, MapContainer, Marker, Rectangle, TileLayer, useMap, useMapEvent
 
 const pinIcon = L.divIcon({
   className: "",
-  html: '<div style="width:22px;height:22px;border-radius:9999px;background:#3e43b0;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)"></div>',
+  html: '<div style="width:22px;height:22px;border-radius:9999px;background:#0f766e;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)"></div>',
   iconSize: [22, 22],
   iconAnchor: [11, 11],
 });
@@ -63,9 +63,9 @@ export default function SiteMap({
         maxZoom={19}
       />
       {shape === "square" ? (
-        <Rectangle bounds={squareBounds(lat, lng, radius)} pathOptions={{ color: "#3e43b0", weight: 2, fillOpacity: 0.12 }} />
+        <Rectangle bounds={squareBounds(lat, lng, radius)} pathOptions={{ color: "#0f766e", weight: 2, fillOpacity: 0.12 }} />
       ) : (
-        <Circle center={[lat, lng]} radius={radius} pathOptions={{ color: "#3e43b0", weight: 2, fillOpacity: 0.12 }} />
+        <Circle center={[lat, lng]} radius={radius} pathOptions={{ color: "#0f766e", weight: 2, fillOpacity: 0.12 }} />
       )}
       {accuracy ? (
         <Circle center={[accuracy.lat, accuracy.lng]} radius={accuracy.accuracy} pathOptions={{ color: "#93600a", weight: 1, dashArray: "4 4", fillOpacity: 0.05 }} />

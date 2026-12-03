@@ -34,14 +34,14 @@ function CheckBadge({ m }: { m: BoardMachine }) {
   const base = "flex size-12 shrink-0 items-center justify-center rounded-full transition-transform active:scale-95 sm:size-14";
   if (m.check?.blocked) {
     return (
-      <Link href={`/turning/checklist/${m.id}`} className={cn(base, "bg-danger text-white")} aria-label={`${m.name}: checklist problem, blocked. View`}>
+      <Link href={`/turning/checklist/${m.id}`} className={cn(base, "bg-danger-strong text-on-strong")} aria-label={`${m.name}: checklist problem, blocked. View`}>
         <AlertTriangle className="size-7" aria-hidden />
       </Link>
     );
   }
   if (m.check?.done) {
     return (
-      <Link href={`/turning/checklist/${m.id}`} className={cn(base, "bg-success text-white")} aria-label={`${m.name}: checklist done. View`}>
+      <Link href={`/turning/checklist/${m.id}`} className={cn(base, "bg-success-strong text-on-strong")} aria-label={`${m.name}: checklist done. View`}>
         <Check className="size-8" strokeWidth={3} aria-hidden />
       </Link>
     );

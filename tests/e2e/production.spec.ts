@@ -66,7 +66,10 @@ test("a lathe can't run until its daily checklist is signed off", async ({ page,
   await expect(page.locator("main form button[type=submit]").first()).toBeDisabled();
 
   // Operator does the checklist and reports a problem.
-  await page.getByRole("link", { name: "Do the checklist" }).click();
+  await expect(async () => {
+    await page.getByRole("link", { name: "Do the checklist" }).click();
+    await page.waitForURL(/\/turning\/checklist\/[0-9a-f-]{36}/, { timeout: 3_000 });
+  }).toPass({ timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "L2 · daily check" })).toBeVisible();
   const sign = page.getByRole("button", { name: "Sign off checklist" });
   await page.getByRole("radio", { name: "Topped up" }).first().check({ force: true });

@@ -1,8 +1,10 @@
 # ShopLedger design system
 
-Calm, white, document-like, and built for gloves and bad light: big targets, clear states, no decoration that doesn't carry meaning. Visually its own product (indigo accent, warm grays, own icon mark); it does not reuse any other product's palette, icons or patterns.
+Calm, white, document-like, and built for gloves and bad light: big targets, clear states, no decoration that doesn't carry meaning. Visually its own product (deep teal accent, warm grays, own icon mark); it does not reuse any other product's palette, icons or patterns.
 
-All tokens live in **`app/globals.css`** as CSS variables (`--sl-*`) and are exposed to Tailwind through `@theme inline` (e.g. `bg-surface`, `text-muted`, `border-border`, `bg-accent`). Change a variable and the whole app reskins. **Dark mode:** add a `[data-theme="dark"]` (or `prefers-color-scheme`) block that redefines the same `--sl-*` names. Components never use raw hex values.
+All tokens live in **`app/globals.css`** as CSS variables (`--sl-*`) and are exposed to Tailwind through `@theme inline` (e.g. `bg-surface`, `text-muted`, `border-border`, `bg-accent`). Change a variable and the whole app reskins. Components never use raw hex values.
+
+**Themes:** Light (default), Dark and System, chosen with the sun/moon widget in the top bar and remembered per device (`localStorage` key `sl.theme`). A tiny inline script in `<head>` (`lib/theme.ts`) sets `<html data-theme>` before the first paint, so there is no flash. The dark palette is a second block in `globals.css` redefining the same `--sl-*` names: `[data-theme="dark"]`, plus `prefers-color-scheme: dark` when the theme is System.
 
 ## Color
 
@@ -17,13 +19,23 @@ All tokens live in **`app/globals.css`** as CSS variables (`--sl-*`) and are exp
 | `--sl-text` | `#1f1e1c` | primary text | 16.7:1 |
 | `--sl-text-muted` | `#6b6862` | secondary text, labels | 5.5:1 |
 | `--sl-text-subtle` | `#8c8981` | placeholders, decorative only | 3.5:1 |
-| `--sl-accent` | `#3e43b0` (indigo) | primary actions, active nav, focus | 8.0:1 |
-| `--sl-accent-soft` | `#eeeffb` | selected chips, tolerance band | — |
+| `--sl-accent` | `#0f766e` (deep teal) | primary actions, active nav | 5.5:1 |
+| `--sl-accent-soft` | `#e6f4f1` | selected chips, tolerance band | accent on it 4.8:1 |
 | `--sl-success` / `-soft` | `#2e7d4f` / `#edf6f0` | in tolerance, active, clocked in | 4.6:1 on soft |
 | `--sl-warning` / `-soft` | `#93600a` / `#fbf3e4` | near limit, needs review | 4.9:1 on soft |
 | `--sl-danger` / `-soft` | `#b3362e` / `#fbedeb` | out of tolerance, errors | 5.3:1 on soft |
 
-Status colors are reserved for state and always come with an icon and/or label, never color alone.
+Status colors are reserved for state and always come with an icon and/or label, never color alone. Solid status fills that carry white text use `--sl-success-strong`, `--sl-warning-strong` and `--sl-danger-strong` (they stay mid-tone in dark mode so white text keeps its contrast).
+
+### Dark palette
+
+| Token | Dark value | Contrast |
+|---|---|---|
+| canvas / surface / surface-2 | `#161514` / `#1f1e1c` / `#2a2926` | — |
+| text / muted | `#ecebe8` / `#a8a49c` | 15.3:1 / 7.3:1 |
+| input border | `#7d7a73` | 4.3:1 |
+| accent (teal) / text on accent | `#2dd4bf` / `#04201d` | 9.8:1 / 9.2:1 |
+| success / warning / danger on their soft fills | `#5fd08f` / `#e7b25a` / `#f2867c` | 8.0 / 8.0 / 6.4:1 |
 
 ## Type
 

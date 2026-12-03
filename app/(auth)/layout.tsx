@@ -1,9 +1,11 @@
 import { LogoMark } from "@/components/shell/logo";
 import { APP_NAME, APP_TAGLINE } from "@/lib/config";
+import { ThemeToggle } from "@/components/shell/theme-toggle";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-surface">
+    <div className="relative flex min-h-dvh flex-col bg-surface">
+      <ThemeToggle className="absolute right-3 top-3" />
       <main className="flex flex-1 items-center justify-center px-4 py-10">
         <div className="w-full max-w-[400px]">
           <div className="mb-8 flex flex-col items-center text-center">

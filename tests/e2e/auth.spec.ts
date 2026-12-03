@@ -53,3 +53,15 @@ test("password reset by email", async ({ page, request }) => {
   // Same password as before is rejected by Supabase; either way the flow reached the server.
   await expect(page.locator("body")).toContainText(/Choose a password different|Password updated|Hello/);
 });
+
+test("theme widget switches to dark and remembers it", async ({ page }) => {
+  await signIn(page, "justin.brunner");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: /Change theme/ }).click();
+  await page.getByRole("menuitem", { name: "Dark" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bg).toBe("rgb(22, 21, 20)");
+});
