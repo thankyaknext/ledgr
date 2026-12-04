@@ -9,6 +9,15 @@ The product name lives in one constant: `lib/config.ts → APP_NAME`.
 
 ---
 
+## Branches and app mode
+
+| Branch | What it is | App mode |
+|---|---|---|
+| `claude/nifty-dijkstra-7bjble` (default, deployed) | The live trial | **checklist**: only Turning → Lathes (plus Account, and Admin for admins). Everything else is greyed out. |
+| `experimental` | Full ShopLedger, where new features are built | **full** |
+
+The mode is one line in `lib/features.ts` (`DEFAULT_MODE`), or the `NEXT_PUBLIC_SHOPLEDGER_MODE` environment variable (`full` / `checklist`, read at build time). To run the complete test suite on the live branch, build in full mode first: `$env:NEXT_PUBLIC_SHOPLEDGER_MODE="full"; npm run build` (PowerShell). Then run the trial-mode tests with a checklist build and `E2E_MODE=checklist`.
+
 ## Local setup
 
 Requirements: Node 20+ (22 recommended), Docker (for local Supabase), `psql` (for the RLS test suite).

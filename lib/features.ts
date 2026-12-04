@@ -13,7 +13,7 @@
  */
 export type AppMode = "full" | "checklist";
 
-const DEFAULT_MODE: AppMode = "full";
+const DEFAULT_MODE: AppMode = "checklist"; // live trial branch; the experimental branch uses "full"
 
 const fromEnv = process.env.NEXT_PUBLIC_SHOPLEDGER_MODE;
 export const APP_MODE: AppMode = fromEnv === "full" || fromEnv === "checklist" ? fromEnv : DEFAULT_MODE;
