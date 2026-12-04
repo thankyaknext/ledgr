@@ -91,9 +91,10 @@ Authentication section of the dashboard:
    ```powershell
    npm run setup:shop -- .env.hosted
    ```
-   It adds the Lathe Bay and Milling Bay, Saw 1–2, L1–L21 (L19 retired) plus the Manual Lathe, and WO-1539 / Top Sub M016328-01 with OP1 and OP2. It's safe to run again. `.env.hosted` is never uploaded to GitHub.
+   It adds the Lathe Bay and Milling Bay, Saw 1–2, L1–L21 (L19 retired) plus the Manual Lathe, WO-1539 / Top Sub M016328-01 with OP1 and OP2, and the staff (Jeffrey Penalba as supervisor; Justin Brunner and the operators) with the temporary password `fenix123` and `@csrmachine.test` sign-ins. The staff list is in `scripts/staff.ts`. It's safe to run again. `.env.hosted` is never uploaded to GitHub.
 3. In the app (signed in as owner):
-   - **Admin → Users → Add person → Temporary password** for each person, with role, job title and departments
+   - **Admin → Users**: check the staff list; add anyone new with **Add person → Temporary password**
+   - Ask everyone to change `fenix123` under **Account** after their first sign-in
    - **Admin → Settings → Clock-in verification → Trust this connection**, from a device on the shop Wi-Fi
    - **Admin → Machines**: check the list; add mills when ready
 4. On each phone: open the address → **Add to Home Screen**.

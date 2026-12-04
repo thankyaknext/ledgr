@@ -1,6 +1,8 @@
 /**
  * Real starting data for CSR Machine Inc. on a HOSTED (or any) project:
- * the two bays, the saws and lathes, and work order WO-1539.
+ * the two bays, the saws and lathes, work order WO-1539, and the staff
+ * (everyone except the owner, who is created by the website's first-run setup).
+ * Staff get the temporary password in scripts/staff.ts.
  * No demo people, no fake history, no invented inspection specs.
  *
  * Run it AFTER the website's first-run setup has created the organization:
@@ -15,6 +17,7 @@ import { createClient } from "@supabase/supabase-js";
 import { config } from "dotenv";
 import { existsSync } from "node:fs";
 import type { Database } from "../lib/database.types";
+import { STAFF, TEMP_PASSWORD } from "./staff";
 
 const envFile = process.argv[2] ?? ".env.local";
 if (!existsSync(envFile)) {
@@ -112,7 +115,37 @@ async function main() {
     console.log("  part Top Sub: already there");
   }
 
-  console.log("\nDone. Next: add your people under Admin → Users.");
+  // Staff (not the owner: that account is created by first-run setup).
+  const { data: profiles } = await db.from("profiles").select("id, email");
+  const byEmail = new Map((profiles ?? []).map((p) => [p.email.toLowerCase(), p.id]));
+  const { data: memberships } = await db.from("memberships").select("user_id").eq("organization_id", org.id);
+  const members = new Set((memberships ?? []).map((m) => m.user_id));
+  let created = 0;
+  for (const p of STAFF.filter((x) => x.role !== "owner")) {
+    let userId = byEmail.get(p.email);
+    if (!userId) {
+      const { data, error } = await db.auth.admin.createUser({ email: p.email, password: TEMP_PASSWORD, email_confirm: true, user_metadata: { full_name: p.name } });
+      if (error || !data.user) throw new Error(`user ${p.email}: ${error?.message}`);
+      userId = data.user.id;
+      created++;
+    }
+    if (members.has(userId)) continue;
+    const { data: m, error: mErr } = await db
+      .from("memberships")
+      .insert({ organization_id: org.id, user_id: userId, role: p.role, job_title: p.title })
+      .select("id")
+      .single();
+    if (mErr || !m) throw new Error(`membership ${p.email}: ${mErr?.message}`);
+    if (p.departments.length) {
+      const { error } = await db.from("membership_departments").insert(p.departments.map((d) => ({ organization_id: org.id, membership_id: m.id, department: d })));
+      if (error) throw new Error(`departments ${p.email}: ${error.message}`);
+    }
+    await db.from("profiles").update({ full_name: p.name, last_org_id: org.id }).eq("id", userId);
+  }
+  console.log(`  staff: ${created} sign-ins created (password: ${TEMP_PASSWORD})`);
+  for (const p of STAFF.filter((x) => x.role !== "owner")) console.log(`    ${p.name.padEnd(18)} ${p.role.padEnd(10)} ${p.email}`);
+
+  console.log("\nDone. Ask everyone to change their password under Account after first sign-in.");
 }
 
 main().catch((e: unknown) => {

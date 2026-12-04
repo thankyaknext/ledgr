@@ -1,6 +1,6 @@
 import { expect, type BrowserContext, type Page } from "@playwright/test";
 
-export const PASSWORD = "Demo!Shop2026";
+export const PASSWORD = "fenix123";
 /** Lathe Bay centre (a north-up 70 x 70 m square). */
 export const SHOP = { latitude: 51.65106600144373, longitude: -113.87798299312846 };
 

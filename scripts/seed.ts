@@ -10,6 +10,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { config } from "dotenv";
 import type { Database } from "../lib/database.types";
+import { STAFF, TEMP_PASSWORD } from "./staff";
 
 config({ path: ".env.local" });
 
@@ -22,7 +23,7 @@ if (!url || !serviceKey) {
 
 const db = createClient<Database>(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
-export const DEMO_PASSWORD = "Demo!Shop2026";
+export const DEMO_PASSWORD = TEMP_PASSWORD;
 export const SEED_DOMAIN = "csrmachine.test";
 const ORG = { name: "CSR Machine Inc.", slug: "csr-machine" };
 /** Previously seeded data to clear out. */
@@ -45,12 +46,7 @@ const LATHES: [string, string, "active" | "retired"][] = [
   ["Manual Lathe", "Manual lathe", "active"],
 ];
 
-type Role = Database["public"]["Enums"]["app_role"];
-const PEOPLE: { key: string; email: string; name: string; title: string; role: Role; departments: string[] }[] = [
-  { key: "robert", email: `robert.katana@${SEED_DOMAIN}`, name: "Robert Katana", title: "CEO", role: "owner", departments: [] },
-  { key: "jeffrey", email: `jeffrey.penalba@${SEED_DOMAIN}`, name: "Jeffrey Penalba", title: "Day Supervisor", role: "supervisor", departments: ["saw", "turning", "milling", "maintenance"] },
-  { key: "justin", email: `justin.brunner@${SEED_DOMAIN}`, name: "Justin Brunner", title: "Machinist", role: "operator", departments: ["saw", "turning", "milling"] },
-];
+const PEOPLE = STAFF;
 
 function must<T>(res: { data: T; error: { message: string } | null }, what: string): NonNullable<T> {
   if (res.error || res.data === null) {
@@ -401,13 +397,15 @@ async function main() {
   const entries: Database["public"]["Tables"]["time_entries"]["Insert"][] = [];
   const device = (who: string) => `seed-device-${who}`;
   const shifts: Record<string, [number, number, number, number]> = { justin: [6, 45, 15, 15], jeffrey: [6, 30, 15, 30], robert: [8, 0, 16, 30] };
+  // A recent weekday for the example flagged punch (any day of the week the seed runs).
+  const flaggedDay = [6, 5, 4, 3, 7, 8].find((d) => weekday(d)) ?? 6;
   for (let d = 13; d >= 1; d--) {
     if (!weekday(d)) continue;
     for (const who of Object.keys(shifts)) {
       const [ih, im, oh, om] = shifts[who]!;
       const pIn = jitter(LATHE_BAY, 20);
       const pOut = jitter(LATHE_BAY, 20);
-      if (who === "justin" && d === 6) {
+      if (who === "justin" && d === flaggedDay) {
         // Flagged for review: an unknown phone reporting a too-perfect position.
         entries.push({
           organization_id: orgId, user_id: U(who), site_id: latheSite.id, status: "needs_review", clock_in_at: iso(shopTime(d, ih, im + 3)), clock_out_at: iso(shopTime(d, oh, om)),

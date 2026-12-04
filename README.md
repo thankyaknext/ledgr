@@ -39,13 +39,14 @@ That resets the database (applies every migration in `supabase/migrations`) and 
 npm run dev
 ```
 
-Open http://localhost:3000. Seeded accounts for **CSR Machine Inc.** (password `Demo!Shop2026`):
+Open http://localhost:3000. Seeded accounts for **CSR Machine Inc.** (temporary password `fenix123`; everyone should change it under Account):
 
 | Title | Role | Email | Departments |
 |---|---|---|---|
 | CEO | Owner | `robert.katana@csrmachine.test` | all |
 | Day Supervisor | Supervisor | `jeffrey.penalba@csrmachine.test` | Saw, Turning, Milling, Maintenance |
 | Machinist | Operator | `justin.brunner@csrmachine.test` | Saw, Turning, Milling |
+| Operator | Operator | `zareef.rezai@`, `ibrahim.gumati@`, `wilbert.banugon@`, `udaypal.singh@`, `tyler.hann@`, `vinzent@`, `abobacker.shebani@csrmachine.test` | Saw, Turning, Milling |
 
 Seeded work: **WO-1539**, Tryton Tool Services, 100 × *Top Sub* (part number `M016328-01`, 4145H MOD), with operations OP1 and OP2. All 100 blanks are cut, and recent OP1/OP2 production is logged by Justin and Jeffrey. The sites are the **Lathe Bay** (square, 70 × 70 m) and the **Milling Bay** (square, 35 × 35 m).
 
