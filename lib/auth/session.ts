@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient, type ServerClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
 import { atLeast, type AppRole } from "@/lib/auth/roles";
+import { CHECKLIST_ONLY, HOME_PATH } from "@/lib/features";
 
 type Tables = Database["public"]["Tables"];
 export type Profile = Tables["profiles"]["Row"];
@@ -85,7 +86,7 @@ export async function requireSession(minRole: AppRole = "operator"): Promise<Ses
     redirect(user ? "/no-access" : "/");
   }
   if (!atLeast(ctx.role, minRole)) {
-    redirect("/dashboard?denied=1");
+    redirect(CHECKLIST_ONLY ? HOME_PATH : "/dashboard?denied=1");
   }
   return ctx;
 }

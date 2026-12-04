@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { Slice, Disc3, Boxes, Wrench } from "lucide-react";
+import { CHECKLIST_ONLY } from "@/lib/features";
 
 /**
  * Department module registry: the single place departments are registered.
@@ -15,6 +16,8 @@ export interface DepartmentSection {
   key: string;
   label: string;
   href: string;
+  /** Shown greyed out and not clickable (trial mode). */
+  disabled?: boolean;
 }
 
 export interface DepartmentModule {
@@ -89,8 +92,23 @@ export const DEPARTMENT_MODULES: DepartmentModule[] = [
   },
 ];
 
+/** Trial mode: only Turning → Lathes is on; it moves to the first tab. */
+function applyMode(mod: DepartmentModule): DepartmentModule {
+  if (!CHECKLIST_ONLY) return mod;
+  const sections = mod.sections.map((s) => ({ ...s, disabled: !(mod.key === "turning" && s.key === "checklist") }));
+  sections.sort((a, b) => Number(Boolean(a.disabled)) - Number(Boolean(b.disabled)));
+  return { ...mod, sections, basePath: mod.key === "turning" ? "/turning/checklist" : mod.basePath };
+}
+
+export const MODULES: DepartmentModule[] = DEPARTMENT_MODULES.map(applyMode);
+
+/** Is this department usable at all in the current mode? */
+export function isModuleEnabled(key: string): boolean {
+  return !CHECKLIST_ONLY || key === "turning";
+}
+
 export function getDepartmentModule(key: string): DepartmentModule | undefined {
-  return DEPARTMENT_MODULES.find((m) => m.key === key);
+  return MODULES.find((m) => m.key === key);
 }
 
 /** Modules the user can see, in the organization's order. */

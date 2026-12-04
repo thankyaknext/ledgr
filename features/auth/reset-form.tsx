@@ -11,6 +11,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { FormAlert } from "@/components/ui/form-alert";
 import { resetSchema } from "@/lib/validation/auth";
 import { updatePassword } from "./actions";
+import { HOME_PATH } from "@/lib/features";
 
 export function ResetForm({ welcome, email }: { welcome: boolean; email: string }) {
   const router = useRouter();
@@ -25,7 +26,7 @@ export function ResetForm({ welcome, email }: { welcome: boolean; email: string 
       const res = await updatePassword(values);
       if (!res.ok) return setError(res.error);
       toast.success(welcome ? "Welcome aboard. Your password is set." : "Password updated.");
-      router.replace("/dashboard");
+      router.replace(HOME_PATH);
       router.refresh();
     }),
   );

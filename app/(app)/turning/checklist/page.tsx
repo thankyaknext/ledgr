@@ -14,6 +14,7 @@ import { CheckCell } from "@/features/turning/components/check-cell";
 import { ClearCheckButton } from "@/features/turning/components/clear-check-button";
 import { LatheBoard } from "@/features/turning/components/lathe-board";
 import { atLeast } from "@/lib/auth/roles";
+import { CHECKLIST_ONLY } from "@/lib/features";
 import { addDays } from "@/lib/time/duration";
 
 export const metadata = { title: "Daily checklist" };
@@ -35,7 +36,7 @@ export default async function ChecklistPage({ searchParams }: { searchParams: Pr
 
   return (
     <div>
-      <PageHeader title="Turning" description="Tap a lathe's circle to do its daily checklist. Pieces can only be logged on an available lathe with today's checklist signed." />
+      <PageHeader title="Turning" description={CHECKLIST_ONLY ? "Tap a lathe's circle to do its daily checklist before running it." : "Tap a lathe's circle to do its daily checklist. Pieces can only be logged on an available lathe with today's checklist signed."} />
       <LinkTabs items={mod.sections} active="checklist" />
 
       <section aria-labelledby="today-h" className="mb-10">
