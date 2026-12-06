@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { HOME_PATH } from "@/lib/features";
 
 export const emailSchema = z
   .string()
@@ -35,6 +34,6 @@ export const setupSchema = z.object({
 
 /** Only allow same-site relative redirects. */
 export function safeNext(next: string | null | undefined): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return HOME_PATH;
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return "/dashboard";
   return next;
 }

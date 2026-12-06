@@ -1,7 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/database.types";
-import { HOME_PATH, isPathEnabled } from "@/lib/features";
 
 const PUBLIC_PATHS = ["/", "/forgot-password", "/reset-password", "/setup", "/auth/confirm", "/auth/callback", "/offline"];
 
@@ -45,15 +44,7 @@ export async function updateSession(request: NextRequest) {
 
   if (user && pathname === "/") {
     const url = request.nextUrl.clone();
-    url.pathname = HOME_PATH;
-    url.search = "";
-    return NextResponse.redirect(url);
-  }
-
-  // Trial (checklist-only) mode: switched-off pages go to the Lathes page.
-  if (user && !isPublic(pathname) && !isPathEnabled(pathname)) {
-    const url = request.nextUrl.clone();
-    url.pathname = HOME_PATH;
+    url.pathname = "/dashboard";
     url.search = "";
     return NextResponse.redirect(url);
   }

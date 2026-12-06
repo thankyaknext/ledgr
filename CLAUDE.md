@@ -5,16 +5,14 @@ Read this first. A dated decision log is in `docs/HISTORY.md`. Product and setup
 ## What this is
 A multi-tenant shop-floor web app (Next.js 15 App Router + TypeScript strict, Tailwind v4, Supabase Postgres/Auth/RLS/Storage, Zod, Vitest, Playwright). The first real tenant is **CSR Machine Inc.**, a machine shop in Alberta. Mobile-first, used on the floor by operators.
 
-## Branches and modes (important)
-| Branch | Purpose | `DEFAULT_MODE` in `lib/features.ts` |
-|---|---|---|
-| `claude/nifty-dijkstra-7bjble` | **Live trial**. GitHub default branch; Vercel deploys it. | `"checklist"`: only Turning → Lathes (board + daily checklist), Account, and Admin for admins. Everything else greyed out, and its addresses redirect to `/turning/checklist`. |
-| `experimental` | **Full app**; new features go here | `"full"` |
+## Branches (important)
+| Branch | Purpose |
+|---|---|
+| `claude/nifty-dijkstra-7bjble` | GitHub default branch; Vercel deploys it. **Full app.** |
+| `experimental` | For trying new features; same code as the default branch as of 2026-12-06 |
 
-- New features go to `experimental`. Fixes to the trial go to the live branch. To move a feature to the trial, merge it, but keep the live branch's `DEFAULT_MODE` line.
-- `NEXT_PUBLIC_SHOPLEDGER_MODE` (`full` | `checklist`) overrides the default at build time.
-- On the live branch, run the full e2e suite against a full-mode build: `NEXT_PUBLIC_SHOPLEDGER_MODE=full npm run build`. The trial tests run with a checklist build and `E2E_MODE=checklist`.
-- Version tag `v0.2-full` = commit `51a9c04` (the full app before trial mode). Pushing tags from the cloud session is blocked by its proxy; the user can push tags from their PC.
+- A checklist-only "trial mode" was added on 2026-12-04 and **reverted on 2026-12-06 at the user's request**. The user saw the Lathes checklist disappear. Both branches are back to the full app as of commit `51a9c04`. Don't reintroduce a feature switch unless asked.
+- Version tag `v0.2-full` = commit `51a9c04`. Pushing tags from the cloud session is blocked by its proxy; the user can push tags from their PC.
 
 ## Shop data (real; keep in sync: `scripts/staff.ts`, `scripts/seed.ts`, `scripts/setup-shop.ts`)
 - **Org:** CSR Machine Inc. Timezone `America/Edmonton` (tzdata 2026e: UTC-6 year-round). **Imperial only.** Weeks start Monday.
@@ -57,7 +55,6 @@ A multi-tenant shop-floor web app (Next.js 15 App Router + TypeScript strict, Ta
   - forced password change at first sign-in
   - custom SMTP
   - a second Supabase project for Vercel previews
-  - whether Admin should also be disabled in the trial
 
 ## Working in the cloud session (for Claude)
 - Docker isn't running after a container restart: `dockerd > /tmp/dockerd.log 2>&1 &`, then

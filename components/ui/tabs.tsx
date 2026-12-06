@@ -7,7 +7,7 @@ export function LinkTabs({
   active,
   className,
 }: {
-  items: { href: string; label: string; key: string; disabled?: boolean }[];
+  items: { href: string; label: string; key: string }[];
   active: string;
   className?: string;
 }) {
@@ -16,19 +16,6 @@ export function LinkTabs({
       <ul className="flex min-w-max gap-1">
         {items.map((it) => {
           const isActive = it.key === active;
-          if (it.disabled) {
-            return (
-              <li key={it.key}>
-                <span
-                  aria-disabled="true"
-                  title="Not in this trial version"
-                  className="-mb-px inline-flex h-11 cursor-not-allowed items-center border-b-2 border-transparent px-3 text-sm font-medium text-subtle opacity-60"
-                >
-                  {it.label}
-                </span>
-              </li>
-            );
-          }
           return (
             <li key={it.key}>
               <Link

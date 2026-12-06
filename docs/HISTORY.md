@@ -73,8 +73,13 @@ What was asked for and what was decided, in order. Newest last. (The original sp
   - **Live trial** (`claude/nifty-dijkstra-7bjble`, deployed) = **checklist-only mode**: Turning → Lathes is the first tab and the landing page. Everything else is greyed out and redirects. Account stays on, and Admin stays on for admins.
   - One switch: `DEFAULT_MODE` in `lib/features.ts` or `NEXT_PUBLIC_SHOPLEDGER_MODE`.
 
+## 2026-12-06: Trial mode reverted
+- The user reported that after the branch split and checklist-only mode, the Lathes checklist was gone.
+- At their request, both branches were reverted to the full app as of `51a9c04`. The trial-mode commits `20e15a3` and `52060bc` were undone with `git revert`, so history is kept.
+- Likely local cause to check with the user: the local database missing the checklist and machine-status migrations (run `npx supabase migration up` or `npm run db:fresh`).
+
 ## Open items
 - Deploy the trial (`docs/DEPLOY.md`).
 - Resolve L20/L21 models and whether to add the Manual Mill; add the real mills.
 - Real email addresses for staff, and custom SMTP for invites and resets.
-- Optional: force a password change at first sign-in; disable Admin in the trial; a separate Supabase project for Vercel previews.
+- Optional: force a password change at first sign-in; a separate Supabase project for Vercel previews.

@@ -10,7 +10,6 @@ import { ChecklistForm } from "@/features/turning/components/checklist-form";
 import { CheckCell } from "@/features/turning/components/check-cell";
 import { ClearCheckButton } from "@/features/turning/components/clear-check-button";
 import { atLeast } from "@/lib/auth/roles";
-import { CHECKLIST_ONLY } from "@/lib/features";
 
 export const metadata = { title: "Machine checklist" };
 
@@ -47,8 +46,6 @@ export default async function MachineChecklistPage({ params }: { params: Promise
           {check.notes ? <p className="rounded-md bg-surface p-3 text-sm">{check.notes}</p> : null}
           {check.blocked ? (
             atLeast(ctx.role, "supervisor") ? <ClearCheckButton checkId={check.id} machineName={machine.name} problem={check.notes} /> : null
-          ) : CHECKLIST_ONLY ? (
-            <Button asChild size="lg" className="w-full"><Link href="/turning/checklist">Back to all lathes</Link></Button>
           ) : (
             <Button asChild size="lg" className="w-full"><Link href="/turning">Log pieces</Link></Button>
           )}
