@@ -1,0 +1,80 @@
+# Project history
+
+What was asked for and what was decided, in order. Newest last. (The original specification is summarised in `README.md` and `ASSUMPTIONS.md`.)
+
+## 2026-11-24: Initial build (phases 0–9)
+- Original spec: multi-tenant shop admin app. It covers:
+  - email/password auth
+  - a location-verified clock
+  - Cutter, Turning (pieces, inserts, setups with one-tap reuse, shims, dimension tracker), Milling and Maintenance modules
+  - RLS isolation, audit trail, PWA-lite
+  - a white, document-style design
+- Answers to the planning questions:
+  - build a local Supabase
+  - accent indigo (later changed to teal)
+  - **imperial only**
+  - **Alberta time** (`America/Edmonton`)
+  - no pull requests, commits pushed to the branch
+- Built and tested all phases: unit tests, the SQL RLS isolation suite and Playwright flows.
+
+## 2026-11-24 → 11-30: Running it on Windows
+- Fixes from real-world setup:
+  - the Supabase CLI added as a dev dependency
+  - PowerShell `.env.local` creation block
+  - `npm install-scripts approve` for esbuild/supabase
+  - don't run `npm audit fix --force` (it jumps Next.js to 16)
+- The `db:fresh` script no longer regenerates `lib/database.types.ts`, which kept blocking `git pull`.
+
+## 2026-12-03: CSR Machine Inc. becomes the real tenant
+- Organization renamed to **CSR Machine Inc.**
+- **"Cutter" renamed to "Saw"** everywhere (department key `saw`, route `/saw`); a migration moves existing data.
+- Staff replaced with Robert Katana (CEO → owner), Jeffrey Penalba (Day Supervisor → supervisor) and Justin Brunner (Machinist → operator). Job titles added to memberships.
+- Work orders replaced with **WO-1539**, Tryton Tool Services, 100 pcs, **Top Sub**. **Per-operation counters (OP1, OP2)** added, with seeded cut and OP1/OP2 production for Justin and Jeffrey.
+- Geofence sites: **Lathe Bay** and **Milling Bay**.
+  - The user said "square radius 70 m / 40 m"; later clarified as **70 × 70 m and 35 × 35 m** squares.
+  - Square sites added (north-up). The editor takes squares as a side length.
+- Part number confirmed: **M016328-01**.
+
+## 2026-12-03: Clock-in from the shop desktop
+- Problem: a desktop had ~500 m accuracy (no GPS).
+- Added a **trusted shop network**: weak-GPS punches are accepted from the shop's public IP if plausible, and entries record `gps` or `shop_network`.
+- Added device-specific "precise location" help, and stop waiting once the accuracy stops improving.
+
+## 2026-12-03: Daily machine checklist (Turning)
+- From the paper sheet: spindle oil, hydraulic oil, coolant, way lube, conveyor working, check slides, lights working, plus notes.
+- Answers are OK, Topped up/Fixed, or Problem. Signed off by the operator and immutable.
+- **Required before logging pieces** on that lathe.
+- Then: **a Problem blocks the lathe until a supervisor clears it** with a note.
+
+## 2026-12-03: Lathes L1–L21 and machine status
+- The turning machine list came from a handwritten page.
+- **Lathe board:** rounded tiles with a checklist circle and an **Available / Crashed / Down for maintenance** dropdown.
+  - Anyone in the department can take a lathe out of service.
+  - Only a supervisor returns it to Available.
+  - Out-of-service lathes can't log pieces.
+
+## 2026-12-03: Look and feel
+- **Light/Dark/System widget**. Light-mode accent changed from indigo to **teal**; a full dark palette added. Both themes pass axe AA.
+
+## 2026-12-03 → 12-04: Machine list corrections and hosting prep
+- Added the **Manual Lathe**. Removed "Spectrum" from the L4/L5 names. **L13 = Cadet Twin Turret**. **L19 retired**. Saw 1 and Saw 2 = **Hyd-Mech SA23**.
+- Spreadsheet mismatch for L20/L21 noted, not resolved.
+- Hosting plan: Supabase (Canada Central) + Vercel + the user's own domain. Step-by-step guide in `docs/DEPLOY.md`.
+- `npm run setup:shop -- .env.hosted` loads the real starting data and staff into a hosted project; it's safe to re-run.
+- Explicit table grants migration, so hosted projects work with "auto-expose tables" off.
+
+## 2026-12-04: More staff
+- Added operators Zareef Rezai, Ibrahim Gumati, Wilbert Banugon, Udaypal Singh, Tyler Hann, Vinzent and Abobacker Shebani (saw, turning, milling).
+- **Temporary password `fenix123`** for every account. Advice given: everyone changes it under Account. A forced first-login change was offered, not built.
+
+## 2026-12-04: Two versions
+- The user wanted a stable live version and a separate version for experimenting:
+  - `experimental` branch = full app. Tag `v0.2-full` = commit `51a9c04`, the user's to push.
+  - **Live trial** (`claude/nifty-dijkstra-7bjble`, deployed) = **checklist-only mode**: Turning → Lathes is the first tab and the landing page. Everything else is greyed out and redirects. Account stays on, and Admin stays on for admins.
+  - One switch: `DEFAULT_MODE` in `lib/features.ts` or `NEXT_PUBLIC_SHOPLEDGER_MODE`.
+
+## Open items
+- Deploy the trial (`docs/DEPLOY.md`).
+- Resolve L20/L21 models and whether to add the Manual Mill; add the real mills.
+- Real email addresses for staff, and custom SMTP for invites and resets.
+- Optional: force a password change at first sign-in; disable Admin in the trial; a separate Supabase project for Vercel previews.
