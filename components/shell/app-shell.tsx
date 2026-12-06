@@ -2,14 +2,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, PenLine, ClipboardList, ClipboardCheck, Menu, PanelLeftClose, PanelLeftOpen, LogOut, ChevronDown, User } from "lucide-react";
+import { Clock, PenLine, ClipboardList, Menu, PanelLeftClose, PanelLeftOpen, LogOut, ChevronDown, User } from "lucide-react";
 import { cn, initials } from "@/lib/utils";
 import { APP_NAME } from "@/lib/config";
 import type { AppRole } from "@/lib/auth/roles";
 import { ROLE_LABEL } from "@/lib/auth/roles";
 import { getDepartmentModule } from "@/features/registry";
-import { coreNav, supervisionNav, adminNav, withMode, type NavItem } from "./nav-config";
-import { CHECKLIST_ONLY, DISABLED_HINT } from "@/lib/features";
+import { coreNav, supervisionNav, adminNav, type NavItem } from "./nav-config";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
   DropdownMenu,
@@ -51,20 +50,6 @@ function NavList({ items, pathname, collapsed, onNavigate, badge }: {
         const active = isActive(pathname, item);
         const Icon = item.icon;
         const count = badge?.[item.href];
-        if (item.disabled) {
-          return (
-            <li key={item.href}>
-              <span
-                aria-disabled="true"
-                title={`${item.label}: ${DISABLED_HINT}`}
-                className={cn("flex h-10 cursor-not-allowed items-center gap-2.5 rounded-md px-2.5 text-sm text-subtle opacity-60 lg:h-9", collapsed && "justify-center px-0")}
-              >
-                <Icon className="size-4 shrink-0" aria-hidden />
-                {!collapsed ? <span className="truncate">{item.label}</span> : <span className="sr-only">{item.label} ({DISABLED_HINT})</span>}
-              </span>
-            </li>
-          );
-        }
         return (
           <li key={item.href}>
             <Link
@@ -104,10 +89,10 @@ function NavGroups({ role, departmentKeys, pathname, collapsed, onNavigate, revi
     .filter((m) => m !== undefined)
     .map((m) => ({ href: m.basePath, label: m.name, icon: m.icon, match: m.basePath }));
   const groups: { label?: string; items: NavItem[] }[] = [
-    { items: withMode(coreNav()) },
-    { label: "Departments", items: withMode(departments) },
-    { label: "Supervision", items: withMode(supervisionNav(role)) },
-    { label: "Admin", items: withMode(adminNav(role)) },
+    { items: coreNav() },
+    { label: "Departments", items: departments },
+    { label: "Supervision", items: supervisionNav(role) },
+    { label: "Admin", items: adminNav(role) },
   ];
   return (
     <div className="space-y-5">
@@ -194,13 +179,11 @@ export function AppShell({ orgName, userName, email, role, departmentKeys, revie
   };
 
   const logHref = departmentKeys.length === 1 ? (getDepartmentModule(departmentKeys[0]!)?.basePath ?? "/log") : "/log";
-  const tabs = CHECKLIST_ONLY
-    ? [{ href: "/turning/checklist", label: "Lathes", icon: ClipboardCheck, match: "/turning/checklist" }]
-    : [
-        { href: "/clock", label: "Clock", icon: Clock, match: "/clock" },
-        { href: logHref, label: "Log", icon: PenLine, match: "/log" },
-        { href: "/orders", label: "Orders", icon: ClipboardList, match: "/orders" },
-      ];
+  const tabs = [
+    { href: "/clock", label: "Clock", icon: Clock, match: "/clock" },
+    { href: logHref, label: "Log", icon: PenLine, match: "/log" },
+    { href: "/orders", label: "Orders", icon: ClipboardList, match: "/orders" },
+  ];
 
   return (
     <div className="min-h-dvh bg-canvas">
@@ -261,7 +244,7 @@ export function AppShell({ orgName, userName, email, role, departmentKeys, revie
         aria-label="Quick navigation"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-canvas/95 backdrop-blur safe-bottom lg:hidden"
       >
-        <ul className={cn("grid h-[var(--sl-tabbar-h)]", CHECKLIST_ONLY ? "grid-cols-2" : "grid-cols-4")}>
+        <ul className="grid h-[var(--sl-tabbar-h)] grid-cols-4">
           {tabs.map((t) => {
             const active = pathname === t.href || pathname.startsWith(t.match + "/") || pathname === t.match;
             const Icon = t.icon;

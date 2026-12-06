@@ -14,20 +14,12 @@ import {
 } from "lucide-react";
 import type { AppRole } from "@/lib/auth/roles";
 import { atLeast } from "@/lib/auth/roles";
-import { isPathEnabled } from "@/lib/features";
-
-/** Mark items whose pages are switched off in the current mode. */
-export function withMode(items: NavItem[]): NavItem[] {
-  return items.map((i) => ({ ...i, disabled: !isPathEnabled(i.href) }));
-}
 
 export interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
   match?: string; // prefix used for active state
-  /** Shown greyed out and not clickable (trial mode). */
-  disabled?: boolean;
 }
 
 export interface NavGroup {

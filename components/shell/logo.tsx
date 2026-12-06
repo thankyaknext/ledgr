@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { APP_NAME } from "@/lib/config";
 import { cn } from "@/lib/utils";
-import { HOME_PATH } from "@/lib/features";
 
 /** Simple geometric mark: a ledger page with a cut line. Own design, not derived from any brand. */
 export function LogoMark({ className }: { className?: string }) {
@@ -14,7 +13,7 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-export function Logo({ collapsed, compact, href = HOME_PATH }: { collapsed?: boolean; compact?: boolean; href?: string }) {
+export function Logo({ collapsed, compact, href = "/dashboard" }: { collapsed?: boolean; compact?: boolean; href?: string }) {
   return (
     <Link href={href} className="flex items-center gap-2 rounded-md font-semibold tracking-tight" aria-label={`${APP_NAME} home`}>
       <LogoMark className={compact ? "size-6" : undefined} />

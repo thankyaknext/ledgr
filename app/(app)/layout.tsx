@@ -1,13 +1,12 @@
 import { requireSession } from "@/lib/auth/session";
 import { AppShell } from "@/components/shell/app-shell";
 import { atLeast } from "@/lib/auth/roles";
-import { CHECKLIST_ONLY } from "@/lib/features";
 import { PrivacyNotice } from "@/features/time-clock/components/privacy-notice";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireSession();
   let reviewCount = 0;
-  if (atLeast(ctx.role, "supervisor") && !CHECKLIST_ONLY) {
+  if (atLeast(ctx.role, "supervisor")) {
     const { count } = await ctx.supabase
       .from("time_entries")
       .select("id", { count: "exact", head: true })
