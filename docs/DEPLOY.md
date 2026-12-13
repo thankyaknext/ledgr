@@ -39,9 +39,9 @@ You do everything below from the Windows PC that has the project (`C:\Users\<you
    npx supabase link --project-ref YOUR_PROJECT_REF
    ```
    ```powershell
-   npx supabase db push
+   npx supabase db push --linked
    ```
-   `link` asks for the database password. `db push` lists the migrations; answer `Y`.
+   `link` asks for the database password. `db push` lists the migrations; answer `Y`. **Always include `--linked`**: without it, the Supabase tool (v3) pushes to the test database on your PC instead ("Target: local stack").
 
 ## Step 2: Supabase sign-in settings
 
@@ -50,9 +50,7 @@ Authentication section of the dashboard:
 2. **URL Configuration**:
    - Site URL: `https://app.yourdomain.com`
    - Redirect URLs: add `https://app.yourdomain.com/**`
-3. **Emails / Templates**:
-   - paste `supabase/templates/recovery.html` into **Reset password**
-   - paste `supabase/templates/invite.html` into **Invite user**
+3. **Email templates:** Supabase won't let you edit them unless you set up custom SMTP, so skip this for now. The app works with the default emails.
 4. Email: Supabase's built-in email is only for testing. It sends very few messages and may only deliver to your own Supabase team's addresses. For the trial, create staff with **temporary passwords** (not email invites). Add custom SMTP later (Authentication → Emails → SMTP) if you want invites and "forgot password" emails.
 
 ## Step 3: Vercel
@@ -103,7 +101,7 @@ Authentication section of the dashboard:
 
 Code changes pushed to the default branch deploy automatically. If a change includes a new database migration, also run:
 ```powershell
-npx supabase db push
+npx supabase db push --linked
 ```
 
 ## Never run against the hosted database

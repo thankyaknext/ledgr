@@ -88,13 +88,13 @@ To clock in from somewhere other than the shop, either temporarily move a site u
    npx supabase link --project-ref <ref>
    ```
    ```bash
-   npx supabase db push
+   npx supabase db push --linked
    ```
    This applies the migrations, including RLS, functions and the private `shop-photos` storage bucket.
 2. **Auth settings** (Supabase dashboard → Authentication):
    - Disable **Allow new users to sign up**. Users only join by invitation.
    - Set **Site URL** to your production URL, and add `https://<your-domain>/**` to **Redirect URLs**.
-   - **Email templates:** paste `supabase/templates/recovery.html` into *Reset password* and `supabase/templates/invite.html` into *Invite user*. They link to `/auth/confirm?token_hash=…`, so links work on any device.
+   - **Email templates:** once custom SMTP is set up (Supabase locks template editing without it), paste `supabase/templates/recovery.html` into *Reset password* and `supabase/templates/invite.html` into *Invite user*. They link to `/auth/confirm?token_hash=…`, so links work on any device. Until then the default emails work for password resets opened in the same browser.
    - Configure custom SMTP for production email volume.
    - Leave the built-in rate limits on. The app also locks an account for 15 minutes after 8 failed sign-ins.
 3. **Vercel:** import the repository and set the environment variables above (never prefix the service-role key with `NEXT_PUBLIC_`). Deploy.

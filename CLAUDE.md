@@ -30,6 +30,31 @@ A multi-tenant shop-floor web app (Next.js 15 App Router + TypeScript strict, Ta
   - Justin Brunner: Machinist, operator
   - Operators: Zareef Rezai, Ibrahim Gumati, Wilbert Banugon, Udaypal Singh, Tyler Hann, Vinzent (no last name given), Abobacker Shebani. All operators: saw, turning, milling.
 
+## Hosting (in progress as of 2026-12-10; confirm with the user before assuming it's live)
+- **Supabase project:** name `ldgr`, ref **`qdmteahpfolmmeqcuqax`**, URL `https://qdmteahpfolmmeqcuqax.supabase.co` (free plan). Data API is on.
+  - All migrations were pushed from the user's PC with `npx supabase link --project-ref qdmteahpfolmmeqcuqax`, then **`npx supabase db push --linked`**.
+  - CLI v3 targets the *local* stack unless `--linked` is given; the user's first push went to local by mistake.
+- **Domain:** **`ldgr.ca`** at Porkbun. App address **`https://app.ldgr.ca`**, via a CNAME `app` → the target Vercel shows.
+  - Leave Porkbun's existing `ldgr.ca` ALIAS and `*` CNAME (parking, `pixie.porkbun.com`) alone.
+- **Vercel:** imports `thankyaknext/ledgr` (default branch `claude/nifty-dijkstra-7bjble`). Env vars:
+  - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (marked sensitive), `NEXT_PUBLIC_SITE_URL=https://app.ldgr.ca`, `DEVICE_HASH_SALT`
+  - Environments: Production and Preview, so **previews share the live database**.
+  - Last known step: adding the DNS record (step 4 of `docs/DEPLOY.md`).
+- **Supabase Auth:** sign-up off; Site URL / redirect `https://app.ldgr.ca` (`/**`).
+  - **Email templates can't be edited** without custom SMTP, so they're skipped.
+  - Built-in email delivers only to a few addresses, so staff use the temporary password, not invites or resets.
+  - **Offered, not answered:** a "Set temporary password" button in Admin → Users, so admins can reset a forgotten password without email.
+- **Remaining first-run steps:**
+  1. `/setup` with Robert's real email (owner).
+  2. `npm run setup:shop -- .env.hosted` on the user's PC.
+  3. **Trust this connection** from the shop Wi-Fi.
+  4. Add to Home Screen on phones.
+- **After it's live:**
+  - Code pushed to the default branch auto-deploys.
+  - **Any new migration needs the user to run `npx supabase db push --linked`.** Say so explicitly whenever a change includes one.
+  - Keep migrations non-destructive (no backups on the free plan).
+  - Never run `db:fresh` / `db:seed` / `db:reset` against hosted.
+
 ## Key product rules (enforced in Postgres, not just the UI)
 - RLS on every table via `app.*` SECURITY DEFINER helpers that read `memberships` live. Composite FKs `(organization_id, id)` everywhere. `supabase/tests/rls_isolation.sql` auto-discovers every table with `organization_id`; it must stay green.
 - **Clock:** `public.clock_punch` is service-role only. The server decides inside/outside: circle or square sites, strict mode (`reach + accuracy ≤ radius`) by default. Anomaly flags go to the review queue.
@@ -50,8 +75,10 @@ A multi-tenant shop-floor web app (Next.js 15 App Router + TypeScript strict, Ta
   - `.env.local` must be created per PC (the PowerShell block is in README / earlier instructions)
 - `npm run db:fresh` / `db:seed` / `db:reset` are **local only**. Never run them against hosted.
 - They like: confirming assumptions in a short list, being told what they need to decide, and honest caveats.
+- They ask for a full conversation export from time to time. The session transcript is `~/.claude/projects/-home-user-ledgr/<session>.jsonl`. Convert it to Markdown (user and assistant text plus one line per action; drop tool output and `<system-reminder>` blocks), check it for personal details, and send it with SendUserFile. Never commit it to the repo.
 - Not done yet / offered:
-  - hosting (guide in `docs/DEPLOY.md`; not yet deployed as of 2026-12-06)
+  - finishing the hosting (see Hosting above)
+  - admin "Set temporary password" button
   - forced password change at first sign-in
   - custom SMTP
   - a second Supabase project for Vercel previews

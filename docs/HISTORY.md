@@ -78,8 +78,20 @@ What was asked for and what was decided, in order. Newest last. (The original sp
 - At their request, both branches were reverted to the full app as of `51a9c04`. The trial-mode commits `20e15a3` and `52060bc` were undone with `git revert`, so history is kept.
 - Likely local cause to check with the user: the local database missing the checklist and machine-status migrations (run `npx supabase migration up` or `npm run db:fresh`).
 
+## 2026-12-06 → 12-10: Hosting
+- **Supabase:** created project `ldgr` (ref `qdmteahpfolmmeqcuqax`), Data API on.
+  - First `npx supabase db push` hit the local stack: `link` was skipped, and CLI v3 defaults to local.
+  - Fixed with `npx supabase link --project-ref qdmteahpfolmmeqcuqax`, then `npx supabase db push --linked`. All tables and the `shop-photos` bucket are now in the hosted project.
+- **Auth:**
+  - Email template editing is locked without custom SMTP, so it was skipped. Staff use the temporary password.
+  - Offered an admin "Set temporary password" button for forgotten passwords; no answer yet.
+- **Domain:** the user owns **`ldgr.ca`** (Porkbun). App address **`https://app.ldgr.ca`**, via a CNAME `app` → Vercel's target. The `*` parking record stays.
+- **Vercel:** project created with the five environment variables (pasted as `.env` text; the service-role key marked sensitive).
+- Confirmed with the user: big changes are fine after hosting. Code auto-deploys; database changes need `npx supabase db push --linked` from their PC.
+- Exported the full conversation as Markdown for the user on 2026-12-06 and 2026-12-10 (not stored in the repo).
+
 ## Open items
-- Deploy the trial (`docs/DEPLOY.md`).
+- Finish hosting: DNS valid, first-run `/setup`, `setup:shop`, trusted network (`docs/DEPLOY.md`). Then mark it live in `CLAUDE.md`.
 - Resolve L20/L21 models and whether to add the Manual Mill; add the real mills.
 - Real email addresses for staff, and custom SMTP for invites and resets.
 - Optional: force a password change at first sign-in; a separate Supabase project for Vercel previews.
