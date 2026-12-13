@@ -117,3 +117,46 @@ export async function updateMember(input: unknown): Promise<ActionResult> {
   revalidatePath("/admin/users");
   return ok(undefined, v.active ? "Member updated." : "Access removed. It takes effect immediately.");
 }
+
+const tempPasswordSchema = z.object({
+  membershipId: z.string().uuid(),
+  password: passwordSchema,
+});
+
+/**
+ * Give someone a new temporary password without email (for when they forget theirs).
+ * Admins and the owner only; only the owner can reset an owner; never yourself.
+ * Recorded in the audit log (who and when, never the password).
+ */
+export async function setTemporaryPassword(input: unknown): Promise<ActionResult> {
+  const parsed = tempPasswordSchema.safeParse(input);
+  if (!parsed.success) return fail("Check the form.", zodFieldErrors(parsed.error.issues));
+  const ctx = await requireSession("admin");
+  const { membershipId, password } = parsed.data;
+  if (membershipId === ctx.membershipId) {
+    return fail("To change your own password, use Account in the top-right menu.");
+  }
+  const { data: m, error } = await ctx.supabase
+    .from("memberships")
+    .select("id, user_id, role")
+    .eq("id", membershipId)
+    .eq("organization_id", ctx.org.id)
+    .maybeSingle();
+  if (error) return fail(friendlyDbError(error));
+  if (!m) return fail("That person isn't in your organization.");
+  if (m.role === "owner" && ctx.role !== "owner") return fail("Only the owner can reset the owner's password.");
+
+  const admin = createAdminClient();
+  const { error: authErr } = await admin.auth.admin.updateUserById(m.user_id, { password });
+  if (authErr) return fail("Couldn't set the password. Try a different one.");
+  await admin.from("audit_log").insert({
+    organization_id: ctx.org.id,
+    table_name: "memberships",
+    row_id: m.id,
+    action: "UPDATE",
+    actor_id: ctx.userId,
+    reason: "Temporary password set by an admin",
+    changed_fields: ["password"],
+  });
+  return ok(undefined, "Temporary password set. Give it to them in person; they can change it under Account.");
+}

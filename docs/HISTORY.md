@@ -90,6 +90,13 @@ What was asked for and what was decided, in order. Newest last. (The original sp
 - Confirmed with the user: big changes are fine after hosting. Code auto-deploys; database changes need `npx supabase db push --linked` from their PC.
 - Exported the full conversation as Markdown for the user on 2026-12-06 and 2026-12-10 (not stored in the repo).
 
+## 2026-12-13: Set temporary password
+- Added **Set temporary password** to the Edit dialog in Admin → Users (`features/admin/user-actions.ts` `setTemporaryPassword`, `TempPasswordSection` in `user-forms.tsx`).
+  - Admins and the owner only; only the owner can reset an owner; not for yourself.
+  - "Generate" makes a readable random password (e.g. `k7mpq-x3hra`); shown once on screen.
+  - Written to `audit_log` on the membership row (reason "Temporary password set by an admin"); the password is never stored.
+- No migration. New Playwright test: Robert resets Vinzent, the old password fails, the new one works.
+
 ## Open items
 - Finish hosting: DNS valid, first-run `/setup`, `setup:shop`, trusted network (`docs/DEPLOY.md`). Then mark it live in `CLAUDE.md`.
 - Resolve L20/L21 models and whether to add the Manual Mill; add the real mills.

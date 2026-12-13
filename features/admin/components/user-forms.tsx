@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { FormAlert } from "@/components/ui/form-alert";
 import { ROLE_LABEL, type AppRole } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
-import { inviteUser, updateMember } from "../user-actions";
+import { inviteUser, setTemporaryPassword, updateMember } from "../user-actions";
 
 type Dept = { key: string; name: string };
 
@@ -182,7 +182,64 @@ export function EditMemberButton({
           </div>
           <Button type="submit" size="lg" className="w-full" loading={pending}>Save</Button>
         </form>
+        {isSelf ? null : <TempPasswordSection membershipId={member.membershipId} name={member.name} />}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Readable random password: no 0/O, 1/l/I. */
+function generatePassword(): string {
+  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  const buf = new Uint32Array(10);
+  crypto.getRandomValues(buf);
+  const body = Array.from(buf, (n) => chars[n % chars.length]).join("");
+  return `${body.slice(0, 5)}-${body.slice(5)}`;
+}
+
+function TempPasswordSection({ membershipId, name }: { membershipId: string; name: string }) {
+  const [password, setPassword] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
+  const [done, setDone] = React.useState<string | null>(null);
+  const [pending, start] = React.useTransition();
+  const id = `temp-pw-${membershipId}`;
+  return (
+    <form
+      className="mt-6 space-y-3 border-t border-border pt-5"
+      aria-label="Set temporary password"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setError(null);
+        setDone(null);
+        start(async () => {
+          const res = await setTemporaryPassword({ membershipId, password });
+          if (!res.ok) return setError(res.fieldErrors?.password ?? res.error);
+          setDone(password);
+          setPassword("");
+          toast.success(res.message ?? "Temporary password set");
+        });
+      }}
+    >
+      <div>
+        <h3 className="text-sm font-semibold">Set temporary password</h3>
+        <p className="text-xs text-muted">For when {name} forgets theirs. No email is sent.</p>
+      </div>
+      {error ? <FormAlert>{error}</FormAlert> : null}
+      {done ? (
+        <div role="status" className="rounded-md border border-border bg-surface px-3 py-2 text-sm">
+          New password for {name}: <span className="font-mono font-semibold" data-testid="temp-password">{done}</span>
+          <p className="text-xs text-muted">Give it to them in person. They can change it under Account.</p>
+        </div>
+      ) : null}
+      <Field label="New temporary password" htmlFor={id}>
+        <div className="flex gap-2">
+          <div className="min-w-0 flex-1">
+            <PasswordInput id={id} value={password} autoComplete="new-password" onChange={(e) => setPassword(e.target.value)} />
+          </div>
+          <Button type="button" variant="secondary" onClick={() => { setPassword(generatePassword()); setDone(null); }}>Generate</Button>
+        </div>
+      </Field>
+      <Button type="submit" variant="secondary" className="w-full" loading={pending} disabled={password.length < 8}>Set password</Button>
+    </form>
   );
 }

@@ -65,3 +65,30 @@ test("theme widget switches to dark and remembers it", async ({ page }) => {
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(bg).toBe("rgb(22, 21, 20)");
 });
+
+test("admin sets a temporary password and the person signs in with it", async ({ page }) => {
+  await signIn(page, "robert.katana");
+  await page.goto("/admin/users");
+  await page.getByRole("row", { name: /Vinzent/ }).getByRole("button", { name: "Edit" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Generate" }).click();
+  await dialog.getByRole("button", { name: "Set password" }).click();
+  const newPassword = (await dialog.getByTestId("temp-password").textContent())?.trim() ?? "";
+  expect(newPassword).toMatch(/^[a-z0-9]{5}-[a-z0-9]{5}$/);
+
+  // Robert can't reset his own password here.
+  await page.keyboard.press("Escape");
+  await page.getByRole("row", { name: /Robert Katana/ }).getByRole("button", { name: "Edit" }).click();
+  await expect(page.getByRole("dialog").getByText("Set temporary password")).toHaveCount(0);
+
+  // Vinzent: old password fails, new one works.
+  await page.context().clearCookies();
+  await page.goto("/");
+  await page.getByLabel("Email").fill("vinzent@csrmachine.test");
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await page.getByLabel("Password", { exact: true }).fill(newPassword);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/dashboard/);
+});

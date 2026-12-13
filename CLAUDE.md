@@ -43,7 +43,7 @@ A multi-tenant shop-floor web app (Next.js 15 App Router + TypeScript strict, Ta
 - **Supabase Auth:** sign-up off; Site URL / redirect `https://app.ldgr.ca` (`/**`).
   - **Email templates can't be edited** without custom SMTP, so they're skipped.
   - Built-in email delivers only to a few addresses, so staff use the temporary password, not invites or resets.
-  - **Offered, not answered:** a "Set temporary password" button in Admin → Users, so admins can reset a forgotten password without email.
+  - **Forgotten passwords:** Admin → Users → Edit → **Set temporary password** (added 2026-12-13). Admins/owner only; only the owner can reset an owner; never yourself (use Account). Logged in `audit_log` (never the password).
 - **Remaining first-run steps:**
   1. `/setup` with Robert's real email (owner).
   2. `npm run setup:shop -- .env.hosted` on the user's PC.
@@ -78,7 +78,6 @@ A multi-tenant shop-floor web app (Next.js 15 App Router + TypeScript strict, Ta
 - They ask for a full conversation export from time to time. The session transcript is `~/.claude/projects/-home-user-ledgr/<session>.jsonl`. Convert it to Markdown (user and assistant text plus one line per action; drop tool output and `<system-reminder>` blocks), check it for personal details, and send it with SendUserFile. Never commit it to the repo.
 - Not done yet / offered:
   - finishing the hosting (see Hosting above)
-  - admin "Set temporary password" button
   - forced password change at first sign-in
   - custom SMTP
   - a second Supabase project for Vercel previews
