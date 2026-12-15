@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
-import { Slice, Disc3, Boxes, Wrench } from "lucide-react";
+import { Slice, Disc3, Boxes, Wrench, LayoutGrid, ListPlus, Hammer, SlidersHorizontal, Layers, Ruler, History, PenLine, NotebookPen } from "lucide-react";
+import type { ChipTone } from "@/lib/chips";
 
 /**
  * Department module registry: the single place departments are registered.
@@ -15,6 +16,7 @@ export interface DepartmentSection {
   key: string;
   label: string;
   href: string;
+  icon?: LucideIcon;
 }
 
 export interface DepartmentModule {
@@ -23,6 +25,10 @@ export interface DepartmentModule {
   icon: LucideIcon;
   description: string;
   basePath: string;
+  /** Where the sidebar link lands (defaults to basePath). */
+  homePath?: string;
+  /** Page icon tile colour; matches the department chip colour. */
+  tone: ChipTone;
   /** "active" modules have trackers; "scaffold" modules are being designed. */
   maturity: "active" | "scaffold";
   sections: DepartmentSection[];
@@ -37,10 +43,11 @@ export const DEPARTMENT_MODULES: DepartmentModule[] = [
     icon: Slice,
     description: "Raw stock cut for each job.",
     basePath: "/saw",
+    tone: "orange",
     maturity: "active",
     sections: [
-      { key: "log", label: "Log cuts", href: "/saw" },
-      { key: "history", label: "History", href: "/saw/history" },
+      { key: "log", label: "Log cuts", href: "/saw", icon: PenLine },
+      { key: "history", label: "History", href: "/saw/history", icon: History },
     ],
     quickActions: [{ label: "Log a cut", href: "/saw" }],
   },
@@ -50,14 +57,16 @@ export const DEPARTMENT_MODULES: DepartmentModule[] = [
     icon: Disc3,
     description: "Pieces, inserts, setups, shims and inspection.",
     basePath: "/turning",
+    homePath: "/turning/checklist",
+    tone: "teal",
     maturity: "active",
     sections: [
-      { key: "pieces", label: "Pieces", href: "/turning" },
-      { key: "checklist", label: "Lathes", href: "/turning/checklist" },
-      { key: "tools", label: "Tools & inserts", href: "/turning/tools" },
-      { key: "setups", label: "Setups", href: "/turning/setups" },
-      { key: "shims", label: "Shims", href: "/turning/shims" },
-      { key: "inspection", label: "Inspection", href: "/turning/inspection" },
+      { key: "checklist", label: "Lathes", href: "/turning/checklist", icon: LayoutGrid },
+      { key: "pieces", label: "Pieces", href: "/turning", icon: ListPlus },
+      { key: "tools", label: "Tools & inserts", href: "/turning/tools", icon: Hammer },
+      { key: "setups", label: "Setups", href: "/turning/setups", icon: SlidersHorizontal },
+      { key: "shims", label: "Shims", href: "/turning/shims", icon: Layers },
+      { key: "inspection", label: "Inspection", href: "/turning/inspection", icon: Ruler },
     ],
     quickActions: [
       { label: "Daily checklist", href: "/turning/checklist" },
@@ -73,8 +82,9 @@ export const DEPARTMENT_MODULES: DepartmentModule[] = [
     icon: Boxes,
     description: "Milling trackers are being designed. Piece logging works today.",
     basePath: "/milling",
+    tone: "purple",
     maturity: "scaffold",
-    sections: [{ key: "pieces", label: "Pieces", href: "/milling" }],
+    sections: [{ key: "pieces", label: "Pieces", href: "/milling", icon: ListPlus }],
     quickActions: [{ label: "Log pieces", href: "/milling" }],
   },
   {
@@ -83,8 +93,9 @@ export const DEPARTMENT_MODULES: DepartmentModule[] = [
     icon: Wrench,
     description: "Machine maintenance log and history.",
     basePath: "/maintenance",
+    tone: "blue",
     maturity: "scaffold",
-    sections: [{ key: "log", label: "Maintenance log", href: "/maintenance" }],
+    sections: [{ key: "log", label: "Maintenance log", href: "/maintenance", icon: NotebookPen }],
     quickActions: [{ label: "Log maintenance", href: "/maintenance" }],
   },
 ];

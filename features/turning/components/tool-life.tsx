@@ -11,7 +11,7 @@ export function LifeBadge({ status }: { status: string | null }) {
 export function LifeBar({ current, expected }: { current: number; expected: number | null }) {
   if (!expected) return <div className="text-xs text-muted">{current} pcs on this edge · no expected life set</div>;
   const pct = Math.min(100, Math.round((current / expected) * 100));
-  const tone = current >= expected ? "bg-danger" : current >= expected * 0.8 ? "bg-warning" : "bg-success";
+  const tone = current >= expected ? "bg-chip-red-dot" : current >= expected * 0.8 ? "bg-chip-yellow-dot" : "bg-chip-green-dot";
   return (
     <div>
       <div className="mb-1 flex justify-between text-xs text-muted">

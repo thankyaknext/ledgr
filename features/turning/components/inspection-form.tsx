@@ -18,15 +18,15 @@ import { jobProgress } from "@/features/production/job-actions";
 import { getPlan, recordInspection } from "../inspection-actions";
 
 const RESULT_STYLE: Record<ToleranceResult, { cls: string; label: string; Icon: typeof CheckCircle2 }> = {
-  pass: { cls: "border-success/40 bg-success-soft text-success", label: "In tolerance", Icon: CheckCircle2 },
-  warn: { cls: "border-warning/40 bg-warning-soft text-warning", label: "Near limit", Icon: CircleDot },
-  fail: { cls: "border-danger/40 bg-danger-soft text-danger", label: "Out of tolerance", Icon: CircleAlert },
+  pass: { cls: "border-chip-green-bd bg-chip-green-bg text-chip-green-fg", label: "In tolerance", Icon: CheckCircle2 },
+  warn: { cls: "border-chip-yellow-bd bg-chip-yellow-bg text-chip-yellow-fg", label: "Near limit", Icon: CircleDot },
+  fail: { cls: "border-chip-red-bd bg-chip-red-bg text-chip-red-fg", label: "Out of tolerance", Icon: CircleAlert },
 };
 
 export function ResultPill({ result }: { result: ToleranceResult }) {
   const s = RESULT_STYLE[result];
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-xs font-medium", s.cls)}>
+    <span className={cn("inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium", s.cls)}>
       <s.Icon className="size-3" aria-hidden /> {s.label}
     </span>
   );

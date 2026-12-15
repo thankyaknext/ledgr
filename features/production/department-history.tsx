@@ -1,7 +1,6 @@
 import type { SessionContext } from "@/lib/auth/session";
 import { atLeast } from "@/lib/auth/roles";
-import { LinkTabs } from "@/components/ui/tabs";
-import { PageHeader } from "@/components/ui/page-header";
+import { DepartmentHeader } from "@/features/workspace/department-header";
 import { getDepartmentModule } from "@/features/registry";
 import { listProductionLogs, machinesFor, orgPeople, parseLogFilters } from "./queries";
 import { LogTable } from "./components/log-table";
@@ -35,8 +34,7 @@ export async function DepartmentHistoryPage({ ctx, department, activeTab, search
   }
   return (
     <div>
-      <PageHeader title={mod.name} description={`${mod.name} history`} />
-      <LinkTabs items={mod.sections.map((s) => ({ key: s.key, label: s.label, href: s.href }))} active={activeTab} />
+      <DepartmentHeader department={department} active={activeTab} description={`${mod.name} history: every logged entry, newest first.`} />
       <LogFilters machines={machines} people={people} selectedJob={selectedJob} exportHref="/api/export/production" department={department} />
       <LogTable ctx={ctx} rows={rows} showStock={showStock} />
     </div>

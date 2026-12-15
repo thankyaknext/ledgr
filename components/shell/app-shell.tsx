@@ -89,7 +89,7 @@ function NavGroups({ role, departmentKeys, pathname, collapsed, onNavigate, revi
   const departments: NavItem[] = departmentKeys
     .map((k) => getDepartmentModule(k))
     .filter((m) => m !== undefined)
-    .map((m) => ({ href: m.basePath, label: m.name, icon: m.icon, match: m.basePath }));
+    .map((m) => ({ href: m.homePath ?? m.basePath, label: m.name, icon: m.icon, match: m.basePath }));
   const groups: { label?: string; items: NavItem[] }[] = [
     { items: coreNav() },
     { label: "Departments", items: departments },

@@ -1,13 +1,20 @@
 import Link from "next/link";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, CalendarClock, FileText, Building2, Disc3, Ruler, UserRound, Hash } from "lucide-react";
 import type { SessionContext } from "@/lib/auth/session";
 import { atLeast, canEditLog } from "@/lib/auth/roles";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Table, TableWrap, TD, TH, THead, TR } from "@/components/ui/table";
+import { DataTable, Row, Cell, RowGroup, MoreCell, type Column } from "@/components/workspace/data-table";
+import { CalcFooter } from "@/components/workspace/section";
+import { Chip, PersonChip } from "@/components/workspace/chip";
+import { departmentTone } from "@/lib/chips";
 import type { LogRow } from "../queries";
 import { stockSummary } from "../format";
 import { LogRowActions } from "./log-row-actions";
 
+/**
+ * Production log rows, grouped by work order inside a single table (one
+ * <tbody> per work order, with a PIECES footer). Becomes row cards on phones.
+ */
 export function LogTable({ ctx, rows, showStock = false, showDepartment = false, emptyText = "No logs match these filters." }: {
   ctx: SessionContext;
   rows: LogRow[];
@@ -18,63 +25,77 @@ export function LogTable({ ctx, rows, showStock = false, showDepartment = false,
   if (rows.length === 0) return <EmptyState icon={ClipboardList} title="Nothing logged yet" description={emptyText} />;
   const fmt = new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: ctx.settings.timezone });
   const total = rows.reduce((s, r) => s + r.pieces, 0);
+  const columns: Column[] = [
+    { key: "job", label: "Job", icon: FileText },
+    ...(showDepartment ? [{ key: "dept", label: "Dept.", icon: Building2 }] : []),
+    { key: "machine", label: "Machine", icon: Disc3 },
+    ...(showStock ? [{ key: "stock", label: "Stock", icon: Ruler }] : []),
+    { key: "op", label: "Operator", icon: UserRound },
+    { key: "when", label: "When", icon: CalendarClock },
+    { key: "pieces", label: "Pieces", icon: Hash, className: "text-right" },
+    { key: "actions", label: "Actions", srOnly: true, className: "w-0" },
+    { key: "more", label: "More", srOnly: true, className: "w-0 p-0" },
+  ];
+  const groups = new Map<string, LogRow[]>();
+  for (const r of rows) {
+    const k = r.work_orders?.number ?? "—";
+    groups.set(k, [...(groups.get(k) ?? []), r]);
+  }
   return (
-    <TableWrap>
-      <Table>
-        <THead>
-          <tr>
-            <TH>When</TH>
-            <TH>Job</TH>
-            {showDepartment ? <TH>Dept.</TH> : null}
-            <TH>Machine</TH>
-            {showStock ? <TH>Stock</TH> : null}
-            <TH>Operator</TH>
-            <TH className="text-right">Pieces</TH>
-            <TH><span className="sr-only">Actions</span></TH>
-          </tr>
-        </THead>
-        <tbody>
-          {rows.map((r) => (
-            <TR key={r.id}>
-              <TD className="whitespace-nowrap tabular text-muted">{fmt.format(new Date(r.logged_at))}</TD>
-              <TD className="min-w-40">
-                <Link href={`/parts/${r.part_id}`} className="font-medium hover:underline">{r.work_orders?.number} · {r.parts?.part_number}</Link>
-                {r.operation ? <span className="ml-1.5 rounded-sm bg-accent-soft px-1.5 py-0.5 text-xs font-medium text-accent">{r.operation}</span> : null}
-                <div className="text-xs text-muted">{r.parts?.name}{r.notes ? ` · ${r.notes}` : ""}</div>
-              </TD>
-              {showDepartment ? <TD className="capitalize">{r.department}</TD> : null}
-              <TD>{r.machines?.name ?? "—"}</TD>
+    <DataTable
+      bodies
+      bordered
+      caption="Production log"
+      minWidth={showStock ? 820 : 680}
+      columns={columns}
+      footer={<CalcFooter items={[{ label: "Entries", value: rows.length }, { label: "Pieces", value: total }]} />}
+    >
+      {[...groups.entries()].map(([wo, list]) => (
+        <RowGroup
+          key={wo}
+          title={wo}
+          icon={ClipboardList}
+          count={list.length}
+          colSpan={columns.length}
+          footer={groups.size > 1 ? [{ label: "Pieces", value: list.reduce((s, r) => s + r.pieces, 0) }] : undefined}
+        >
+          {list.map((r) => (
+            <Row key={r.id}>
+              <Cell primary className="min-w-44">
+                <span className="flex flex-wrap items-center gap-1.5">
+                  <Link href={`/parts/${r.part_id}`} className="underline decoration-border-strong underline-offset-4 hover:decoration-accent">{r.parts?.part_number}</Link>
+                  {r.operation ? <Chip size="sm" tone="teal">{r.operation}</Chip> : null}
+                </span>
+                <span className="block text-xs font-normal text-muted">{r.parts?.name}{r.notes ? ` · ${r.notes}` : ""}</span>
+              </Cell>
+              {showDepartment ? <Cell label="Dept."><Chip size="sm" tone={departmentTone(r.department)}><span className="capitalize">{r.department}</span></Chip></Cell> : null}
+              <Cell label="Machine">{r.machines?.name ?? "—"}</Cell>
               {showStock ? (
-                <TD className="min-w-44">
+                <Cell label="Stock" className="min-w-44">
                   {r.cut_details ? (
-                    <>
-                      <div className="tabular">{stockSummary(r.cut_details)}</div>
-                      <div className="text-xs text-muted">{[r.cut_details.material_grade, r.cut_details.heat_lot && `Heat ${r.cut_details.heat_lot}`].filter(Boolean).join(" · ")}</div>
-                    </>
+                    <span className="flex flex-col items-end gap-0.5 md:items-start">
+                      <Chip size="sm" tone="orange" className="tabular">{stockSummary(r.cut_details)}</Chip>
+                      <span className="text-xs text-muted">{[r.cut_details.material_grade, r.cut_details.heat_lot && `Heat ${r.cut_details.heat_lot}`].filter(Boolean).join(" · ")}</span>
+                    </span>
                   ) : "—"}
-                </TD>
+                </Cell>
               ) : null}
-              <TD className="whitespace-nowrap">{r.profiles?.full_name || r.profiles?.email}</TD>
-              <TD className="text-right font-semibold tabular">{r.pieces}</TD>
-              <TD className="text-right">
+              <Cell label="Operator" more className="whitespace-nowrap"><PersonChip name={r.profiles?.full_name} email={r.profiles?.email} /></Cell>
+              <Cell label="When" className="whitespace-nowrap tabular text-muted">{fmt.format(new Date(r.logged_at))}</Cell>
+              <Cell label="Pieces" className="text-right font-semibold tabular">{r.pieces}</Cell>
+              <Cell className="text-right">
                 <LogRowActions
                   log={{ id: r.id, pieces: r.pieces, notes: r.notes }}
                   timezone={ctx.settings.timezone}
                   canSeeHistory={atLeast(ctx.role, "supervisor")}
                   canEdit={canEditLog({ role: ctx.role, userId: ctx.userId, ownerId: r.user_id, department: r.department, myDepartments: ctx.myDepartments })}
                 />
-              </TD>
-            </TR>
+              </Cell>
+              <MoreCell />
+            </Row>
           ))}
-        </tbody>
-        <tfoot>
-          <tr className="bg-surface text-sm">
-            <TD colSpan={2 + (showDepartment ? 1 : 0) + 1 + (showStock ? 1 : 0) + 1} className="text-muted">{rows.length} {rows.length === 1 ? "entry" : "entries"}</TD>
-            <TD className="text-right font-semibold tabular">{total}</TD>
-            <TD />
-          </tr>
-        </tfoot>
-      </Table>
-    </TableWrap>
+        </RowGroup>
+      ))}
+    </DataTable>
   );
 }

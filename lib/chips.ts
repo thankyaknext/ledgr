@@ -19,7 +19,7 @@ export const MACHINE_STATUS: Record<Enums["machine_status"], ChipSpec> = {
   active: { tone: "green", label: "Available" },
   crashed: { tone: "red", label: "Crashed" },
   maintenance: { tone: "orange", label: "Down for maintenance" },
-  down: { tone: "orange", label: "Down" },
+  down: { tone: "orange", label: "Down for maintenance" },
   retired: { tone: "gray", label: "Retired" },
 };
 
@@ -42,7 +42,7 @@ export const CHECKLIST_STATE = {
 export const CHECK_ANSWER = {
   ok: { tone: "green", label: "OK" },
   fixed: { tone: "blue", label: "Topped up / Fixed" },
-  problem: { tone: "red", label: "Problem" },
+  issue: { tone: "red", label: "Problem" },
 } as const satisfies Record<string, ChipSpec>;
 
 /** Time entries. */

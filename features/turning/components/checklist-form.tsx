@@ -8,13 +8,17 @@ import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/input";
 import { FormAlert } from "@/components/ui/form-alert";
 import { cn, newIdempotencyKey } from "@/lib/utils";
+import { toneClasses } from "@/components/workspace/chip";
+import { CalcFooter, StickyActionBar } from "@/components/workspace/section";
+import { CHECK_ANSWER } from "@/lib/chips";
 import { LATHE_CHECKS, type CheckStatus } from "../checklist";
 import { signOffChecklist } from "../checklist-actions";
 
+/* Selected answers take their chip colour, with a stronger border so the choice reads under shop lights. */
 const TONE: Record<CheckStatus, string> = {
-  ok: "border-success bg-success-soft text-success",
-  fixed: "border-warning bg-warning-soft text-warning",
-  issue: "border-danger bg-danger-soft text-danger",
+  ok: cn(toneClasses(CHECK_ANSWER.ok.tone).chip, "border-chip-green-dot"),
+  fixed: cn(toneClasses(CHECK_ANSWER.fixed.tone).chip, "border-chip-blue-dot"),
+  issue: cn(toneClasses(CHECK_ANSWER.issue.tone).chip, "border-chip-red-dot"),
 };
 
 export function ChecklistForm({ machineId, machineName, userName }: { machineId: string; machineName: string; userName: string }) {
@@ -47,24 +51,27 @@ export function ChecklistForm({ machineId, machineName, userName }: { machineId:
     >
       {error ? <FormAlert>{error}</FormAlert> : null}
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">{answered} of {LATHE_CHECKS.length} checked</p>
+        <CalcFooter className="px-0" items={[{ label: "Checked", value: `${answered}/${LATHE_CHECKS.length}` }, ...(hasIssue ? [{ label: "Problems", value: Object.values(answers).filter((a) => a === "issue").length }] : [])]} />
         <Button type="button" variant="secondary" size="sm" onClick={() => setAnswers(Object.fromEntries(LATHE_CHECKS.map((c) => [c.key, answers[c.key] ?? "ok"])))}>
           <CheckCheck /> Mark the rest OK
         </Button>
       </div>
 
       <ul className="divide-y divide-border rounded-lg border border-border">
-        {LATHE_CHECKS.map((c) => (
+        {LATHE_CHECKS.map((c, i) => (
           <li key={c.key} className="px-3 py-3 sm:px-4">
             <fieldset>
-              <legend className="mb-2 font-medium">{c.label}</legend>
+              <legend className="mb-2 flex items-center gap-2 font-medium">
+                <span aria-hidden className="flex size-6 items-center justify-center rounded-full border border-border text-xs text-subtle tabular">{i + 1}</span>
+                {c.label}
+              </legend>
               <div className="grid grid-cols-3 gap-1.5" role="radiogroup">
                 {(["ok", "fixed", "issue"] as const).map((s) => (
                   <label
                     key={s}
                     className={cn(
-                      "flex min-h-12 cursor-pointer items-center justify-center rounded-md border px-2 text-center text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
-                      answers[c.key] === s ? TONE[s] : "border-border-strong hover:bg-surface",
+                      "flex min-h-12 cursor-pointer items-center justify-center rounded-full border px-2 text-center text-sm font-medium transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
+                      answers[c.key] === s ? TONE[s] : "border-border-strong hover:bg-hover",
                     )}
                   >
                     <input type="radio" name={`check-${c.key}`} className="sr-only" checked={answers[c.key] === s} onChange={() => setAnswers({ ...answers, [c.key]: s })} />
@@ -81,16 +88,19 @@ export function ChecklistForm({ machineId, machineName, userName }: { machineId:
         <Textarea id="check-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={hasIssue ? "Conveyor jams on reverse, told Jeffrey" : "Optional"} />
       </Field>
 
-      <label className="flex min-h-12 cursor-pointer items-start gap-3 rounded-md border border-border p-3 text-sm">
+      <div className="smallcaps text-subtle">Sign-off</div>
+      <label className="-mt-3 flex min-h-12 cursor-pointer items-start gap-3 rounded-lg border border-border bg-band p-4 text-sm">
         <input type="checkbox" className="mt-0.5 size-5 accent-[var(--sl-accent)]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
         <span>
           I, <strong>{userName}</strong>, checked <strong>{machineName}</strong> myself today before running it.
         </span>
       </label>
 
-      <Button type="submit" size="xl" className="w-full" loading={pending} disabled={!complete || !confirmed || (hasIssue && notes.trim().length < 3)}>
-        <PenLine aria-hidden /> Sign off checklist
-      </Button>
+      <StickyActionBar>
+        <Button type="submit" size="xl" className="w-full" loading={pending} disabled={!complete || !confirmed || (hasIssue && notes.trim().length < 3)}>
+          <PenLine aria-hidden /> Sign off checklist
+        </Button>
+      </StickyActionBar>
       <p className="text-center text-xs text-muted">Signing records your name and the time. A signed checklist cannot be changed.</p>
     </form>
   );

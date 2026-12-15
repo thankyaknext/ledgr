@@ -437,6 +437,20 @@
   .ws-table[data-stack] td:empty {
     display: none;
   }
+  .ws-table[data-stack] tbody tr.ws-group-head,
+  .ws-table[data-stack] tbody tr.ws-group-foot {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+  }
+  .ws-table[data-stack] tr.ws-group-head th {
+    display: block;
+    padding: 12px 0 6px;
+  }
+  .ws-table[data-stack] tr.ws-group-foot td {
+    justify-content: flex-start;
+  }
   .ws-table[data-stack] tfoot tr {
     border: 0;
     padding: 4px 0;

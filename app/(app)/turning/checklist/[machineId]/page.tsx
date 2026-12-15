@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireDepartment } from "@/lib/auth/department";
+import { ClipboardCheck } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
+import { StatusChip } from "@/components/workspace/chip";
+import { CHECK_ANSWER } from "@/lib/chips";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Button } from "@/components/ui/button";
 import { CHECK_STATUS_LABEL } from "@/features/turning/checklist";
 import { checksForDay, today } from "@/features/turning/checklist-queries";
 import { ChecklistForm } from "@/features/turning/components/checklist-form";
-import { CheckCell } from "@/features/turning/components/check-cell";
 import { ClearCheckButton } from "@/features/turning/components/clear-check-button";
 import { atLeast } from "@/lib/auth/roles";
 
@@ -24,7 +26,7 @@ export default async function MachineChecklistPage({ params }: { params: Promise
 
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader eyebrow={<Link href="/turning/checklist" className="hover:underline">Daily checklist</Link>} title={`${machine.name} · daily check`} description="Before running the machine, check each item." />
+      <PageHeader icon={ClipboardCheck} tone="teal" eyebrow={<Link href="/turning/checklist" className="hover:underline">Lathes · daily checklist</Link>} title={`${machine.name} · daily check`} description="Before running the machine, check each item." />
       {check ? (
         <div className="space-y-4">
           <FormAlert
@@ -39,11 +41,11 @@ export default async function MachineChecklistPage({ params }: { params: Promise
             {check.items.map((i) => (
               <li key={i.key} className="flex items-center justify-between px-4 py-3 text-sm">
                 <span>{i.label}</span>
-                <span className="flex items-center gap-2"><CheckCell status={i.status} /><span className="text-muted">{CHECK_STATUS_LABEL[i.status]}</span></span>
+                <StatusChip spec={{ ...CHECK_ANSWER[i.status], label: CHECK_STATUS_LABEL[i.status] }} />
               </li>
             ))}
           </ul>
-          {check.notes ? <p className="rounded-md bg-surface p-3 text-sm">{check.notes}</p> : null}
+          {check.notes ? <p className="rounded-lg border border-border bg-band p-3 text-sm">{check.notes}</p> : null}
           {check.blocked ? (
             atLeast(ctx.role, "supervisor") ? <ClearCheckButton checkId={check.id} machineName={machine.name} problem={check.notes} /> : null
           ) : (

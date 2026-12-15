@@ -29,6 +29,7 @@ export function DataTable({
   caption,
   className,
   minWidth,
+  bodies = false,
 }: {
   columns: Column[];
   children: React.ReactNode;
@@ -39,6 +40,8 @@ export function DataTable({
   className?: string;
   /** Desktop min width before the table scrolls inside its container. */
   minWidth?: number;
+  /** Children are <RowGroup> bodies (groups inside one table) instead of rows. */
+  bodies?: boolean;
 }) {
   return (
     <div className={cn("relative min-w-0 overflow-x-auto scrollbar-thin", bordered && "rounded-lg border border-border", !bordered && "md:border-b md:border-border", className)}>
@@ -57,7 +60,7 @@ export function DataTable({
             ))}
           </tr>
         </thead>
-        <tbody>{children}</tbody>
+        {bodies ? children : <tbody>{children}</tbody>}
         {footer ? (
           <tfoot>
             <tr>
@@ -149,5 +152,47 @@ export function TableGroup({
       </div>
     </details>
     </div>
+  );
+}
+
+/**
+ * A group inside one table (one <tbody>): header row with icon, name and count,
+ * the rows, and an optional calc footer row. Use with <DataTable bodies>.
+ */
+export function RowGroup({
+  title,
+  icon: Icon,
+  count,
+  colSpan,
+  footer,
+  children,
+}: {
+  title: React.ReactNode;
+  icon?: LucideIcon;
+  count?: React.ReactNode;
+  colSpan: number;
+  footer?: { label: string; value: React.ReactNode }[];
+  children: React.ReactNode;
+}) {
+  return (
+    <tbody className="ws-group">
+      <tr className="ws-group-head">
+        <th scope="rowgroup" colSpan={colSpan} className="px-1 pb-1 pt-4 text-left text-sm font-medium">
+          <span className="inline-flex items-center gap-2">
+            {Icon ? <Icon className="size-4 text-subtle" aria-hidden strokeWidth={1.75} /> : null}
+            <span className="underline decoration-border-strong underline-offset-4">{title}</span>
+            {count !== undefined ? <CountBadge>{count}</CountBadge> : null}
+          </span>
+        </th>
+      </tr>
+      {children}
+      {footer?.length ? (
+        <tr className="ws-group-foot">
+          <td colSpan={colSpan} className="p-0">
+            <CalcFooter items={footer} />
+          </td>
+        </tr>
+      ) : null}
+    </tbody>
   );
 }

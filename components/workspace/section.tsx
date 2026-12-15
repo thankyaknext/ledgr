@@ -89,3 +89,20 @@ export function PropertyHeader({ icon: Icon, children }: { icon?: LucideIcon; ch
     </span>
   );
 }
+
+/**
+ * Keeps a page's main action (Log, Sign, Clock) in thumb reach on phones:
+ * sticks just above the bottom tab bar; sits inline on desktop.
+ */
+export function StickyActionBar({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div
+      className={cn(
+        "sticky bottom-[calc(var(--sl-tabbar-h)+env(safe-area-inset-bottom))] z-10 -mx-4 border-t border-border bg-canvas/95 px-4 py-3 backdrop-blur lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0 lg:backdrop-blur-none",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}

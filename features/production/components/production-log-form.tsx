@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Copy, Minus, Plus, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { StickyActionBar } from "@/components/workspace/section";
 import { Field } from "@/components/ui/field";
 import { Input, NativeSelect, NumberInput, Textarea } from "@/components/ui/input";
 import { FormAlert } from "@/components/ui/form-alert";
@@ -75,7 +76,7 @@ function Segmented<T extends string>({
             key={o.value}
             className={cn(
               "flex h-11 cursor-pointer items-center rounded-md border px-3 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
-              value === o.value ? "border-accent bg-accent-soft font-medium text-accent" : "border-border-strong hover:bg-surface",
+              value === o.value ? "border-chip-teal-dot bg-chip-teal-bg font-medium text-chip-teal-fg" : "border-border-strong hover:bg-hover",
             )}
           >
             <input type="radio" name={name} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="sr-only" />
@@ -235,7 +236,7 @@ export function ProductionLogForm({
                 key={o.operation}
                 className={cn(
                   "flex min-h-12 cursor-pointer flex-col justify-center rounded-md border px-3 py-1.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus",
-                  operation === o.operation ? "border-accent bg-accent-soft text-accent" : "border-border-strong hover:bg-surface",
+                  operation === o.operation ? "border-chip-teal-dot bg-chip-teal-bg text-chip-teal-fg" : "border-border-strong hover:bg-hover",
                 )}
               >
                 <input type="radio" name={`${department}-operation`} value={o.operation} checked={operation === o.operation} onChange={() => setOperation(o.operation)} className="sr-only" />
@@ -248,7 +249,7 @@ export function ProductionLogForm({
       ) : null}
 
       {job ? (
-        <div className="rounded-md bg-surface px-3 py-2.5">
+        <div className="rounded-lg border border-border bg-band px-3 py-2.5">
           <div className="mb-1.5 flex items-baseline justify-between text-sm">
             <span className="text-muted">{department === "saw" ? "Cut so far" : selectedOp ? `${selectedOp.operation} so far` : "Logged so far"}</span>
             <span className="font-semibold tabular">
@@ -387,7 +388,7 @@ export function ProductionLogForm({
 
       <Field label={department === "saw" ? "Pieces cut" : "Pieces"} htmlFor={`${department}-pieces`} error={errors.pieces} required>
         <div className="flex items-stretch gap-2">
-          <button type="button" onClick={() => stepPieces(-1)} className="flex size-12 shrink-0 items-center justify-center rounded-md border border-border-strong hover:bg-surface" aria-label="One fewer piece">
+          <button type="button" onClick={() => stepPieces(-1)} className="flex size-12 shrink-0 items-center justify-center rounded-md border border-border-strong hover:bg-hover" aria-label="One fewer piece">
             <Minus className="size-5" />
           </button>
           <NumberInput
@@ -399,7 +400,7 @@ export function ProductionLogForm({
             className="h-12 text-center text-xl font-semibold"
             placeholder="0"
           />
-          <button type="button" onClick={() => stepPieces(1)} className="flex size-12 shrink-0 items-center justify-center rounded-md border border-border-strong hover:bg-surface" aria-label="One more piece">
+          <button type="button" onClick={() => stepPieces(1)} className="flex size-12 shrink-0 items-center justify-center rounded-md border border-border-strong hover:bg-hover" aria-label="One more piece">
             <Plus className="size-5" />
           </button>
         </div>
@@ -415,16 +416,16 @@ export function ProductionLogForm({
         </button>
       )}
 
-      <div className="flex flex-col gap-2 sm:flex-row-reverse">
+      <StickyActionBar className="flex flex-col gap-2 sm:flex-row-reverse">
         <Button type="submit" size="xl" className="w-full sm:flex-1" loading={pending} disabled={needsCheck || isBlocked || outOfService || Boolean(checkedMachineIds && !machineId)}>
           {pieces ? `Log ${pieces} ${pieces === "1" ? "piece" : "pieces"}` : "Log pieces"}
         </Button>
         {last ? (
-          <Button type="button" variant="secondary" size="xl" className="w-full sm:w-auto" onClick={duplicateLast}>
+          <Button type="button" variant="subtle" size="xl" className="w-full border border-dashed border-border-strong sm:w-auto" onClick={duplicateLast}>
             <Copy aria-hidden /> Duplicate last
           </Button>
         ) : null}
-      </div>
+      </StickyActionBar>
     </form>
   );
 }
