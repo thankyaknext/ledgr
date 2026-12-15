@@ -50,7 +50,7 @@ export function CorrectionRequestButton({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {compact ? (
-          <Button variant="ghost" size="sm" aria-label="Request a correction for this entry">
+          <Button variant="ghost" size="sm" aria-label="Fix: request a correction for this entry">
             <FilePen /> <span className="hidden sm:inline">Fix</span>
           </Button>
         ) : (

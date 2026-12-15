@@ -124,17 +124,19 @@ function UserMenu({ userName, email, role, orgName, compact }: { userName: strin
     <DropdownMenu>
       <DropdownMenuTrigger
         className="flex h-10 items-center gap-2 rounded-md px-1.5 text-sm hover:bg-surface-2"
-        aria-label="Account menu"
       >
-        <span className="flex size-8 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">
+        <span aria-hidden className="flex size-8 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">
           {initials(userName, email)}
         </span>
         {!compact ? (
           <>
-            <span className="hidden max-w-40 truncate font-medium sm:inline">{userName || email}</span>
+            <span className="sr-only sm:not-sr-only sm:max-w-40 sm:truncate sm:font-medium">{userName || email}</span>
             <ChevronDown className="hidden size-4 text-muted sm:inline" aria-hidden />
           </>
-        ) : null}
+        ) : (
+          <span className="sr-only">{userName || email}</span>
+        )}
+        <span className="sr-only">, account menu</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuLabel>

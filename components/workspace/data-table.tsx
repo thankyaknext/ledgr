@@ -44,7 +44,10 @@ export function DataTable({
   bodies?: boolean;
 }) {
   return (
-    <div className={cn("relative min-w-0 overflow-x-auto scrollbar-thin", bordered && (stack ? "md:rounded-lg md:border md:border-border" : "rounded-lg border border-border"), !bordered && "md:border-b md:border-border", className)}>
+    <div
+      // Wide tables scroll sideways inside this box; make it reachable by keyboard.
+      {...(minWidth ? { role: "region", "aria-label": caption ?? "Table", tabIndex: 0 } : {})}
+      className={cn("relative min-w-0 overflow-x-auto scrollbar-thin focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent", bordered && (stack ? "md:rounded-lg md:border md:border-border" : "rounded-lg border border-border"), !bordered && "md:border-b md:border-border", className)}>
       <table className="ws-table w-full border-collapse text-sm" data-stack={stack ? "" : undefined} style={minWidth ? { minWidth } : undefined}>
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead className="text-left text-[13px] text-muted">

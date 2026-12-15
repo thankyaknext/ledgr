@@ -42,6 +42,7 @@ export default async function ShimsPage() {
           ) : (
             <DataTable
               caption="Recent shim stacks"
+              minWidth={720}
               bordered
               columns={[
                 { key: "tool", label: "Machine · tool", icon: Disc3 },
