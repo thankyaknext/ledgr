@@ -44,7 +44,7 @@ export function DataTable({
   bodies?: boolean;
 }) {
   return (
-    <div className={cn("relative min-w-0 overflow-x-auto scrollbar-thin", bordered && "rounded-lg border border-border", !bordered && "md:border-b md:border-border", className)}>
+    <div className={cn("relative min-w-0 overflow-x-auto scrollbar-thin", bordered && (stack ? "md:rounded-lg md:border md:border-border" : "rounded-lg border border-border"), !bordered && "md:border-b md:border-border", className)}>
       <table className="ws-table w-full border-collapse text-sm" data-stack={stack ? "" : undefined} style={minWidth ? { minWidth } : undefined}>
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead className="text-left text-[13px] text-muted">
@@ -178,9 +178,9 @@ export function RowGroup({
     <tbody className="ws-group">
       <tr className="ws-group-head">
         <th scope="rowgroup" colSpan={colSpan} className="px-1 pb-1 pt-4 text-left text-sm font-medium">
-          <span className="inline-flex items-center gap-2">
+          <span className="flex flex-wrap items-center gap-2">
             {Icon ? <Icon className="size-4 text-subtle" aria-hidden strokeWidth={1.75} /> : null}
-            <span className="underline decoration-border-strong underline-offset-4">{title}</span>
+            {typeof title === "string" ? <span className="underline decoration-border-strong underline-offset-4">{title}</span> : title}
             {count !== undefined ? <CountBadge>{count}</CountBadge> : null}
           </span>
         </th>

@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth/session";
-import { PageHeader } from "@/components/ui/page-header";
-import { Stat } from "@/components/ui/stat";
+import { Package, Scissors, Cog, SlidersHorizontal, Ruler, Layers } from "lucide-react";
+import { PageHeader } from "@/components/workspace/page-header";
+import { SectionHeading } from "@/components/workspace/section";
+import { toneClasses } from "@/components/workspace/chip";
+import { stageTone } from "@/features/work-orders/stage";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { ProgressBar } from "@/components/ui/progress";
 import { partStages } from "@/features/work-orders/progress";
@@ -45,19 +49,24 @@ export default async function PartPage({ params }: { params: Promise<{ id: strin
     : deptList.map((d) => ({ key: d.key, name: d.name, n: dept.get(d.key) ?? 0 }));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <PageHeader
+        icon={Package}
+        tone="blue"
         eyebrow={<Link href={`/orders/${part.work_orders.id}`} className="hover:underline">{part.work_orders.number}</Link>}
         title={`${part.part_number}${part.revision ? ` rev ${part.revision}` : ""}`}
         description={`${part.name}${part.material ? ` · ${part.material}` : ""}${part.work_orders.customer ? ` · ${part.work_orders.customer}` : ""}`}
       />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Required" value={required} />
+        <div className="rounded-lg border border-border bg-band px-4 py-3">
+          <div className="smallcaps text-2xs text-subtle">Required</div>
+          <div className="mt-1 text-xl font-semibold tabular">{required}</div>
+        </div>
         {counters.map((d) => {
           const n = d.n;
           return (
             <div key={d.key} className="rounded-lg border border-border px-4 py-3">
-              <div className="text-xs font-medium text-muted">{d.name}</div>
+              <div className="flex items-center gap-1.5 text-xs font-medium text-muted"><span aria-hidden className={cn("size-1.5 rounded-full", toneClasses(stageTone(d.key === "saw" ? "Saw" : d.key)).dot)} />{d.name}</div>
               <div className="mt-1 text-xl font-semibold tabular">{n}<span className="text-sm font-normal text-muted"> / {required}</span></div>
               <ProgressBar value={n} max={required} label={`${d.name} progress`} className="mt-2" />
             </div>
@@ -66,26 +75,23 @@ export default async function PartPage({ params }: { params: Promise<{ id: strin
       </div>
 
       <section>
-        <h2 className="mb-3 text-sm font-semibold">Saw history</h2>
+        <SectionHeading title="Saw history" icon={Scissors} />
         <LogTable ctx={ctx} rows={sawLogs} showStock emptyText="No raw stock cut for this part yet." />
       </section>
 
       <section>
-        <h2 className="mb-3 text-sm font-semibold">Machining logs</h2>
+        <SectionHeading title="Machining logs" icon={Cog} />
         <LogTable ctx={ctx} rows={otherLogs} showDepartment emptyText="No machining logged for this part yet." />
       </section>
 
       {turning ? (
         <section>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Setup history for {part.part_number}</h2>
-            <Link href="/turning/setups/new" className="text-sm font-medium text-accent hover:underline">Start setup</Link>
-          </div>
+          <SectionHeading title={`Setup history for ${part.part_number}`} icon={SlidersHorizontal} actions={<Link href="/turning/setups/new" className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline sm:min-h-0">Start setup</Link>} />
           {!setups?.length ? <p className="text-sm text-muted">No setups recorded for this part number.</p> : (
-            <ul className="divide-y divide-border rounded-lg border border-border">
+            <ul className="divide-y divide-border border-y border-border">
               {setups.map((s) => (
                 <li key={s.id}>
-                  <Link href={`/turning/setups/${s.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm hover:bg-surface">
+                  <Link href={`/turning/setups/${s.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm hover:bg-hover">
                     <span className="flex items-center gap-2">
                       <span className="font-medium">{s.operation} v{s.version}</span>
                       {s.status === "draft" ? <Badge tone="warning">Draft</Badge> : <Badge tone="success">Final</Badge>}
@@ -101,15 +107,12 @@ export default async function PartPage({ params }: { params: Promise<{ id: strin
       ) : null}
 
       <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Inspections</h2>
-          <Link href={`/turning/inspection/trend?pn=${encodeURIComponent(part.part_number)}`} className="text-sm font-medium text-accent hover:underline">Trends</Link>
-        </div>
+        <SectionHeading title="Inspections" icon={Ruler} actions={<Link href={`/turning/inspection/trend?pn=${encodeURIComponent(part.part_number)}`} className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline sm:min-h-0">Trends</Link>} />
         {!inspections?.length ? <p className="text-sm text-muted">No inspections for this part.</p> : (
-          <ul className="divide-y divide-border rounded-lg border border-border">
+          <ul className="divide-y divide-border border-y border-border">
             {inspections.map((r) => (
               <li key={r.id}>
-                <Link href={`/turning/inspection/${r.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm hover:bg-surface">
+                <Link href={`/turning/inspection/${r.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm hover:bg-hover">
                   <span className="flex items-center gap-2">
                     <span className="font-medium">{r.type === "first_run" ? "First run" : "Tight tolerance"} · piece {r.piece_number}</span>
                     <ResultPill result={r.result} />
@@ -125,8 +128,8 @@ export default async function PartPage({ params }: { params: Promise<{ id: strin
 
       {shims?.length ? (
         <section>
-          <h2 className="mb-3 text-sm font-semibold">Shims used</h2>
-          <ul className="divide-y divide-border rounded-lg border border-border text-sm">
+          <SectionHeading title="Shims used" icon={Layers} />
+          <ul className="divide-y divide-border border-y border-border text-sm">
             {shims.map((s) => (
               <li key={s.id} className="flex justify-between gap-2 px-4 py-2.5">
                 <span>{s.tools ? `${s.tools.station} ${s.tools.description} · ` : ""}{SHIM_LOCATION_LABEL[s.location]}</span>

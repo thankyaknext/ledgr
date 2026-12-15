@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Package } from "lucide-react";
+import { Package, ClipboardList, Factory } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
 import { atLeast } from "@/lib/auth/roles";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/components/workspace/page-header";
+import { SectionHeading, CalcFooter } from "@/components/workspace/section";
 import { EmptyState } from "@/components/ui/empty-state";
 import { partStages } from "@/features/work-orders/progress";
 import { StageBars } from "@/features/work-orders/components/stage-bars";
@@ -28,8 +29,10 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
   return (
     <div>
       <PageHeader
+        icon={ClipboardList}
+        tone="blue"
         eyebrow={<Link href="/orders" className="hover:underline">Work orders</Link>}
-        title={<span className="flex items-center gap-2">{wo.number} <WorkOrderStatusBadge status={wo.status} /></span>}
+        title={<span className="flex flex-wrap items-center gap-3">{wo.number} <WorkOrderStatusBadge status={wo.status} /></span>}
         description={[wo.customer, wo.due_date ? `Due ${wo.due_date}` : null].filter(Boolean).join(" · ")}
         actions={
           supervisor ? (
@@ -45,24 +48,22 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
         <Stat label="Pieces cut" value={totalCut} />
         <Stat label="Finished (last op)" value={totalFinished} />
       </div>
-      {wo.notes ? <p className="mb-6 rounded-md bg-surface px-3 py-2.5 text-sm">{wo.notes}</p> : null}
+      {wo.notes ? <blockquote className="mb-8 border-l-[3px] border-accent bg-band/50 py-2.5 pl-4 pr-3 text-sm">{wo.notes}</blockquote> : null}
 
-      <section className="mb-8">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Parts</h2>
-          {supervisor ? <PartDialog workOrderId={wo.id} /> : null}
-        </div>
+      <section className="mb-10">
+        <SectionHeading title="Parts" icon={Package} count={wo.parts.length} actions={supervisor ? <PartDialog workOrderId={wo.id} /> : null} />
         {wo.parts.length === 0 ? (
           <EmptyState icon={Package} title="No parts yet" description="Add the parts this work order makes." action={supervisor ? <PartDialog workOrderId={wo.id} /> : undefined} />
         ) : (
-          <ul className="divide-y divide-border rounded-lg border border-border">
+          <>
+          <ul className="divide-y divide-border border-y border-border">
             {wo.parts.map((p) => {
               const st = stagesBy.get(p.id);
               const req = st?.required ?? wo.quantity_ordered;
               return (
-                <li key={p.id} className="grid gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] sm:items-center">
-                  <Link href={`/parts/${p.id}`} className="min-w-0 hover:underline">
-                    <div className="font-medium">{p.part_number}{p.revision ? ` rev ${p.revision}` : ""}</div>
+                <li key={p.id} className="grid gap-3 px-1 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] sm:items-center">
+                  <Link href={`/parts/${p.id}`} className="group min-w-0">
+                    <div className="font-medium underline decoration-border-strong underline-offset-4 group-hover:decoration-accent">{p.part_number}{p.revision ? ` rev ${p.revision}` : ""}</div>
                     <div className="truncate text-sm text-muted">{p.name}{p.material ? ` · ${p.material}` : ""}</div>
                   </Link>
                   <StageBars stages={st?.stages ?? []} required={req} label={p.part_number} />
@@ -73,14 +74,13 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
               );
             })}
           </ul>
+          <CalcFooter items={[{ label: "Complete", value: `${totalFinished}/${all.reduce((s, p) => s + p.required, 0) || wo.quantity_ordered}` }, { label: "Cut", value: totalCut }]} />
+          </>
         )}
       </section>
 
       <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Recent production</h2>
-          <a className="text-sm font-medium text-accent hover:underline" href={`/api/export/production?wo=${wo.id}`}>Export CSV</a>
-        </div>
+        <SectionHeading title="Recent production" icon={Factory} actions={<a className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline sm:min-h-0" href={`/api/export/production?wo=${wo.id}`}>Export CSV</a>} />
         <LogTable ctx={ctx} rows={logs} showDepartment showStock emptyText="Logs for this work order appear here." />
       </section>
     </div>

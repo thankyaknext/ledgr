@@ -60,7 +60,7 @@ export function PageHeader({
   return (
     <header className={cn("mb-6", className)}>
       {cover ? <CoverBand /> : null}
-      <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", cover && "-mt-7 sm:-mt-8")}>
+      <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", cover && "relative z-[1] -mt-7 sm:-mt-8")}>
         <div className="min-w-0">
           {icon ? <IconTile icon={icon} tone={tone} className={cn("mb-3", cover && "shadow-lift ring-4 ring-canvas")} /> : null}
           {eyebrow ? <div className="mb-1 smallcaps text-muted">{eyebrow}</div> : null}

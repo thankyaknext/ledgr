@@ -391,6 +391,11 @@
     display: block;
     width: 100%;
   }
+  .ws-table[data-stack],
+  .ws-table[data-stack] td,
+  .ws-table[data-stack] th {
+    min-width: 0 !important;
+  }
   .ws-table[data-stack] tbody tr {
     border: 1px solid var(--sl-border);
     border-radius: var(--sl-radius-card);
@@ -427,6 +432,9 @@
   }
   .ws-table[data-stack] td[data-primary]::before {
     content: none;
+  }
+  .ws-table[data-stack] tbody td:not([data-label]):not([data-primary]):not(.ws-only-stack) {
+    justify-content: flex-end;
   }
   .ws-table[data-stack] tr:not([data-open]) td[data-more] {
     display: none;
