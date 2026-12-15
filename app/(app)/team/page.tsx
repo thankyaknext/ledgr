@@ -1,8 +1,9 @@
-import { UserCheck } from "lucide-react";
+import { UserCheck, MapPin, LogIn } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/components/workspace/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Table, TableWrap, TD, TH, THead, TR } from "@/components/ui/table";
+import { GalleryView } from "@/components/workspace/gallery-view";
+import { CalcFooter } from "@/components/workspace/section";
 import { entryMinutes, formatMinutes } from "@/lib/time/duration";
 import { TimeStatusBadge } from "@/features/time-clock/components/status-badge";
 import { initials } from "@/lib/utils";
@@ -21,37 +22,37 @@ export default async function TeamPage() {
     .order("clock_in_at");
   const rows = data ?? [];
   const timeFmt = new Intl.DateTimeFormat("en-CA", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: ctx.settings.timezone });
+  const bySite = new Map<string, number>();
+  for (const r of rows) bySite.set(r.sites?.name ?? "No site", (bySite.get(r.sites?.name ?? "No site") ?? 0) + 1);
   return (
     <div>
-      <PageHeader title="Who's in" description={`${rows.length} ${rows.length === 1 ? "person is" : "people are"} clocked in right now.`} />
+      <PageHeader icon={UserCheck} title="Who's in" description={`${rows.length} ${rows.length === 1 ? "person is" : "people are"} clocked in right now.`} />
       {rows.length === 0 ? (
         <EmptyState icon={UserCheck} title="Nobody is clocked in" description="People appear here as soon as they clock in." />
       ) : (
-        <TableWrap>
-          <Table>
-            <THead>
-              <tr><TH>Person</TH><TH>Since</TH><TH className="text-right">On the clock</TH><TH>Site</TH><TH>Status</TH></tr>
-            </THead>
-            <tbody>
-              {rows.map((r) => (
-                <TR key={r.id}>
-                  <TD>
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs font-semibold text-muted">
-                        {initials(r.profiles?.full_name, r.profiles?.email)}
-                      </span>
-                      <span className="font-medium">{r.profiles?.full_name || r.profiles?.email}</span>
-                    </div>
-                  </TD>
-                  <TD className="tabular">{timeFmt.format(new Date(r.clock_in_at))}</TD>
-                  <TD className="text-right tabular">{formatMinutes(entryMinutes(r))}</TD>
-                  <TD>{r.sites?.name ?? "—"}</TD>
-                  <TD><TimeStatusBadge status={r.status} /></TD>
-                </TR>
-              ))}
-            </tbody>
-          </Table>
-        </TableWrap>
+        <>
+          <GalleryView label="People clocked in">
+            {rows.map((r) => (
+              <li key={r.id} className="rounded-lg border border-border bg-canvas p-4 transition-shadow duration-150 hover:shadow-lift">
+                <div className="flex items-center gap-3">
+                  <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-full border border-chip-teal-bd bg-chip-teal-bg text-sm font-semibold text-chip-teal-fg">
+                    {initials(r.profiles?.full_name, r.profiles?.email)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-medium">{r.profiles?.full_name || r.profiles?.email}</div>
+                    <div className="text-2xl font-semibold tabular leading-tight">{formatMinutes(entryMinutes(r))}</div>
+                  </div>
+                  <TimeStatusBadge status={r.status} />
+                </div>
+                <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 text-sm text-muted">
+                  <div className="flex items-center gap-1.5"><dt><LogIn className="size-3.5" aria-label="Since" /></dt><dd className="tabular">{timeFmt.format(new Date(r.clock_in_at))}</dd></div>
+                  <div className="flex items-center gap-1.5"><dt><MapPin className="size-3.5" aria-label="Site" /></dt><dd>{r.sites?.name ?? "—"}</dd></div>
+                </dl>
+              </li>
+            ))}
+          </GalleryView>
+          <CalcFooter items={[{ label: "Count", value: rows.length }, ...[...bySite.entries()].map(([k, v]) => ({ label: k, value: v }))]} />
+        </>
       )}
     </div>
   );

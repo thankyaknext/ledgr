@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Download, CalendarDays } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, CalendarDays, CalendarRange, LogIn, LogOut, Timer, MapPin, CircleDot, MessageSquareText } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
-import { PageHeader } from "@/components/ui/page-header";
+import { PageHeader } from "@/components/workspace/page-header";
+import { DataTable, Row, Cell, RowGroup, MoreCell, type Column } from "@/components/workspace/data-table";
+import { CalcFooter, SectionHeading } from "@/components/workspace/section";
+import { StatusChip } from "@/components/workspace/chip";
+import { CORRECTION_STATUS } from "@/lib/chips";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Stat } from "@/components/ui/stat";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Table, TableWrap, TD, TH, THead, TR } from "@/components/ui/table";
 import { addDays, dailyTotals, entryMinutes, formatMinutes, localDay, weekStart, zonedDayStartIso } from "@/lib/time/duration";
 import { getMyEntries } from "@/features/time-clock/queries";
 import { TimeStatusBadge } from "@/features/time-clock/components/status-badge";
@@ -33,9 +36,25 @@ export default async function TimesheetPage({ searchParams }: { searchParams: Pr
     .order("created_at", { ascending: false })
     .limit(5);
 
+  const byDay = new Map<string, typeof entries>();
+  for (const e of entries) {
+    const d = localDay(e.clock_in_at, tz);
+    byDay.set(d, [...(byDay.get(d) ?? []), e]);
+  }
+  const columns: Column[] = [
+    { key: "in", label: "In", icon: LogIn },
+    { key: "out", label: "Out", icon: LogOut },
+    { key: "hours", label: "Hours", icon: Timer, className: "text-right" },
+    { key: "site", label: "Site", icon: MapPin },
+    { key: "status", label: "Status", icon: CircleDot },
+    { key: "actions", label: "Actions", srOnly: true, className: "w-0" },
+    { key: "more", label: "More", srOnly: true, className: "w-0 p-0" },
+  ];
+
   return (
     <div>
       <PageHeader
+        icon={CalendarRange}
         title="My timesheet"
         description={`Week of ${dayFmt.format(new Date(`${start}T12:00:00Z`))}`}
         actions={
@@ -54,74 +73,61 @@ export default async function TimesheetPage({ searchParams }: { searchParams: Pr
         }
       />
 
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="This week" value={formatMinutes(weekTotal)} />
-        <Stat label="Today" value={formatMinutes(totals.get(today) ?? 0)} />
-        <Stat label="Days worked" value={[...totals.values()].filter((m) => m > 0).length} />
-        <Stat label="Entries" value={entries.length} />
-      </div>
-
-      <div className="mb-6 grid grid-cols-7 gap-1.5" aria-label="Daily totals">
+      <ol className="mb-8 grid grid-cols-7 gap-1.5" aria-label="Daily totals">
         {days.map((d) => {
           const min = totals.get(d) ?? 0;
           return (
-            <div key={d} className={`rounded-md border px-1.5 py-2 text-center ${d === today ? "border-accent/40 bg-accent-soft" : "border-border"}`}>
-              <div className="text-[11px] text-muted">{dayFmt.format(new Date(`${d}T12:00:00Z`)).split(",")[0]}</div>
+            <li key={d} className={cn("rounded-md border px-1 py-2 text-center", d === today ? "border-chip-teal-bd bg-chip-teal-bg text-chip-teal-fg" : min ? "border-border" : "border-dashed border-border")}>
+              <div className={cn("smallcaps text-2xs", d === today ? "" : "text-subtle")}>{dayFmt.format(new Date(`${d}T12:00:00Z`)).split(",")[0]}</div>
               <div className="mt-0.5 text-sm font-semibold tabular">{min ? (min / 60).toFixed(1) : "–"}</div>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ol>
 
       {entries.length === 0 ? (
         <EmptyState icon={CalendarDays} title="No time this week" description="Entries appear here after you clock in." action={<Button asChild><Link href="/clock">Go to clock</Link></Button>} />
       ) : (
-        <TableWrap>
-          <Table>
-            <THead>
-              <tr>
-                <TH>Day</TH>
-                <TH>In</TH>
-                <TH>Out</TH>
-                <TH className="text-right">Hours</TH>
-                <TH>Site</TH>
-                <TH>Status</TH>
-                <TH><span className="sr-only">Actions</span></TH>
-              </tr>
-            </THead>
-            <tbody>
-              {entries.map((e) => (
-                <TR key={e.id}>
-                  <TD className="whitespace-nowrap">{dayFmt.format(new Date(`${localDay(e.clock_in_at, tz)}T12:00:00Z`))}</TD>
-                  <TD className="tabular">{timeFmt.format(new Date(e.clock_in_at))}</TD>
-                  <TD className="tabular">{e.clock_out_at ? timeFmt.format(new Date(e.clock_out_at)) : "—"}</TD>
-                  <TD className="text-right tabular">{formatMinutes(entryMinutes(e))}</TD>
-                  <TD>{e.sites?.name ?? "—"}</TD>
-                  <TD><TimeStatusBadge status={e.status} /></TD>
-                  <TD className="text-right">
+        <DataTable
+          bodies
+          bordered
+          caption="Time entries this week, grouped by day"
+          columns={columns}
+          minWidth={640}
+          footer={<CalcFooter items={[{ label: "Week total", value: formatMinutes(weekTotal) }, { label: "Today", value: formatMinutes(totals.get(today) ?? 0) }, { label: "Days worked", value: [...totals.values()].filter((m) => m > 0).length }, { label: "Entries", value: entries.length }]} />}
+        >
+          {[...byDay.entries()].map(([d, list]) => (
+            <RowGroup key={d} title={dayFmt.format(new Date(`${d}T12:00:00Z`))} icon={CalendarDays} count={list.length} colSpan={columns.length} footer={[{ label: "Total", value: formatMinutes(totals.get(d) ?? 0) }]}>
+              {list.map((e) => (
+                <Row key={e.id}>
+                  <Cell label="In" className="tabular">{timeFmt.format(new Date(e.clock_in_at))}</Cell>
+                  <Cell label="Out" className="tabular">{e.clock_out_at ? timeFmt.format(new Date(e.clock_out_at)) : "—"}</Cell>
+                  <Cell label="Hours" className="text-right font-semibold tabular">{formatMinutes(entryMinutes(e))}</Cell>
+                  <Cell label="Site" more>{e.sites?.name ?? "—"}</Cell>
+                  <Cell label="Status"><TimeStatusBadge status={e.status} /></Cell>
+                  <Cell className="text-right">
                     <CorrectionRequestButton timezone={tz} entry={{ id: e.id, clockIn: e.clock_in_at, clockOut: e.clock_out_at }} compact />
-                  </TD>
-                </TR>
+                  </Cell>
+                  <MoreCell />
+                </Row>
               ))}
-            </tbody>
-          </Table>
-        </TableWrap>
+            </RowGroup>
+          ))}
+        </DataTable>
       )}
 
       {requests && requests.length > 0 ? (
-        <div className="mt-8">
-          <h2 className="mb-2 text-sm font-semibold">My correction requests</h2>
-          <ul className="divide-y divide-border rounded-lg border border-border">
+        <section className="mt-10" aria-labelledby="my-requests">
+          <SectionHeading id="my-requests" title="My correction requests" icon={MessageSquareText} count={requests.length} />
+          <ul className="divide-y divide-border border-y border-border">
             {requests.map((r) => (
-              <li key={r.id} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
+              <li key={r.id} className="flex min-h-11 items-center justify-between gap-3 px-1 py-2 text-sm">
                 <span className="min-w-0 truncate">{r.reason}</span>
-                <span className={r.status === "approved" ? "text-success" : r.status === "rejected" ? "text-danger" : "text-warning"}>
-                  {r.status[0]!.toUpperCase() + r.status.slice(1)}
-                </span>
+                <StatusChip spec={CORRECTION_STATUS[r.status]} size="sm" />
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       ) : null}
     </div>
   );
