@@ -1,37 +1,15 @@
-import Link from "next/link";
-import { cn } from "@/lib/utils";
+import type { LucideIcon } from "lucide-react";
+import { ViewTabs } from "@/components/workspace/view-tabs";
 
-/** Route-based tabs (server-friendly). */
+/** Route-based tabs. Kept for existing callers; renders the workspace ViewTabs. */
 export function LinkTabs({
   items,
   active,
   className,
 }: {
-  items: { href: string; label: string; key: string }[];
+  items: { href: string; label: string; key: string; icon?: LucideIcon }[];
   active: string;
   className?: string;
 }) {
-  return (
-    <nav aria-label="Sections" className={cn("-mx-4 mb-6 overflow-x-auto border-b border-border px-4 scrollbar-thin sm:mx-0 sm:px-0", className)}>
-      <ul className="flex min-w-max gap-1">
-        {items.map((it) => {
-          const isActive = it.key === active;
-          return (
-            <li key={it.key}>
-              <Link
-                href={it.href}
-                aria-current={isActive ? "page" : undefined}
-                className={cn(
-                  "-mb-px inline-flex h-11 items-center border-b-2 px-3 text-sm font-medium transition-colors",
-                  isActive ? "border-accent text-text" : "border-transparent text-muted hover:text-text",
-                )}
-              >
-                {it.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
+  return <ViewTabs items={items} active={active} className={className} label="Sections" />;
 }

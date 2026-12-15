@@ -2,6 +2,8 @@ import { requireSession } from "@/lib/auth/session";
 import { AppShell } from "@/components/shell/app-shell";
 import { atLeast } from "@/lib/auth/roles";
 import { PrivacyNotice } from "@/features/time-clock/components/privacy-notice";
+import { TodayStrip } from "@/components/workspace/today-strip";
+import { todaySummary } from "@/features/workspace/today";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireSession();
@@ -14,6 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       .eq("status", "needs_review");
     reviewCount = count ?? 0;
   }
+  const today = await todaySummary(ctx);
   const deptKeys = ctx.departments.map((d) => d.key).filter((k) => ctx.myDepartments.includes(k));
   return (
     <AppShell
@@ -23,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       role={ctx.role}
       departmentKeys={deptKeys}
       reviewCount={reviewCount}
+      todayStrip={<TodayStrip s={today} tz={ctx.settings.timezone} />}
     >
       {children}
       {!ctx.profile.privacy_ack_at ? <PrivacyNotice /> : null}

@@ -1,79 +1,115 @@
 @import "tailwindcss";
 
 /*
- * ShopLedger design tokens. See DESIGN.md.
+ * LDGR design tokens. See DESIGN.md.
  * Every color in the app comes from these variables. To reskin, edit this
- * block (light) and the dark block below it.
+ * block (light) and the two identical dark blocks below it (keep them in sync).
+ * Variable prefixes: --sl-* core tokens (historic name, kept so nothing breaks),
+ * --ldgr-chip-* the property-chip palette.
  */
 :root {
   /* Surfaces */
   --sl-canvas: #ffffff;
-  --sl-surface: #f7f6f3; /* sidebar, cards on canvas, table headers */
-  --sl-surface-2: #efede8; /* hover on surface, pressed states */
+  --sl-surface: #f7f6f3; /* sidebar, soft panels */
+  --sl-surface-2: #efede8; /* pressed, active nav fill */
+  --sl-band: #f5f3ef; /* faint warm band behind section headings */
+  --sl-hover: #f3f1ed; /* row and list hover */
   --sl-overlay: rgb(31 30 28 / 0.32);
 
-  /* Lines */
-  --sl-border: #e7e4de; /* decorative 1px lines */
+  /* Lines (hairlines are ~9% ink on white) */
+  --sl-border: #e7e4de;
   --sl-border-strong: #d9d6cf;
   --sl-input-border: #928e86; /* >= 3:1 against canvas (WCAG 1.4.11) */
 
   /* Text */
-  --sl-text: #1f1e1c;
-  --sl-text-muted: #6b6862; /* 5.5:1 on canvas */
-  --sl-text-subtle: #8c8981; /* placeholders and decorative only */
+  --sl-text: #1f1e1c; /* 16.7:1 */
+  --sl-text-muted: #6b6862; /* 5.5:1 on canvas, 4.9:1 on hover */
+  --sl-text-subtle: #716d66; /* tertiary: 5.2:1 on canvas, 4.6:1 on band */
 
-  /* Accent (deep teal) */
+  /* Accent (deep teal, the signature) */
   --sl-accent: #0f766e;
   --sl-accent-hover: #115e59;
   --sl-accent-soft: #e6f4f1;
   --sl-accent-fg: #ffffff;
   --sl-focus: #0d9488;
 
-  /* Status */
+  /* Status (alerts and banners) */
   --sl-success: #2e7d4f;
   --sl-success-soft: #edf6f0;
   --sl-warning: #93600a;
   --sl-warning-soft: #fbf3e4;
   --sl-danger: #b3362e;
   --sl-danger-soft: #fbedeb;
-  /* Solid fills that carry white text (badges, danger buttons) */
+  /* Solid fills that carry white text */
   --sl-success-strong: #2e7d4f;
   --sl-warning-strong: #93600a;
   --sl-danger-strong: #b3362e;
   --sl-on-strong: #ffffff;
 
-  /* Shape & motion */
-  --sl-radius-sm: 6px;
-  --sl-radius: 8px;
-  --sl-radius-lg: 12px;
-  --sl-shadow-pop: 0 1px 2px rgb(31 30 28 / 0.06), 0 8px 24px rgb(31 30 28 / 0.08);
-  --sl-duration: 120ms;
+  /* Property chips: bg / fg (text) / bd (1px border) / dot. Text is >= 6:1 on bg. */
+  --ldgr-chip-gray-bg: #efedea; --ldgr-chip-gray-fg: #55514b; --ldgr-chip-gray-bd: #d8d4cc; --ldgr-chip-gray-dot: #8a857c;
+  --ldgr-chip-teal-bg: #daf1eb; --ldgr-chip-teal-fg: #0b5d55; --ldgr-chip-teal-bd: #a6dacd; --ldgr-chip-teal-dot: #13897c;
+  --ldgr-chip-green-bg: #ddf2e2; --ldgr-chip-green-fg: #21643b; --ldgr-chip-green-bd: #acd9b8; --ldgr-chip-green-dot: #2f9656;
+  --ldgr-chip-blue-bg: #e0ebf9; --ldgr-chip-blue-fg: #24538c; --ldgr-chip-blue-bd: #b0cbee; --ldgr-chip-blue-dot: #3a78cc;
+  --ldgr-chip-yellow-bg: #f9eec4; --ldgr-chip-yellow-fg: #6b5107; --ldgr-chip-yellow-bd: #e6cd73; --ldgr-chip-yellow-dot: #a77f08;
+  --ldgr-chip-orange-bg: #fde5d2; --ldgr-chip-orange-fg: #87420f; --ldgr-chip-orange-bd: #f1c098; --ldgr-chip-orange-dot: #c4661c;
+  --ldgr-chip-red-bg: #fbe1de; --ldgr-chip-red-fg: #9a2e26; --ldgr-chip-red-bd: #efb6ae; --ldgr-chip-red-dot: #d0463a;
+  --ldgr-chip-pink-bg: #f9e2ed; --ldgr-chip-pink-fg: #902f5c; --ldgr-chip-pink-bd: #ecb6cf; --ldgr-chip-pink-dot: #cc528b;
+  --ldgr-chip-purple-bg: #ebe4f8; --ldgr-chip-purple-fg: #593a92; --ldgr-chip-purple-bd: #cdbdec; --ldgr-chip-purple-dot: #8160c6;
 
-  /* Layout */
+  /* Shape & motion */
+  --sl-radius-sm: 6px; /* small chips inside dense rows */
+  --sl-radius: 8px; /* controls: inputs, buttons */
+  --sl-radius-card: 10px; /* cards, tables, tiles */
+  --sl-radius-lg: 14px; /* dialogs, cover */
+  --sl-shadow-pop: 0 1px 2px rgb(31 30 28 / 0.06), 0 8px 24px rgb(31 30 28 / 0.08);
+  --sl-shadow-lift: 0 1px 2px rgb(31 30 28 / 0.05), 0 3px 10px rgb(31 30 28 / 0.06);
+  --sl-duration: 150ms;
+
+  /* Layout & density */
   --sl-sidebar-w: 248px;
   --sl-topbar-h: 52px;
   --sl-tabbar-h: 64px;
   --sl-touch: 48px;
+  --ws-row-h: 48px; /* comfortable: touch and small screens */
+  --ws-content-w: 1120px;
+
+  --ldgr-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ldgr-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --ldgr-font-heading: var(--ldgr-font-sans);
 
   color-scheme: light;
+}
+
+/* Compact rows only for a mouse on a wide screen. Gloves outrank density. */
+@media (pointer: fine) and (min-width: 768px) {
+  :root {
+    --ws-row-h: 36px;
+  }
+}
+
+/* Optional "Typewriter" headings (Account → Appearance). Body text never changes. */
+:root[data-type="typewriter"] {
+  --ldgr-font-heading: var(--ldgr-font-mono);
 }
 
 /*
  * Dark theme. Same token names, so every component follows. Applied when the
  * user picks Dark, or picks System and the device is in dark mode.
- * (The theme widget sets <html data-theme="light|dark|system">.)
  */
 :root[data-theme="dark"] {
   --sl-canvas: #161514;
   --sl-surface: #1f1e1c;
   --sl-surface-2: #2a2926;
+  --sl-band: #1d1c1a;
+  --sl-hover: #22211f;
   --sl-overlay: rgb(0 0 0 / 0.6);
   --sl-border: #2f2d2a;
   --sl-border-strong: #3e3c38;
   --sl-input-border: #7d7a73;
   --sl-text: #ecebe8;
   --sl-text-muted: #a8a49c;
-  --sl-text-subtle: #7d7a73;
+  --sl-text-subtle: #8f8b83;
   --sl-accent: #2dd4bf;
   --sl-accent-hover: #5eead4;
   --sl-accent-soft: #0f2f2b;
@@ -90,6 +126,16 @@
   --sl-danger-strong: #b3362e;
   --sl-on-strong: #ffffff;
   --sl-shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.5);
+  --sl-shadow-lift: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.3);
+  --ldgr-chip-gray-bg: #2b2a27; --ldgr-chip-gray-fg: #d2cec6; --ldgr-chip-gray-bd: #4a4741; --ldgr-chip-gray-dot: #9a958b;
+  --ldgr-chip-teal-bg: #0f312c; --ldgr-chip-teal-fg: #7fe0d0; --ldgr-chip-teal-bd: #22605a; --ldgr-chip-teal-dot: #2dd4bf;
+  --ldgr-chip-green-bg: #132d1d; --ldgr-chip-green-fg: #8adea7; --ldgr-chip-green-bd: #2a5e3c; --ldgr-chip-green-dot: #4cc47a;
+  --ldgr-chip-blue-bg: #14253a; --ldgr-chip-blue-fg: #a0c6f3; --ldgr-chip-blue-bd: #2d4e78; --ldgr-chip-blue-dot: #5b9ae6;
+  --ldgr-chip-yellow-bg: #2f2710; --ldgr-chip-yellow-fg: #eed57f; --ldgr-chip-yellow-bd: #605020; --ldgr-chip-yellow-dot: #d9b02e;
+  --ldgr-chip-orange-bg: #34220f; --ldgr-chip-orange-fg: #f6b682; --ldgr-chip-orange-bd: #6a4520; --ldgr-chip-orange-dot: #e8893d;
+  --ldgr-chip-red-bg: #371b19; --ldgr-chip-red-fg: #f5a49c; --ldgr-chip-red-bd: #6e342f; --ldgr-chip-red-dot: #e8645a;
+  --ldgr-chip-pink-bg: #351b28; --ldgr-chip-pink-fg: #f3a9ca; --ldgr-chip-pink-bd: #6c334e; --ldgr-chip-pink-dot: #e06aa0;
+  --ldgr-chip-purple-bg: #261e3a; --ldgr-chip-purple-fg: #c8b5f3; --ldgr-chip-purple-bd: #4d3d76; --ldgr-chip-purple-dot: #9b7ce0;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -97,13 +143,15 @@
     --sl-canvas: #161514;
     --sl-surface: #1f1e1c;
     --sl-surface-2: #2a2926;
+    --sl-band: #1d1c1a;
+    --sl-hover: #22211f;
     --sl-overlay: rgb(0 0 0 / 0.6);
     --sl-border: #2f2d2a;
     --sl-border-strong: #3e3c38;
     --sl-input-border: #7d7a73;
     --sl-text: #ecebe8;
     --sl-text-muted: #a8a49c;
-    --sl-text-subtle: #7d7a73;
+    --sl-text-subtle: #8f8b83;
     --sl-accent: #2dd4bf;
     --sl-accent-hover: #5eead4;
     --sl-accent-soft: #0f2f2b;
@@ -120,6 +168,16 @@
     --sl-danger-strong: #b3362e;
     --sl-on-strong: #ffffff;
     --sl-shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.5);
+    --sl-shadow-lift: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.3);
+    --ldgr-chip-gray-bg: #2b2a27; --ldgr-chip-gray-fg: #d2cec6; --ldgr-chip-gray-bd: #4a4741; --ldgr-chip-gray-dot: #9a958b;
+    --ldgr-chip-teal-bg: #0f312c; --ldgr-chip-teal-fg: #7fe0d0; --ldgr-chip-teal-bd: #22605a; --ldgr-chip-teal-dot: #2dd4bf;
+    --ldgr-chip-green-bg: #132d1d; --ldgr-chip-green-fg: #8adea7; --ldgr-chip-green-bd: #2a5e3c; --ldgr-chip-green-dot: #4cc47a;
+    --ldgr-chip-blue-bg: #14253a; --ldgr-chip-blue-fg: #a0c6f3; --ldgr-chip-blue-bd: #2d4e78; --ldgr-chip-blue-dot: #5b9ae6;
+    --ldgr-chip-yellow-bg: #2f2710; --ldgr-chip-yellow-fg: #eed57f; --ldgr-chip-yellow-bd: #605020; --ldgr-chip-yellow-dot: #d9b02e;
+    --ldgr-chip-orange-bg: #34220f; --ldgr-chip-orange-fg: #f6b682; --ldgr-chip-orange-bd: #6a4520; --ldgr-chip-orange-dot: #e8893d;
+    --ldgr-chip-red-bg: #371b19; --ldgr-chip-red-fg: #f5a49c; --ldgr-chip-red-bd: #6e342f; --ldgr-chip-red-dot: #e8645a;
+    --ldgr-chip-pink-bg: #351b28; --ldgr-chip-pink-fg: #f3a9ca; --ldgr-chip-pink-bd: #6c334e; --ldgr-chip-pink-dot: #e06aa0;
+    --ldgr-chip-purple-bg: #261e3a; --ldgr-chip-purple-fg: #c8b5f3; --ldgr-chip-purple-bd: #4d3d76; --ldgr-chip-purple-dot: #9b7ce0;
     color-scheme: dark;
   }
 }
@@ -128,6 +186,8 @@
   --color-canvas: var(--sl-canvas);
   --color-surface: var(--sl-surface);
   --color-surface-2: var(--sl-surface-2);
+  --color-band: var(--sl-band);
+  --color-hover: var(--sl-hover);
   --color-overlay: var(--sl-overlay);
   --color-border: var(--sl-border);
   --color-border-strong: var(--sl-border-strong);
@@ -150,30 +210,75 @@
   --color-warning-strong: var(--sl-warning-strong);
   --color-danger-strong: var(--sl-danger-strong);
   --color-on-strong: var(--sl-on-strong);
+  --color-chip-gray-bg: var(--ldgr-chip-gray-bg);
+  --color-chip-gray-fg: var(--ldgr-chip-gray-fg);
+  --color-chip-gray-bd: var(--ldgr-chip-gray-bd);
+  --color-chip-gray-dot: var(--ldgr-chip-gray-dot);
+  --color-chip-teal-bg: var(--ldgr-chip-teal-bg);
+  --color-chip-teal-fg: var(--ldgr-chip-teal-fg);
+  --color-chip-teal-bd: var(--ldgr-chip-teal-bd);
+  --color-chip-teal-dot: var(--ldgr-chip-teal-dot);
+  --color-chip-green-bg: var(--ldgr-chip-green-bg);
+  --color-chip-green-fg: var(--ldgr-chip-green-fg);
+  --color-chip-green-bd: var(--ldgr-chip-green-bd);
+  --color-chip-green-dot: var(--ldgr-chip-green-dot);
+  --color-chip-blue-bg: var(--ldgr-chip-blue-bg);
+  --color-chip-blue-fg: var(--ldgr-chip-blue-fg);
+  --color-chip-blue-bd: var(--ldgr-chip-blue-bd);
+  --color-chip-blue-dot: var(--ldgr-chip-blue-dot);
+  --color-chip-yellow-bg: var(--ldgr-chip-yellow-bg);
+  --color-chip-yellow-fg: var(--ldgr-chip-yellow-fg);
+  --color-chip-yellow-bd: var(--ldgr-chip-yellow-bd);
+  --color-chip-yellow-dot: var(--ldgr-chip-yellow-dot);
+  --color-chip-orange-bg: var(--ldgr-chip-orange-bg);
+  --color-chip-orange-fg: var(--ldgr-chip-orange-fg);
+  --color-chip-orange-bd: var(--ldgr-chip-orange-bd);
+  --color-chip-orange-dot: var(--ldgr-chip-orange-dot);
+  --color-chip-red-bg: var(--ldgr-chip-red-bg);
+  --color-chip-red-fg: var(--ldgr-chip-red-fg);
+  --color-chip-red-bd: var(--ldgr-chip-red-bd);
+  --color-chip-red-dot: var(--ldgr-chip-red-dot);
+  --color-chip-pink-bg: var(--ldgr-chip-pink-bg);
+  --color-chip-pink-fg: var(--ldgr-chip-pink-fg);
+  --color-chip-pink-bd: var(--ldgr-chip-pink-bd);
+  --color-chip-pink-dot: var(--ldgr-chip-pink-dot);
+  --color-chip-purple-bg: var(--ldgr-chip-purple-bg);
+  --color-chip-purple-fg: var(--ldgr-chip-purple-fg);
+  --color-chip-purple-bd: var(--ldgr-chip-purple-bd);
+  --color-chip-purple-dot: var(--ldgr-chip-purple-dot);
 
   --radius-sm: var(--sl-radius-sm);
   --radius-md: var(--sl-radius);
-  --radius-lg: var(--sl-radius-lg);
+  --radius-lg: var(--sl-radius-card);
+  --radius-xl: var(--sl-radius-lg);
   --shadow-pop: var(--sl-shadow-pop);
+  --shadow-lift: var(--sl-shadow-lift);
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-sans: var(--ldgr-font-sans);
+  --font-mono: var(--ldgr-font-mono);
+  --font-heading: var(--ldgr-font-heading);
 
   /* Type scale (rem / line-height) */
+  --text-2xs: 0.6875rem; /* 11px small-caps footers */
+  --text-2xs--line-height: 1rem;
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
   --text-sm: 0.875rem;
-  --text-sm--line-height: 1.25rem;
+  --text-sm--line-height: 1.3125rem;
   --text-base: 0.9375rem;
   --text-base--line-height: 1.5rem;
   --text-lg: 1.125rem;
   --text-lg--line-height: 1.625rem;
-  --text-xl: 1.375rem;
+  --text-xl: 1.375rem; /* section headings */
   --text-xl--line-height: 1.875rem;
   --text-2xl: 1.75rem;
   --text-2xl--line-height: 2.25rem;
   --text-3xl: 2.25rem;
   --text-3xl--line-height: 2.625rem;
+  --text-title: 2.375rem; /* page titles, desktop (38px) */
+  --text-title--line-height: 1.12;
+  --text-title-sm: 1.875rem; /* page titles, phones (30px) */
+  --text-title-sm--line-height: 1.15;
 }
 
 @layer base {
@@ -187,11 +292,16 @@
   body {
     background: var(--sl-canvas);
     color: var(--sl-text);
-    font-family: var(--font-sans);
+    font-family: var(--ldgr-font-sans);
     font-size: var(--text-base);
     line-height: 1.5;
     font-feature-settings: "cv11", "ss01", "tnum" 0;
     -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--ldgr-font-heading);
   }
   :focus-visible {
     outline: 2px solid var(--sl-focus);
@@ -227,6 +337,21 @@
   .scrollbar-thin {
     scrollbar-width: thin;
   }
+  /* Small-caps label used by calculation footers and property labels. */
+  .smallcaps {
+    font-size: var(--text-2xs);
+    line-height: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  /* Fades the right edge of a horizontally scrolling strip (view tabs on phones). */
+  .edge-fade {
+    mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+  }
+  .row-h {
+    min-height: var(--ws-row-h);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -238,8 +363,88 @@
   }
 }
 
+/*
+ * Workspace table: a single DOM that is a hairline table on wide screens and
+ * a stack of row cards below 768px (no duplicate markup for tests or readers).
+ * Cells carry data-label; cells marked data-more are tucked behind "More".
+ */
+.ws-table td,
+.ws-table th {
+  height: var(--ws-row-h);
+}
+.ws-table .ws-only-stack {
+  display: none;
+}
+@media (max-width: 767px) {
+  .ws-table[data-stack] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .ws-table[data-stack],
+  .ws-table[data-stack] tbody,
+  .ws-table[data-stack] tfoot,
+  .ws-table[data-stack] tr,
+  .ws-table[data-stack] td {
+    display: block;
+    width: 100%;
+  }
+  .ws-table[data-stack] tbody tr {
+    border: 1px solid var(--sl-border);
+    border-radius: var(--sl-radius-card);
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    background: var(--sl-canvas);
+  }
+  .ws-table[data-stack] tbody tr:hover {
+    background: var(--sl-canvas);
+  }
+  .ws-table[data-stack] td {
+    height: auto;
+    min-height: 0;
+    padding: 4px 0 !important;
+    border: 0 !important;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    text-align: right;
+  }
+  .ws-table[data-stack] td[data-label]::before {
+    content: attr(data-label);
+    color: var(--sl-text-muted);
+    font-size: var(--text-xs);
+    text-align: left;
+    flex-shrink: 0;
+  }
+  .ws-table[data-stack] td[data-primary] {
+    font-weight: 600;
+    font-size: var(--text-base);
+    text-align: left;
+    justify-content: flex-start;
+  }
+  .ws-table[data-stack] td[data-primary]::before {
+    content: none;
+  }
+  .ws-table[data-stack] tr:not([data-open]) td[data-more] {
+    display: none;
+  }
+  .ws-table[data-stack] .ws-only-stack {
+    display: flex;
+  }
+  .ws-table[data-stack] td:empty {
+    display: none;
+  }
+  .ws-table[data-stack] tfoot tr {
+    border: 0;
+    padding: 4px 0;
+  }
+}
+
 /* Leaflet: keep map controls on-brand. */
 .leaflet-container {
-  font-family: var(--font-sans);
-  border-radius: var(--sl-radius);
+  font-family: var(--ldgr-font-sans);
+  border-radius: var(--sl-radius-card);
 }

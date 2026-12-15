@@ -2,17 +2,21 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+/**
+ * Legacy tone names mapped onto the chip palette (see lib/chips.ts and
+ * components/workspace/chip.tsx). New code should prefer <Chip>/<StatusChip>.
+ */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-sm px-1.5 py-0.5 text-xs font-medium [&_svg]:size-3",
+  "inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 text-xs font-medium [&_svg]:size-3",
   {
     variants: {
       tone: {
-        neutral: "bg-surface-2 text-muted",
-        accent: "bg-accent-soft text-accent",
-        success: "bg-success-soft text-success",
-        warning: "bg-warning-soft text-warning",
-        danger: "bg-danger-soft text-danger",
-        outline: "border border-border-strong text-muted",
+        neutral: "border-chip-gray-bd bg-chip-gray-bg text-chip-gray-fg",
+        accent: "border-chip-teal-bd bg-chip-teal-bg text-chip-teal-fg",
+        success: "border-chip-green-bd bg-chip-green-bg text-chip-green-fg",
+        warning: "border-chip-yellow-bd bg-chip-yellow-bg text-chip-yellow-fg",
+        danger: "border-chip-red-bd bg-chip-red-bg text-chip-red-fg",
+        outline: "border-border-strong bg-canvas text-muted",
       },
     },
     defaultVariants: { tone: "neutral" },

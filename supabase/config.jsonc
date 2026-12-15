@@ -285,11 +285,11 @@
       // Uncomment to customize email template
       "template": {
         "invite": {
-          "subject": "You have been invited to ShopLedger",
+          "subject": "You have been invited to LDGR",
           "content_path": "./supabase/templates/invite.html"
         },
         "recovery": {
-          "subject": "Reset your ShopLedger password",
+          "subject": "Reset your LDGR password",
           "content_path": "./supabase/templates/recovery.html"
         }
       },

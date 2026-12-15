@@ -30,8 +30,8 @@ export function DialogContent({
           "fixed z-50 flex flex-col bg-canvas shadow-pop focus:outline-none",
           side === "right" && "inset-y-0 right-0 w-full max-w-md border-l border-border",
           side === "left" && "inset-y-0 left-0 w-[85%] max-w-xs border-r border-border",
-          side === "bottom" && "inset-x-0 bottom-0 max-h-[90dvh] rounded-t-lg border-t border-border safe-bottom",
-          !side && "left-1/2 top-1/2 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border",
+          side === "bottom" && "inset-x-0 bottom-0 max-h-[90dvh] rounded-t-xl border-t border-border safe-bottom",
+          !side && "left-1/2 top-1/2 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border",
           className,
         )}
       >

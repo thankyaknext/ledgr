@@ -29,6 +29,8 @@ export interface ShellProps {
   role: AppRole;
   departmentKeys: string[];
   reviewCount: number;
+  /** Server-rendered Today strip shown under the top bar on every page. */
+  todayStrip?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -58,15 +60,15 @@ function NavList({ items, pathname, collapsed, onNavigate, badge }: {
               aria-current={active ? "page" : undefined}
               title={collapsed ? item.label : undefined}
               className={cn(
-                "flex h-10 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors lg:h-9",
-                active ? "bg-surface-2 font-medium text-text" : "text-muted hover:bg-surface-2 hover:text-text",
+                "flex h-11 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors duration-150 pointer-fine:lg:h-8",
+                active ? "bg-surface-2 font-medium text-text" : "text-muted hover:bg-hover hover:text-text",
                 collapsed && "justify-center px-0",
               )}
             >
               <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "")} aria-hidden />
               {!collapsed ? <span className="truncate">{item.label}</span> : <span className="sr-only">{item.label}</span>}
               {count && !collapsed ? (
-                <span className="ml-auto rounded-sm bg-warning-soft px-1.5 text-xs font-medium text-warning tabular">{count}</span>
+                <span className="ml-auto rounded-full border border-chip-yellow-bd bg-chip-yellow-bg px-1.5 text-xs font-medium text-chip-yellow-fg tabular">{count}</span>
               ) : null}
             </Link>
           </li>
@@ -101,7 +103,7 @@ function NavGroups({ role, departmentKeys, pathname, collapsed, onNavigate, revi
         .map((g, i) => (
           <div key={g.label ?? i}>
             {g.label && !collapsed ? (
-              <div className="mb-1 px-2.5 text-xs font-medium text-muted">{g.label}</div>
+              <div className="mb-1 px-2.5 smallcaps text-subtle">{g.label}</div>
             ) : null}
             {g.label && collapsed ? <div className="mx-2 mb-2 h-px bg-border" /> : null}
             <NavList
@@ -154,7 +156,7 @@ function UserMenu({ userName, email, role, orgName, compact }: { userName: strin
 
 const COLLAPSE_KEY = "sl.sidebar.collapsed";
 
-export function AppShell({ orgName, userName, email, role, departmentKeys, reviewCount, children }: ShellProps) {
+export function AppShell({ orgName, userName, email, role, departmentKeys, reviewCount, todayStrip, children }: ShellProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -225,7 +227,9 @@ export function AppShell({ orgName, userName, email, role, departmentKeys, revie
             <div className="lg:hidden">
               <Logo compact />
             </div>
-            <span className="hidden text-sm text-muted lg:inline" aria-hidden>Organization</span>
+            <span className="hidden size-6 shrink-0 items-center justify-center rounded-md border border-chip-gray-bd bg-chip-gray-bg text-[11px] font-semibold text-chip-gray-fg lg:inline-flex" aria-hidden>
+              {orgName.slice(0, 1).toUpperCase()}
+            </span>
             <span className="truncate text-sm font-medium" title={orgName}>{orgName}</span>
           </div>
           <div className="flex items-center gap-1">
@@ -234,7 +238,9 @@ export function AppShell({ orgName, userName, email, role, departmentKeys, revie
           </div>
         </header>
 
-        <main id="main" className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pb-[calc(var(--sl-tabbar-h)+env(safe-area-inset-bottom)+24px)] pt-5 sm:pt-6 lg:px-8 lg:pb-12">
+        {todayStrip}
+
+        <main id="main" className="mx-auto w-full min-w-0 max-w-[var(--ws-content-w)] flex-1 px-4 pb-[calc(var(--sl-tabbar-h)+env(safe-area-inset-bottom)+24px)] pt-6 sm:pt-8 lg:px-10 lg:pb-16">
           {children}
         </main>
       </div>
@@ -253,7 +259,7 @@ export function AppShell({ orgName, userName, email, role, departmentKeys, revie
                 <Link
                   href={t.href}
                   aria-current={active ? "page" : undefined}
-                  className={cn("flex h-full flex-col items-center justify-center gap-1 text-xs font-medium", active ? "text-accent" : "text-muted")}
+                  className={cn("flex h-full flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150", active ? "text-accent" : "text-muted")}
                 >
                   <Icon className="size-6" aria-hidden />
                   {t.label}

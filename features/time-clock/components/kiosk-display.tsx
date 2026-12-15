@@ -66,7 +66,7 @@ export function KioskDisplay({ orgName, enabled, origin }: { orgName: string; en
             // eslint-disable-next-line @next/next/no-img-element
             <img src={qr} alt="QR code that opens the clock page with today's code filled in" className="size-56 rounded-lg border border-border" />
           ) : null}
-          <p className="max-w-md text-sm text-muted">Scan with your phone camera, or open ShopLedger → Clock and type the code.</p>
+          <p className="max-w-md text-sm text-muted">Scan with your phone camera, or open LDGR → Clock and type the code.</p>
         </>
       )}
     </div>
