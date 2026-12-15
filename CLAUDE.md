@@ -1,4 +1,4 @@
-# ShopLedger: project context for Claude
+# LDGR (formerly ShopLedger): project context for Claude
 
 Read this first. A dated decision log is in `docs/HISTORY.md`. Product and setup docs: `README.md`, `DESIGN.md`, `ASSUMPTIONS.md`, `docs/ADMIN_GUIDE.md`, `docs/DEPLOY.md`.
 
@@ -65,6 +65,7 @@ A multi-tenant shop-floor web app (Next.js 15 App Router + TypeScript strict, Ta
 - **Operations:** parts list operations (OP1, OP2…); machining logs record the operation; per-op counters on the work order and part pages.
 - Audit trail on edits; soft deletes; edits need a reason; idempotency keys on inserts.
 - Design: teal accent (`#0f766e` light, `#2dd4bf` dark), warm grays, Light/Dark/System widget (`lib/theme.ts`). All colours are tokens in `app/globals.css`. Both themes are WCAG AA, checked with axe.
+- **LDGR workspace look (2026-12-15):** shown name is LDGR. Pages use `PageHeader` (icon tile + title + accent bar), `ViewTabs`, `DataTable`/`RowGroup` (phone card stack), `BoardView`, `GalleryView`, `CalcFooter`, chips from `lib/chips.ts`, and the `TodayStrip`. Rules for new views are in `DESIGN.md`. Turning's first tab is **Lathes** (`/turning/checklist`); the Turning menu item opens it. Account has a per-device Standard/Typewriter heading font (`sl.type`).
 
 ## The user and how to work with them
 - Shop owner side, not a developer. Works in **Windows PowerShell** on two PCs (`C:\Users\Addir\ledgr`, `C:\Users\Rob\ledgr`). Give **step-by-step PowerShell commands, each in its own code block**, and explain what each step does. They often send phone photos of the screen; read errors from them.

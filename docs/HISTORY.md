@@ -100,6 +100,14 @@ What was asked for and what was decided, in order. Newest last. (The original sp
 ## 2026-12-15: One branch
 - At the user's request, only `claude/nifty-dijkstra-7bjble` is kept: the full app, everything enabled. `experimental` had identical code; it was removed locally, and the user deletes it on GitHub (the proxy blocks remote branch deletes).
 
+## 2026-12-15: LDGR UI overhaul (visual only)
+- Renamed to **LDGR** on screen and redesigned as a calm document-style workspace: big titles with a tinted icon tile and a 3 px teal accent bar, view tabs, grouped tables with small-caps calc footers, pastel status chips with a dot and border, boards and galleries, and a **Today strip** under the top bar (date · clocked in · lathes checked · open problems).
+- New components in `components/workspace` (see `DESIGN.md`); chip colours mapped once in `lib/chips.ts`.
+- Screens: Turning (Lathes tab first, and the Turning menu item opens it), checklist, pieces, saw log grouped by work order, Milling, Maintenance (table + board by type), Dashboard (two columns: quick actions + lathe checks, flagged items, my work, due soon), Work orders (grouped table with per-op footers + stage board), part and order pages, Clock, Timesheet (grouped by day), Who's in (person cards), Time review (queue + status board), Admin (users, machines table/gallery, sites gallery, tools grouped by lathe, settings), Account (Standard/Typewriter heading font), sign-in.
+- Fixed along the way: the phone sticky "Log pieces" bar was covering form fields (now one row, plus scroll padding).
+- **No migrations, no server or rule changes.** lint, typecheck, 56 unit/RLS tests, build and 15 Playwright tests all pass with no test edits. axe: 0 violations on 28 pages + sign-in at 375 px and 1366 px, light and dark; no horizontal scroll.
+- Before/after screenshots: `docs/ui-overhaul/before/` and `docs/ui-overhaul/after/`. Audit and plan: `docs/ui-overhaul/AUDIT.md`.
+
 ## Open items
 - Finish hosting: DNS valid, first-run `/setup`, `setup:shop`, trusted network (`docs/DEPLOY.md`). Then mark it live in `CLAUDE.md`.
 - Resolve L20/L21 models and whether to add the Manual Mill; add the real mills.

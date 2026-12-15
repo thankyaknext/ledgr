@@ -118,10 +118,18 @@ The system UI stack (`Inter` if installed), with no web-font download. Tabular n
 | `GhostAdd` | The muted "+ New" affordance, 44 px on touch, with an optional dashed card form |
 | `PropertyHeader` | Column header with a tiny type icon |
 | `DataTable` (+ `TableGroup`) | Hairline table with collapsible groups (count, calc footer). Becomes stacked row cards under 768 px |
+| `RowGroup` | A group inside **one** table (`<DataTable bodies>`): one `<tbody>` per group with a header row (icon, name, count) and an optional calc-footer row. Used for work orders, saw/pieces logs, timesheet days, machines and tools |
+| `Cell` props | `primary` = the card title on phones; `label` = the property name shown on phones; `more` = hidden behind the "More" toggle on phones (add a `MoreCell` at the end of the row) |
+| `StickyActionBar` | Main page action (Log, Sign, Clock) pinned above the bottom tab bar on phones; static on desktop. Keep it one row. The page gets bottom scroll padding so fields are never hidden under it |
 | `BoardView` | Columns with tinted header chips and counts, bordered cards, ghost "+ New", hidden-columns list. Scrolls inside its own container with snap points |
 | `GalleryView` | Card grid with an optional dashed "+ New" card |
 | `TwoColumnPage` | Narrow left column (quick actions, page links, headings on bands) plus a wide main column. On phones the left column becomes a horizontal action scroller |
 | `TodayStrip` | The line under the top bar: date · clocked in · lathes checked · open problems |
+| `DepartmentHeader` (`features/workspace`) | Department landing header: icon tile in the department's tone, cover band, then the department's sections as `ViewTabs` |
+
+Typography setting: Account → Appearance → **Heading font** (Standard or Typewriter). Stored on the device in `localStorage` `sl.type`; the init script sets `data-type="typewriter"` on `<html>` before first paint. Only headings change.
+
+Sign-in screens use `.auth-title` (bold title + the same short accent bar) inside a single card on the `band` background.
 
 `components/ui/page-header` and `components/ui/tabs` (`LinkTabs`) re-export the workspace versions, so older imports keep working.
 
@@ -132,10 +140,13 @@ The system UI stack (`Inter` if installed), with no web-font download. Tabular n
 3. Render with `DataTable`, `BoardView` or `GalleryView`. Pick chip tones from `lib/chips.ts`, never inline.
 4. Status changes inside a view use the existing form or action (a dropdown or menu). Boards have **no drag-only interactions**.
 5. Check the view at 375 px: no page-level horizontal scroll, and targets ≥ 44 px.
+6. Wide tables: pass `minWidth` (the scroll box then becomes a focusable, labelled region) and a `caption`. Mark less important cells `more` so the phone card shows about three properties.
+7. Board stages that aren't stored (e.g. the work-order board's Saw / OP1 / OP2 / Done) are derived in a pure helper (`features/work-orders/stage.ts`), never saved.
 
 ## Accessibility
 
-- WCAG AA contrast in both themes, checked with axe on every main page at 375 px and desktop.
+- WCAG AA contrast in both themes, checked with axe on every main page at 375 px and desktop (2026-12-15: 0 violations on 28 pages + sign-in, both widths, both themes).
+- A control's accessible name always contains its visible text (WCAG 2.5.3), so voice control works.
 - Visible 2 px focus outlines in `--sl-focus`.
 - Every input has a label. A skip link, `aria-current` on views and nav, and `aria-live` on timers and results.
 - The trend chart has a table alternative.

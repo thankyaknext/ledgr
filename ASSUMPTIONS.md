@@ -70,3 +70,17 @@ Decisions made without blocking on questions. Each is easy to revisit.
 - The turning department is L1–L21 plus a Manual Lathe (L1/L2/L8/L9/L17 Captain L370; L6/L7/L10/L11 Captain L470; L4/L5 LB4000 EX; L12/L21 Cadet L1420; L3 Cadet; L13 Cadet Twin Turret; L14/L20 Crown; L18 Crown L1060; L15 LB35 Longbed; L16 LB35 Shortbed). **L19 (Cadet Longbed) is retired.** The Manual Lathe is on the board and needs the daily checklist like the CNC lathes. The saw department is Saw 1 and Saw 2, both Hyd-Mech SA23. The demo setups, tools and history use L1 and L2.
 - Machine status is **Available**, **Crashed** or **Down for maintenance** (plus Retired, admin only). Anyone in the machine's department can take it out of service with a note; returning it to Available needs a supervisor. Out-of-service machines can't have pieces logged in any department.
 - The dashboard's "X of Y" daily-check count only includes available lathes.
+
+## LDGR look and feel (UI overhaul, 2026-12-15)
+- The app is now called **LDGR** on screen (sign-in, sidebar, email subjects). The npm package name, the `sl.*` storage keys and the `--sl-*` CSS variables keep their old names so nothing breaks; old migrations are unchanged.
+- Visual and interaction change only: no migrations, no changes to server actions, RLS, RPCs, validation or business rules. All existing tests pass unchanged.
+- Checklist-only "trial mode" no longer exists (removed 2026-12-06), so the redesign targets the full app only.
+- Boards have **no drag and drop**. Status changes keep using the existing dropdowns and forms (gloves, touch screens, and the supervisor-only rules stay obvious).
+- Rows are 48 px tall by default for gloved hands; the 36 px compact density only applies with a mouse on a wide screen.
+- Status chips are a little stronger than a typical pastel and have a same-hue border, so they read under bright shop lighting.
+- The work-order **board stage** (Saw / OP1 / OP2 / Done) is worked out from the existing counters: the first stage that hasn't reached the required quantity. Nothing new is stored.
+- Time review's **Board** view also shows entries reviewed or corrected in the last 14 days (read-only, same table, supervisors only).
+- The Today strip shows how many people are clocked in only to supervisors and up (the database only lets them see others' entries); operators see their own status.
+- Inspection records are grouped by part number (there's no separate "characteristic" record to group by in the list).
+- The Typewriter heading font is optional and per device; the default is Standard.
+- Gallery cards use icon tiles, not cover images: the app has no machine photos.
