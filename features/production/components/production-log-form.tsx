@@ -416,13 +416,13 @@ export function ProductionLogForm({
         </button>
       )}
 
-      <StickyActionBar className="flex flex-col gap-2 sm:flex-row-reverse">
-        <Button type="submit" size="xl" className="w-full sm:flex-1" loading={pending} disabled={needsCheck || isBlocked || outOfService || Boolean(checkedMachineIds && !machineId)}>
+      <StickyActionBar className="flex flex-row-reverse gap-2">
+        <Button type="submit" size="xl" className="min-w-0 flex-1" loading={pending} disabled={needsCheck || isBlocked || outOfService || Boolean(checkedMachineIds && !machineId)}>
           {pieces ? `Log ${pieces} ${pieces === "1" ? "piece" : "pieces"}` : "Log pieces"}
         </Button>
         {last ? (
-          <Button type="button" variant="subtle" size="xl" className="w-full border border-dashed border-border-strong sm:w-auto" onClick={duplicateLast}>
-            <Copy aria-hidden /> Duplicate last
+          <Button type="button" variant="subtle" size="xl" className="shrink-0 border border-dashed border-border-strong px-4" onClick={duplicateLast}>
+            <Copy aria-hidden /> <span className="max-[359px]:sr-only">Duplicate last</span>
           </Button>
         ) : null}
       </StickyActionBar>

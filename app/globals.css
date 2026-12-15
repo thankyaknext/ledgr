@@ -462,3 +462,10 @@
   font-family: var(--ldgr-font-sans);
   border-radius: var(--sl-radius-card);
 }
+
+/* Keep scrolled-to and focused fields clear of a sticky bottom action bar (phones). */
+@media (max-width: 1023px) {
+  html:has([data-sticky-bar]) {
+    scroll-padding-bottom: calc(var(--sl-tabbar-h) + env(safe-area-inset-bottom) + 96px);
+  }
+}
