@@ -6,10 +6,9 @@ Read this first. A dated decision log is in `docs/HISTORY.md`. Product and setup
 A multi-tenant shop-floor web app (Next.js 15 App Router + TypeScript strict, Tailwind v4, Supabase Postgres/Auth/RLS/Storage, Zod, Vitest, Playwright). The first real tenant is **CSR Machine Inc.**, a machine shop in Alberta. Mobile-first, used on the floor by operators.
 
 ## Branches (important)
-| Branch | Purpose |
-|---|---|
-| `claude/nifty-dijkstra-7bjble` | GitHub default branch; Vercel deploys it. **Full app.** |
-| `experimental` | For trying new features; same code as the default branch as of 2026-12-06 |
+**One branch only:** `claude/nifty-dijkstra-7bjble` (GitHub default; Vercel deploys it). **Full app, everything enabled.**
+
+- On 2026-12-15 the user asked to keep just one branch. `experimental` (identical code) was retired; the cloud session's proxy can't delete remote branches, so the user deletes it on GitHub. Don't recreate it or any other branch unless asked.
 
 - A checklist-only "trial mode" was added on 2026-12-04 and **reverted on 2026-12-06 at the user's request**. The user saw the Lathes checklist disappear. Both branches are back to the full app as of commit `51a9c04`. Don't reintroduce a feature switch unless asked.
 - Version tag `v0.2-full` = commit `51a9c04`. Pushing tags from the cloud session is blocked by its proxy; the user can push tags from their PC.

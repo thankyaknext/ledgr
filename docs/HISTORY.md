@@ -97,6 +97,9 @@ What was asked for and what was decided, in order. Newest last. (The original sp
   - Written to `audit_log` on the membership row (reason "Temporary password set by an admin"); the password is never stored.
 - No migration. New Playwright test: Robert resets Vinzent, the old password fails, the new one works.
 
+## 2026-12-15: One branch
+- At the user's request, only `claude/nifty-dijkstra-7bjble` is kept: the full app, everything enabled. `experimental` had identical code; it was removed locally, and the user deletes it on GitHub (the proxy blocks remote branch deletes).
+
 ## Open items
 - Finish hosting: DNS valid, first-run `/setup`, `setup:shop`, trusted network (`docs/DEPLOY.md`). Then mark it live in `CLAUDE.md`.
 - Resolve L20/L21 models and whether to add the Manual Mill; add the real mills.
