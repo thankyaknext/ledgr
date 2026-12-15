@@ -2,10 +2,10 @@ import { AlertCircle, CheckCircle2, Info, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tones = {
-  error: { cls: "border-danger/30 bg-danger-soft text-danger", Icon: AlertCircle },
-  success: { cls: "border-success/30 bg-success-soft text-success", Icon: CheckCircle2 },
-  warning: { cls: "border-warning/30 bg-warning-soft text-warning", Icon: TriangleAlert },
-  info: { cls: "border-accent/20 bg-accent-soft text-accent", Icon: Info },
+  error: { cls: "border-chip-red-bd bg-chip-red-bg text-chip-red-fg", Icon: AlertCircle },
+  success: { cls: "border-chip-green-bd bg-chip-green-bg text-chip-green-fg", Icon: CheckCircle2 },
+  warning: { cls: "border-chip-yellow-bd bg-chip-yellow-bg text-chip-yellow-fg", Icon: TriangleAlert },
+  info: { cls: "border-chip-teal-bd bg-chip-teal-bg text-chip-teal-fg", Icon: Info },
 } as const;
 
 export function FormAlert({ tone = "error", children, className, title }: { tone?: keyof typeof tones; children: React.ReactNode; className?: string; title?: string }) {
