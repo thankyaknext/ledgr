@@ -27,7 +27,7 @@ export function ForgotForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold">Reset your password</h1>
+        <h1 className="auth-title text-2xl font-bold tracking-tight">Reset your password</h1>
         <p className="mt-1 text-sm text-muted">Enter the email you sign in with. We will send a link to choose a new password.</p>
       </div>
       {result ? <FormAlert tone={result.tone}>{result.text}</FormAlert> : null}

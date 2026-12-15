@@ -24,7 +24,7 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
   const options = [...new Map((parts ?? []).map((p) => [p.part_number, p.name])).entries()];
   return (
     <div>
-      <PageHeader
+      <PageHeader icon={ListChecks} tone="blue"
         eyebrow={<Link href="/turning/inspection" className="hover:underline">Inspection</Link>}
         title={pn ? `Inspection plan · ${pn}` : "Inspection plan"}
         description="Characteristics to measure for this part number. Plans carry over to every work order for the part."

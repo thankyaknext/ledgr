@@ -14,7 +14,7 @@ export default async function LogHubPage() {
   if (modules.length === 1) redirect(modules[0]!.basePath);
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader title="Log" description="What are you recording?" />
+      <PageHeader icon={PenLine} tone="teal" title="Log" description="What are you recording?" />
       {modules.length === 0 ? (
         <EmptyState icon={PenLine} title="No departments assigned" description="Ask an admin to add you to a department." />
       ) : (

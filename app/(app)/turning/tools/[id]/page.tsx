@@ -13,7 +13,7 @@ import { ChangeInsertDialog } from "@/features/turning/components/change-insert-
 import { LifeBadge, LifeBar } from "@/features/turning/components/tool-life";
 import { OverrideButton } from "@/features/turning/components/override-button";
 import { formatLength } from "@/lib/units";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Hammer } from "lucide-react";
 
 export default async function ToolDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireDepartment("turning");
@@ -41,7 +41,7 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <div>
-      <PageHeader
+      <PageHeader icon={Hammer} tone="teal"
         eyebrow={<Link href="/turning/tools" className="hover:underline">Tools & inserts</Link>}
         title={`${tool.station} · ${tool.description}`}
         description={`${machineName} · ${TOOL_OP_LABEL[tool.operation]}${tool.holder ? ` · ${tool.holder}` : ""}`}

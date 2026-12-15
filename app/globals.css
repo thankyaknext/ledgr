@@ -477,3 +477,14 @@
     scroll-padding-bottom: calc(var(--sl-tabbar-h) + env(safe-area-inset-bottom) + 96px);
   }
 }
+
+/* Sign-in screens: the same title signature as app pages (bold title, short accent bar). */
+.auth-title::after {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin-top: 0.75rem;
+  border-radius: 9999px;
+  background: var(--sl-accent);
+}

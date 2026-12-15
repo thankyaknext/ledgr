@@ -32,7 +32,7 @@ export function ResetForm({ welcome, email }: { welcome: boolean; email: string 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold">{welcome ? "Set your password" : "Choose a new password"}</h1>
+        <h1 className="auth-title text-2xl font-bold tracking-tight">{welcome ? "Set your password" : "Choose a new password"}</h1>
         <p className="mt-1 text-sm text-muted">For {email}. Use at least 8 characters.</p>
       </div>
       {error ? <FormAlert>{error}</FormAlert> : null}

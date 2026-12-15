@@ -1,3 +1,4 @@
+import { Ruler } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireDepartment } from "@/lib/auth/department";
@@ -27,7 +28,7 @@ export default async function InspectionRecordPage({ params }: { params: Promise
 
   return (
     <div>
-      <PageHeader
+      <PageHeader icon={Ruler} tone="blue"
         eyebrow={<Link href="/turning/inspection" className="hover:underline">Inspection</Link>}
         title={<span className="flex flex-wrap items-center gap-2">{r.parts?.part_number} · piece {r.piece_number} <ResultPill result={r.result} /></span>}
         description={`${r.type === "first_run" ? "First run" : "Tight-tolerance check"} · ${r.work_orders?.number} · ${r.machines?.name ?? "—"}${r.setups ? ` · ${r.setups.operation} v${r.setups.version}` : ""} · ${r.inspector?.full_name} · ${fmt.format(new Date(r.inspected_at))}`}

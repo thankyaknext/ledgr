@@ -41,7 +41,7 @@ export default async function TrendPage({ searchParams }: { searchParams: Promis
 
   return (
     <div>
-      <PageHeader eyebrow={<Link href="/turning/inspection" className="hover:underline">Inspection</Link>} title={`Trends · ${pn || "choose a part"}`} description="Watch drift toward a limit before parts go out of spec." />
+      <PageHeader icon={LineChart} tone="blue" eyebrow={<Link href="/turning/inspection" className="hover:underline">Inspection</Link>} title={`Trends · ${pn || "choose a part"}`} description="Watch drift toward a limit before parts go out of spec." />
       {!chars?.length ? (
         <EmptyState icon={LineChart} title="No inspection plan for this part" description="Pick a part number from the Inspection page." />
       ) : (

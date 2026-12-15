@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Copy, ClipboardCheck } from "lucide-react";
+import { Copy, ClipboardCheck, SlidersHorizontal } from "lucide-react";
 import { requireDepartment } from "@/lib/auth/department";
 import { canEditLog } from "@/lib/auth/roles";
 import { PageHeader } from "@/components/ui/page-header";
@@ -47,7 +47,7 @@ export default async function SetupPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <PageHeader icon={SlidersHorizontal} tone="teal"
         eyebrow={<Link href="/turning/setups" className="hover:underline">Setups</Link>}
         title={<span className="flex flex-wrap items-center gap-2">{s.part_number} · {s.operation} v{s.version} {s.status === "draft" ? <Badge tone="warning">Draft</Badge> : <Badge tone="success">Final</Badge>}</span>}
         description={`${s.parts?.name ?? ""} · ${s.work_orders?.number ?? ""} · ${s.machines?.name ?? "no machine"} · set up by ${s.profiles?.full_name ?? "—"} on ${s.setup_date}`}

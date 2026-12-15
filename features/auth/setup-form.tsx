@@ -31,7 +31,7 @@ export function SetupForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold">Set up your shop</h1>
+        <h1 className="auth-title text-2xl font-bold tracking-tight">Set up your shop</h1>
         <p className="mt-1 text-sm text-muted">Create your organization and the owner account. You can invite your team next.</p>
       </div>
       {error ? <FormAlert>{error}</FormAlert> : null}

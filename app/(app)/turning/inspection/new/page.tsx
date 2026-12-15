@@ -1,3 +1,4 @@
+import { Ruler } from "lucide-react";
 import Link from "next/link";
 import { requireDepartment } from "@/lib/auth/department";
 import { PageHeader } from "@/components/ui/page-header";
@@ -31,7 +32,7 @@ export default async function NewInspectionPage({ searchParams }: { searchParams
   }
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader eyebrow={<Link href="/turning/inspection" className="hover:underline">Inspection</Link>} title="New inspection" description="Results are checked against the drawing tolerances as you type." />
+      <PageHeader icon={Ruler} tone="blue" eyebrow={<Link href="/turning/inspection" className="hover:underline">Inspection</Link>} title="New inspection" description="Results are checked against the drawing tolerances as you type." />
       <InspectionForm
         recent={recent}
         machines={machines}

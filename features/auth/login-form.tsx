@@ -40,7 +40,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <h1 className="text-lg font-semibold">Sign in</h1>
+      <h1 className="auth-title text-2xl font-bold tracking-tight">Sign in</h1>
       {notice ? <FormAlert tone="info">{notice}</FormAlert> : null}
       {error ? <FormAlert>{error}</FormAlert> : null}
       <Field label="Email" htmlFor="email" error={formState.errors.email?.message}>
