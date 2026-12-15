@@ -1,6 +1,7 @@
 import { requireSession } from "@/lib/auth/session";
 import { atLeast } from "@/lib/auth/roles";
-import { PageHeader } from "@/components/ui/page-header";
+import { Settings } from "lucide-react";
+import { PageHeader } from "@/components/workspace/page-header";
 import { SettingsForm } from "@/features/admin/components/settings-form";
 import { AntiFraudExplainer } from "@/features/admin/components/anti-fraud-explainer";
 import { TrustedNetworks } from "@/features/admin/components/trusted-networks";
@@ -14,7 +15,7 @@ export default async function SettingsPage() {
   const s = ctx.settings;
   return (
     <div>
-      <PageHeader title="Settings" description="Organization-wide settings. Changes apply immediately." />
+      <PageHeader icon={Settings} tone="gray" title="Settings" description="Organization-wide settings. Changes apply immediately." />
       <SettingsForm
         isOwner={atLeast(ctx.role, "owner")}
         explainer={<AntiFraudExplainer />}

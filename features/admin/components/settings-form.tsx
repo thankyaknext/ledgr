@@ -52,7 +52,7 @@ export function SettingsForm({ initial, isOwner, explainer, networks }: { initia
       {error ? <FormAlert>{error}</FormAlert> : null}
 
       <Card>
-        <CardHeader><div><CardTitle>Organization</CardTitle><CardDescription>Name, timezone and week settings used for timesheets.</CardDescription></div></CardHeader>
+        <CardHeader className="rounded-t-lg border-b border-border bg-band pb-3 sm:pb-3 pt-3 sm:pt-3"><div><CardTitle>Organization</CardTitle><CardDescription>Name, timezone and week settings used for timesheets.</CardDescription></div></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
           <Field label="Organization name" htmlFor="orgName" hint={isOwner ? undefined : "Only an owner can rename the organization."}>
             <Input id="orgName" value={v.orgName} disabled={!isOwner} onChange={(e) => set("orgName", e.target.value)} />
@@ -69,7 +69,7 @@ export function SettingsForm({ initial, isOwner, explainer, networks }: { initia
       </Card>
 
       <Card>
-        <CardHeader><div><CardTitle>Clock-in verification</CardTitle><CardDescription>How strictly the server checks location before accepting a punch.</CardDescription></div></CardHeader>
+        <CardHeader className="rounded-t-lg border-b border-border bg-band pb-3 sm:pb-3 pt-3 sm:pt-3"><div><CardTitle>Clock-in verification</CardTitle><CardDescription>How strictly the server checks location before accepting a punch.</CardDescription></div></CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
             <Field
@@ -116,7 +116,7 @@ export function SettingsForm({ initial, isOwner, explainer, networks }: { initia
       </Card>
 
       <Card>
-        <CardHeader><div><CardTitle>Inspection</CardTitle><CardDescription>When a measurement turns amber.</CardDescription></div></CardHeader>
+        <CardHeader className="rounded-t-lg border-b border-border bg-band pb-3 sm:pb-3 pt-3 sm:pt-3"><div><CardTitle>Inspection</CardTitle><CardDescription>When a measurement turns amber.</CardDescription></div></CardHeader>
         <CardContent>
           <Field label="Warn when within this share of the tolerance band from a limit" htmlFor="warn" hint="0.10 = amber within 10% of the band width of either limit." className="sm:max-w-xs">
             <NumberInput id="warn" value={String(v.inspection_warn_fraction)} onChange={(e) => set("inspection_warn_fraction", Number(e.target.value) || 0)} />
@@ -125,7 +125,7 @@ export function SettingsForm({ initial, isOwner, explainer, networks }: { initia
       </Card>
 
       <Card>
-        <CardHeader><div><CardTitle>Departments</CardTitle><CardDescription>Turn off modules your shop does not use.</CardDescription></div></CardHeader>
+        <CardHeader className="rounded-t-lg border-b border-border bg-band pb-3 sm:pb-3 pt-3 sm:pt-3"><div><CardTitle>Departments</CardTitle><CardDescription>Turn off modules your shop does not use.</CardDescription></div></CardHeader>
         <CardContent className="divide-y divide-border">
           {v.departments.map((d, i) => (
             <div key={d.key} className="flex min-h-12 items-center justify-between">
