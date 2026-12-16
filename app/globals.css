@@ -488,3 +488,10 @@
   border-radius: 9999px;
   background: var(--sl-accent);
 }
+
+/* PhoneFold: secondary content is folded on phones until opened. */
+@media (max-width: 767px) {
+  .ws-fold:not([data-open]) > .ws-fold-body {
+    display: none;
+  }
+}

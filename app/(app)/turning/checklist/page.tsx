@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, ClipboardCheck, LayoutGrid, Sheet, TriangleA
 import { requireDepartment } from "@/lib/auth/department";
 import { DepartmentHeader } from "@/features/workspace/department-header";
 import { CalcFooter, SectionHeading } from "@/components/workspace/section";
+import { PhoneFold } from "@/components/workspace/phone-fold";
 import { DataTable, Row, Cell, MoreCell } from "@/components/workspace/data-table";
 import { StatusChip } from "@/components/workspace/chip";
 import { CHECKLIST_STATE } from "@/lib/chips";
@@ -104,6 +105,12 @@ export default async function ChecklistPage({ searchParams }: { searchParams: Pr
           </div>
           }
         />
+        <PhoneFold
+          id="daily-sheet"
+          defaultOpen={day !== todayStr}
+          showLabel={`Show the daily sheet · ${machines.filter((m) => sheet.has(m.id)).length} of ${machines.length} checked`}
+          hideLabel="Hide the daily sheet"
+        >
         <DataTable
           caption={`Daily lathe checks for ${dayLabel}`}
           minWidth={960}
@@ -135,6 +142,7 @@ export default async function ChecklistPage({ searchParams }: { searchParams: Pr
             );
           })}
         </DataTable>
+        </PhoneFold>
       </section>
     </div>
   );
