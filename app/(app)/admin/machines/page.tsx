@@ -20,7 +20,7 @@ export default async function MachinesPage({ searchParams }: { searchParams: Pro
   const view = (await searchParams).view === "gallery" ? "gallery" : "table";
   const [{ data: machines }, { data: departments }] = await Promise.all([
     ctx.supabase.from("machines").select("*").eq("organization_id", ctx.org.id).order("department").order("name"),
-    ctx.supabase.from("departments").select("key, name").eq("organization_id", ctx.org.id).order("sort_order"),
+    ctx.supabase.from("departments").select("key, name").eq("organization_id", ctx.org.id).neq("key", "shipping").order("sort_order"),
   ]);
   const deptName = new Map((departments ?? []).map((d) => [d.key, d.name]));
   const sorted = [...(machines ?? [])].sort((a, b) => a.department.localeCompare(b.department) || naturalCompare(a.name, b.name));

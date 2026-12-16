@@ -84,3 +84,16 @@ Decisions made without blocking on questions. Each is easy to revisit.
 - Inspection records are grouped by part number (there's no separate "characteristic" record to group by in the list).
 - The Typewriter heading font is optional and per device; the default is Standard.
 - Gallery cards use icon tiles, not cover images: the app has no machine photos.
+
+## Traveler (QR tracking), Phase 1 (2026-12-16)
+- Off by default per company (`org_settings.traveler_enabled`). Until it is on, scans are refused and nothing else changes.
+- One traveler per work order, created automatically (and for existing work orders). The QR link is `/t/<8-character id>?k=<token>`. The token is a keyed hash of the id and a version number, so nothing secret is stored; "Replace QR" bumps the version and old printouts show "replaced". The token is never a login: you still have to be signed in to that company.
+- Route: Material received → Released to saw → Cutting finished → Ready at workstation → (Received at milling) → Received for shipping → Shipped. Turning is not a scan step; the OP1/OP2 counters stay the source for machining.
+- **Pre-cut** work orders (`requires_saw = false`) skip both saw steps; "Material received" then counts pieces. Raw material is free text ("12 bars × 12 ft") and isn't compared with piece counts.
+- "Received at milling" only appears when the work order is marked as going to milling (`requires_milling`, default off).
+- **Flow model:** a piece step can't pass the step before it; the next step opens once the previous one has pieces. Partial shipments are allowed. A step is done when it reaches the order quantity, or when a supervisor closes it short with a reason.
+- "Cutting finished" takes its piece count from Saw logs for that work order (entered once). It can't be confirmed until the Saw has logged the order quantity, unless a supervisor closes it short.
+- New department **Shipping & receiving** (no menu page of its own): tick it for people who receive material and ship. Supervisors and up can confirm any step. Ready at workstation: Saw, Turning or Milling people.
+- Only supervisors and up can override (skip order/limits), close short, or reverse, and each needs a written reason. Nothing is ever edited or deleted: corrections are new events.
+- Scan time and person are always set by the server. Each scan carries a one-time id from the phone, so a retry saves it once. No location is recorded for scans.
+- Optional settings (all off by default): require clock-in to scan, require heat/lot on receiving, require carrier and tracking on shipping. Stuck threshold 24 h and QR size 1.5 in are stored for later phases.

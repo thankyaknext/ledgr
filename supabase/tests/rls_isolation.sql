@@ -93,6 +93,9 @@ begin
       insert into public.inspection_measurements (organization_id, record_id, characteristic_id, measured) values (o, rr, c, 1);
       insert into public.maintenance_logs (organization_id, machine_id, type, description, technician_id) values (o, m, 'repair', 'test', u);
       insert into public.machine_checks (organization_id, machine_id, check_date, items, checked_by) values (o, m, current_date, '[{"key":"coolant","label":"Coolant","status":"ok"}]', u);
+      -- travelers row is created by trigger with the work order
+      insert into public.traveler_events (organization_id, work_order_id, step, kind, user_id, client_event_id)
+        values (o, w, 'material_received', 'confirm', u, 'rls-fixture-' || v_state);
       update public.work_orders set notes = 'audited' where id = w; -- creates an audit_log row
       insert into storage.objects (bucket_id, name, owner_id) values ('shop-photos', o::text || '/rls-test.jpg', u::text);
       if v_state = 'A' then wa := w; pa := p; ma := m; la := l; ta := tl; sa := s; ca := c; ra := rr; ea := e; sia := si;

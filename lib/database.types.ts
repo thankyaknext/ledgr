@@ -485,14 +485,14 @@ isOneToOne: false
                   ]
                 },"org_secrets": {
                   Row: {
-                    "organization_id": string,"presence_secret": string
+                    "organization_id": string,"presence_secret": string,"traveler_secret": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "organization_id": string,"presence_secret"?: string
+                    "organization_id": string,"presence_secret"?: string,"traveler_secret"?: string
                   }
                   Update: {
-                    "organization_id"?: string,"presence_secret"?: string
+                    "organization_id"?: string,"presence_secret"?: string,"traveler_secret"?: string
                   }
                   Relationships: [
                     {
@@ -505,14 +505,14 @@ isOneToOne: true
                   ]
                 },"org_settings": {
                   Row: {
-                    "default_length_unit": Database["public"]['Enums']["length_unit"],"geofence_mode": Database["public"]['Enums']["geofence_mode"],"inspection_warn_fraction": number,"max_accuracy_m": number,"open_entry_limit_hours": number,"organization_id": string,"presence_code_enabled": boolean,"presence_code_period_s": number,"timezone": string,"trusted_networks": (unknown)[],"unit_system": Database["public"]['Enums']["unit_system"],"updated_at": string,"updated_by": string | null,"week_starts_on": number
+                    "default_length_unit": Database["public"]['Enums']["length_unit"],"geofence_mode": Database["public"]['Enums']["geofence_mode"],"inspection_warn_fraction": number,"max_accuracy_m": number,"open_entry_limit_hours": number,"organization_id": string,"presence_code_enabled": boolean,"presence_code_period_s": number,"timezone": string,"traveler_enabled": boolean,"traveler_qr_size_in": number,"traveler_require_carrier": boolean,"traveler_require_clock_in": boolean,"traveler_require_heat_lot": boolean,"traveler_stuck_hours": number,"trusted_networks": (unknown)[],"unit_system": Database["public"]['Enums']["unit_system"],"updated_at": string,"updated_by": string | null,"week_starts_on": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "default_length_unit"?: Database["public"]['Enums']["length_unit"],"geofence_mode"?: Database["public"]['Enums']["geofence_mode"],"inspection_warn_fraction"?: number,"max_accuracy_m"?: number,"open_entry_limit_hours"?: number,"organization_id": string,"presence_code_enabled"?: boolean,"presence_code_period_s"?: number,"timezone"?: string,"trusted_networks"?: (unknown)[],"unit_system"?: Database["public"]['Enums']["unit_system"],"updated_at"?: string,"updated_by"?: string | null,"week_starts_on"?: number
+                    "default_length_unit"?: Database["public"]['Enums']["length_unit"],"geofence_mode"?: Database["public"]['Enums']["geofence_mode"],"inspection_warn_fraction"?: number,"max_accuracy_m"?: number,"open_entry_limit_hours"?: number,"organization_id": string,"presence_code_enabled"?: boolean,"presence_code_period_s"?: number,"timezone"?: string,"traveler_enabled"?: boolean,"traveler_qr_size_in"?: number,"traveler_require_carrier"?: boolean,"traveler_require_clock_in"?: boolean,"traveler_require_heat_lot"?: boolean,"traveler_stuck_hours"?: number,"trusted_networks"?: (unknown)[],"unit_system"?: Database["public"]['Enums']["unit_system"],"updated_at"?: string,"updated_by"?: string | null,"week_starts_on"?: number
                   }
                   Update: {
-                    "default_length_unit"?: Database["public"]['Enums']["length_unit"],"geofence_mode"?: Database["public"]['Enums']["geofence_mode"],"inspection_warn_fraction"?: number,"max_accuracy_m"?: number,"open_entry_limit_hours"?: number,"organization_id"?: string,"presence_code_enabled"?: boolean,"presence_code_period_s"?: number,"timezone"?: string,"trusted_networks"?: (unknown)[],"unit_system"?: Database["public"]['Enums']["unit_system"],"updated_at"?: string,"updated_by"?: string | null,"week_starts_on"?: number
+                    "default_length_unit"?: Database["public"]['Enums']["length_unit"],"geofence_mode"?: Database["public"]['Enums']["geofence_mode"],"inspection_warn_fraction"?: number,"max_accuracy_m"?: number,"open_entry_limit_hours"?: number,"organization_id"?: string,"presence_code_enabled"?: boolean,"presence_code_period_s"?: number,"timezone"?: string,"traveler_enabled"?: boolean,"traveler_qr_size_in"?: number,"traveler_require_carrier"?: boolean,"traveler_require_clock_in"?: boolean,"traveler_require_heat_lot"?: boolean,"traveler_stuck_hours"?: number,"trusted_networks"?: (unknown)[],"unit_system"?: Database["public"]['Enums']["unit_system"],"updated_at"?: string,"updated_by"?: string | null,"week_starts_on"?: number
                   }
                   Relationships: [
                     {
@@ -989,6 +989,70 @@ isOneToOne: false
       referencedColumns: ["organization_id","id"]
     }
                   ]
+                },"traveler_events": {
+                  Row: {
+                    "carrier": string | null,"client_event_id": string,"comment": string | null,"condition": string | null,"exception_reason": string | null,"heat_lot": string | null,"id": string,"kind": Database["public"]['Enums']["traveler_event_kind"],"location": string | null,"machine_id": string | null,"material_text": string | null,"occurred_at": string,"organization_id": string,"quantity": number | null,"scrap_quantity": number | null,"seq": number,"ship_date": string | null,"source": Database["public"]['Enums']["traveler_source"],"station": string | null,"step": Database["public"]['Enums']["traveler_step"],"supplier": string | null,"tracking_number": string | null,"user_id": string,"work_order_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "carrier"?: string | null,"client_event_id": string,"comment"?: string | null,"condition"?: string | null,"exception_reason"?: string | null,"heat_lot"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["traveler_event_kind"],"location"?: string | null,"machine_id"?: string | null,"material_text"?: string | null,"occurred_at"?: string,"organization_id": string,"quantity"?: number | null,"scrap_quantity"?: number | null,"seq"?: never,"ship_date"?: string | null,"source"?: Database["public"]['Enums']["traveler_source"],"station"?: string | null,"step": Database["public"]['Enums']["traveler_step"],"supplier"?: string | null,"tracking_number"?: string | null,"user_id": string,"work_order_id": string
+                  }
+                  Update: {
+                    "carrier"?: string | null,"client_event_id"?: string,"comment"?: string | null,"condition"?: string | null,"exception_reason"?: string | null,"heat_lot"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["traveler_event_kind"],"location"?: string | null,"machine_id"?: string | null,"material_text"?: string | null,"occurred_at"?: string,"organization_id"?: string,"quantity"?: number | null,"scrap_quantity"?: number | null,"seq"?: never,"ship_date"?: string | null,"source"?: Database["public"]['Enums']["traveler_source"],"station"?: string | null,"step"?: Database["public"]['Enums']["traveler_step"],"supplier"?: string | null,"tracking_number"?: string | null,"user_id"?: string,"work_order_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "traveler_events_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "traveler_events_organization_id_machine_id_fkey"
+      columns: ["organization_id","machine_id"]
+isOneToOne: false
+      referencedRelation: "machines"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "traveler_events_organization_id_work_order_id_fkey"
+      columns: ["organization_id","work_order_id"]
+isOneToOne: false
+      referencedRelation: "work_orders"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "traveler_events_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"travelers": {
+                  Row: {
+                    "created_at": string,"id": string,"organization_id": string,"short_id": string,"token_rotated_at": string | null,"token_version": number,"work_order_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"organization_id": string,"short_id": string,"token_rotated_at"?: string | null,"token_version"?: number,"work_order_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"organization_id"?: string,"short_id"?: string,"token_rotated_at"?: string | null,"token_version"?: number,"work_order_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "travelers_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "travelers_organization_id_work_order_id_fkey"
+      columns: ["organization_id","work_order_id"]
+isOneToOne: true
+      referencedRelation: "work_orders"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
                 },"user_devices": {
                   Row: {
                     "device_hash": string,"first_seen_at": string,"id": string,"last_seen_at": string,"organization_id": string,"user_agent": string | null,"user_id": string
@@ -1017,14 +1081,14 @@ isOneToOne: false
                   ]
                 },"work_orders": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"customer": string | null,"due_date": string | null,"id": string,"notes": string | null,"number": string,"organization_id": string,"quantity_ordered": number,"status": Database["public"]['Enums']["work_order_status"],"updated_at": string,"updated_by": string | null
+                    "created_at": string,"created_by": string | null,"customer": string | null,"due_date": string | null,"id": string,"notes": string | null,"number": string,"organization_id": string,"quantity_ordered": number,"requires_milling": boolean,"requires_saw": boolean,"status": Database["public"]['Enums']["work_order_status"],"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"customer"?: string | null,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number": string,"organization_id": string,"quantity_ordered": number,"status"?: Database["public"]['Enums']["work_order_status"],"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"customer"?: string | null,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number": string,"organization_id": string,"quantity_ordered": number,"requires_milling"?: boolean,"requires_saw"?: boolean,"status"?: Database["public"]['Enums']["work_order_status"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"customer"?: string | null,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number"?: string,"organization_id"?: string,"quantity_ordered"?: number,"status"?: Database["public"]['Enums']["work_order_status"],"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"customer"?: string | null,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number"?: string,"organization_id"?: string,"quantity_ordered"?: number,"requires_milling"?: boolean,"requires_saw"?: boolean,"status"?: Database["public"]['Enums']["work_order_status"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1293,6 +1357,18 @@ isOneToOne: false
 "soft_delete_record":
 { Args: { "p_id": string,"p_reason": string,"p_table": string }; Returns: undefined
                            },
+"traveler_open":
+{ Args: { "p_short_id": string,"p_token"?: string }; Returns: Json
+                           },
+"traveler_print_link":
+{ Args: { "p_rotate"?: boolean,"p_work_order": string }; Returns: Json
+                           },
+"traveler_scan":
+{ Args: { "p": Json }; Returns: Json
+                           },
+"traveler_state":
+{ Args: { "p_work_order": string }; Returns: Json
+                           },
 "trust_network":
 { Args: { "p_org": string,"p_value": string }; Returns: unknown
                            },
@@ -1307,7 +1383,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "operator"|"supervisor"|"admin"|"owner","correction_status": "pending"|"approved"|"rejected","geofence_mode": "strict"|"lenient","insert_change_kind": "new_insert"|"index","insert_change_reason": "planned"|"worn"|"chipped"|"broken"|"tolerance_drift"|"other","inspection_result": "pass"|"warn"|"fail","inspection_type": "first_run"|"tight_tolerance","length_unit": "in"|"mm","machine_status": "active"|"down"|"retired"|"crashed"|"maintenance","maintenance_type": "scheduled"|"repair"|"inspection"|"lubrication","setup_status": "draft"|"final","shim_location": "tool_height"|"center_height"|"holder"|"fixture"|"chuck_jaws"|"other","stock_shape": "round"|"square"|"hex"|"flat"|"tube","time_entry_status": "open"|"closed"|"needs_review"|"corrected","tool_operation": "od_rough"|"od_finish"|"face"|"groove"|"thread"|"bore"|"drill"|"cut_off"|"other","unit_system": "imperial"|"metric","work_order_status": "open"|"in_progress"|"on_hold"|"completed"|"cancelled"
+            "app_role": "operator"|"supervisor"|"admin"|"owner","correction_status": "pending"|"approved"|"rejected","geofence_mode": "strict"|"lenient","insert_change_kind": "new_insert"|"index","insert_change_reason": "planned"|"worn"|"chipped"|"broken"|"tolerance_drift"|"other","inspection_result": "pass"|"warn"|"fail","inspection_type": "first_run"|"tight_tolerance","length_unit": "in"|"mm","machine_status": "active"|"down"|"retired"|"crashed"|"maintenance","maintenance_type": "scheduled"|"repair"|"inspection"|"lubrication","setup_status": "draft"|"final","shim_location": "tool_height"|"center_height"|"holder"|"fixture"|"chuck_jaws"|"other","stock_shape": "round"|"square"|"hex"|"flat"|"tube","time_entry_status": "open"|"closed"|"needs_review"|"corrected","tool_operation": "od_rough"|"od_finish"|"face"|"groove"|"thread"|"bore"|"drill"|"cut_off"|"other","traveler_event_kind": "confirm"|"close_step"|"override"|"reverse","traveler_source": "traveler_qr"|"station_qr"|"manual","traveler_step": "material_received"|"released_to_saw"|"cut_complete"|"ready_at_workstation"|"received_at_milling"|"received_for_shipping"|"shipped","unit_system": "imperial"|"metric","work_order_status": "open"|"in_progress"|"on_hold"|"completed"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1423,7 +1499,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["operator", "supervisor", "admin", "owner"],"correction_status": ["pending", "approved", "rejected"],"geofence_mode": ["strict", "lenient"],"insert_change_kind": ["new_insert", "index"],"insert_change_reason": ["planned", "worn", "chipped", "broken", "tolerance_drift", "other"],"inspection_result": ["pass", "warn", "fail"],"inspection_type": ["first_run", "tight_tolerance"],"length_unit": ["in", "mm"],"machine_status": ["active", "down", "retired", "crashed", "maintenance"],"maintenance_type": ["scheduled", "repair", "inspection", "lubrication"],"setup_status": ["draft", "final"],"shim_location": ["tool_height", "center_height", "holder", "fixture", "chuck_jaws", "other"],"stock_shape": ["round", "square", "hex", "flat", "tube"],"time_entry_status": ["open", "closed", "needs_review", "corrected"],"tool_operation": ["od_rough", "od_finish", "face", "groove", "thread", "bore", "drill", "cut_off", "other"],"unit_system": ["imperial", "metric"],"work_order_status": ["open", "in_progress", "on_hold", "completed", "cancelled"]
+            "app_role": ["operator", "supervisor", "admin", "owner"],"correction_status": ["pending", "approved", "rejected"],"geofence_mode": ["strict", "lenient"],"insert_change_kind": ["new_insert", "index"],"insert_change_reason": ["planned", "worn", "chipped", "broken", "tolerance_drift", "other"],"inspection_result": ["pass", "warn", "fail"],"inspection_type": ["first_run", "tight_tolerance"],"length_unit": ["in", "mm"],"machine_status": ["active", "down", "retired", "crashed", "maintenance"],"maintenance_type": ["scheduled", "repair", "inspection", "lubrication"],"setup_status": ["draft", "final"],"shim_location": ["tool_height", "center_height", "holder", "fixture", "chuck_jaws", "other"],"stock_shape": ["round", "square", "hex", "flat", "tube"],"time_entry_status": ["open", "closed", "needs_review", "corrected"],"tool_operation": ["od_rough", "od_finish", "face", "groove", "thread", "bore", "drill", "cut_off", "other"],"traveler_event_kind": ["confirm", "close_step", "override", "reverse"],"traveler_source": ["traveler_qr", "station_qr", "manual"],"traveler_step": ["material_received", "released_to_saw", "cut_complete", "ready_at_workstation", "received_at_milling", "received_for_shipping", "shipped"],"unit_system": ["imperial", "metric"],"work_order_status": ["open", "in_progress", "on_hold", "completed", "cancelled"]
           }
         }
 } as const

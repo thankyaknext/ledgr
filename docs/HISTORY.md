@@ -108,6 +108,14 @@ What was asked for and what was decided, in order. Newest last. (The original sp
 - **No migrations, no server or rule changes.** lint, typecheck, 56 unit/RLS tests, build and 15 Playwright tests all pass with no test edits. axe: 0 violations on 28 pages + sign-in at 375 px and 1366 px, light and dark; no horizontal scroll.
 - Before/after screenshots: `docs/ui-overhaul/before/` and `docs/ui-overhaul/after/`. Audit and plan: `docs/ui-overhaul/AUDIT.md`.
 
+## 2026-12-16: Daily sheet fold, traveler Phase 1
+- Lathes page: on phones the daily sheet folds into one "Show the daily sheet · X of N checked" bar (open by default on past days).
+- **Traveler Phase 1** (plan in `docs/traveler/PLAN.md`; user approved with a change: pre-cut material can skip the saw). Database only, switched off by default:
+  - migration `20261216001600_traveler.sql`: `requires_saw` / `requires_milling` on work orders, traveler settings, a new **Shipping & receiving** department, `travelers` (one per work order, QR id + token version), append-only `traveler_events`, and RPCs `traveler_scan`, `traveler_state`, `traveler_open`, `traveler_print_link`
+  - shared route rules in `features/traveler/route.ts`; the SQL mirrors them and a test compares both on 300 random histories
+  - tests: `tests/unit/traveler-route.test.ts`, `supabase/tests/traveler.sql` (append-only, server time, idempotency, permissions, tokens, isolation), RLS isolation now covers the two new tables
+- **Needs `npx supabase db push --linked`** on the hosted database.
+
 ## Open items
 - Finish hosting: DNS valid, first-run `/setup`, `setup:shop`, trusted network (`docs/DEPLOY.md`). Then mark it live in `CLAUDE.md`.
 - Resolve L20/L21 models and whether to add the Manual Mill; add the real mills.

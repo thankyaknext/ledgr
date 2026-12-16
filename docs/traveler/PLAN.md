@@ -167,6 +167,9 @@ This is a per-company setting asked for by the spec, not a return of the old tri
 
 ## 6. Open questions for you
 
+**Answered 2026-12-16:** 1, 2 and 4 as recommended. 3: free text for raw material, **plus** a per-work-order **"Pre-cut"** option (`requires_saw = false`): the material arrives already cut, the two saw steps are skipped, and step 1 then counts **pieces** (blanks), which cap the next step. Received blanks have no upper limit (spares may arrive).
+
+
 1. **Who receives material and who ships?** I propose a new department, **"Shipping & receiving"**, that you tick for those people in Admin → Users. (Supervisors can always do it.) Or should only supervisors do steps 1, 5 and 6 for now?
 2. **Partial flow (§5.2):** is it OK to ship part of an order (e.g. 40 of 100) while the rest is still being machined?
 3. **Step 1 quantity (§5.4):** free text like "12 bars × 12 ft", or always a count of bars?
@@ -187,7 +190,7 @@ This is a per-company setting asked for by the spec, not a return of the old tri
 
 ## 8. Phases (after approval)
 
-1. **Phase 1.** Migration, state machine (TS + SQL), RPCs, RLS and all tests. Show passing tests. You run `db push`.
+1. **Phase 1 (done 2026-12-16).** Migration, state machine (TS + SQL), RPCs, RLS and all tests. Show passing tests. You run `db push`.
 2. **Phase 2.** Traveler page and scan flow, behind the switch.
 3. **Phase 3.** Printable traveler and material tag.
 4. **Phase 4.** Work-order traveler view and board, supervisor exceptions, settings.
