@@ -11,7 +11,7 @@ export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const ctx = await requireSession("admin");
-  const { data: departments } = await ctx.supabase.from("departments").select("key, name, enabled").eq("organization_id", ctx.org.id).order("sort_order");
+  const { data: departments } = await ctx.supabase.from("departments").select("key, name, enabled").eq("organization_id", ctx.org.id).neq("key", "shipping").order("sort_order");
   const s = ctx.settings;
   return (
     <div>
@@ -30,6 +30,10 @@ export default async function SettingsPage() {
           presence_code_enabled: s.presence_code_enabled,
           presence_code_period_s: s.presence_code_period_s,
           inspection_warn_fraction: Number(s.inspection_warn_fraction),
+          traveler_enabled: s.traveler_enabled,
+          traveler_require_clock_in: s.traveler_require_clock_in,
+          traveler_require_heat_lot: s.traveler_require_heat_lot,
+          traveler_require_carrier: s.traveler_require_carrier,
           departments: departments ?? [],
         }}
       />

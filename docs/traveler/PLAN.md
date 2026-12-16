@@ -1,6 +1,6 @@
 # Traveler system: Phase 0 discovery and plan
 
-Status: **plan only, waiting for approval.** No code has been written yet.
+Status: **approved 2026-12-16; Phases 1–2 done.**
 Spec: "Master prompt: Add a Traveler System (QR scan-event tracking)", received 2026-12-16.
 The spec's references to an experimental branch and a live checklist-only trial are out of date: there is one branch and no trial mode.
 
@@ -191,7 +191,7 @@ This is a per-company setting asked for by the spec, not a return of the old tri
 ## 8. Phases (after approval)
 
 1. **Phase 1 (done 2026-12-16).** Migration, state machine (TS + SQL), RPCs, RLS and all tests. Show passing tests. You run `db push`.
-2. **Phase 2.** Traveler page and scan flow, behind the switch.
+2. **Phase 2 (done 2026-12-16).** Traveler page and scan flow, behind the switch. Also: the on/off switch and the two requirement settings in Admin → Settings, and Pre-cut / Goes to milling on the work order form (both brought forward from Phase 4 so Phase 2 can be tried).
 3. **Phase 3.** Printable traveler and material tag.
 4. **Phase 4.** Work-order traveler view and board, supervisor exceptions, settings.
 5. **Phase 5.** Station QR codes, only when you ask.

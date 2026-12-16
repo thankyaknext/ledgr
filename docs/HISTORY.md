@@ -116,6 +116,19 @@ What was asked for and what was decided, in order. Newest last. (The original sp
   - tests: `tests/unit/traveler-route.test.ts`, `supabase/tests/traveler.sql` (append-only, server time, idempotency, permissions, tokens, isolation), RLS isolation now covers the two new tables
 - **Needs `npx supabase db push --linked`** on the hosted database.
 
+## 2026-12-16: Traveler Phase 2 (scan page)
+- `/t/<id>`: the traveler page on a phone.
+  - It shows where the job is and the step you can confirm, with the fields that step needs and one big Confirm button.
+  - It also shows the route with piece counts, the OP1/OP2 machining counters, and the full history; exceptions are marked.
+  - Supervisors get a "Supervisor action" dialog to close short, undo or override, each with a reason.
+  - Each confirm carries a one-time id, so a retry after a dropped connection saves once.
+- Admin → Settings → **Traveler** (on/off, clock-in, heat/lot, carrier/tracking). The work order form has **Pre-cut material** and **Goes to milling**. The work order page has a **Traveler** button while the traveler is on.
+- Rule fixes, found while testing on WO-1539, in migration `20261217001700_traveler_target.sql`:
+  - saw logs made before the traveler reached the saw no longer open later steps
+  - after a step is closed short, later steps only need that many pieces
+- Tests: 86 unit/DB, 17 Playwright (2 new). axe shows 0 violations on the traveler page at 375 and 1366 px, light and dark.
+- **Needs `npx supabase db push --linked`** (one new migration).
+
 ## Open items
 - Finish hosting: DNS valid, first-run `/setup`, `setup:shop`, trusted network (`docs/DEPLOY.md`). Then mark it live in `CLAUDE.md`.
 - Resolve L20/L21 models and whether to add the Manual Mill; add the real mills.

@@ -22,6 +22,10 @@ export interface SettingsValue {
   presence_code_enabled: boolean;
   presence_code_period_s: number;
   inspection_warn_fraction: number;
+  traveler_enabled: boolean;
+  traveler_require_clock_in: boolean;
+  traveler_require_heat_lot: boolean;
+  traveler_require_carrier: boolean;
   departments: { key: string; name: string; enabled: boolean }[];
 }
 
@@ -121,6 +125,28 @@ export function SettingsForm({ initial, isOwner, explainer, networks }: { initia
           <Field label="Warn when within this share of the tolerance band from a limit" htmlFor="warn" hint="0.10 = amber within 10% of the band width of either limit." className="sm:max-w-xs">
             <NumberInput id="warn" value={String(v.inspection_warn_fraction)} onChange={(e) => set("inspection_warn_fraction", Number(e.target.value) || 0)} />
           </Field>
+        </CardContent>
+      </Card>
+
+      <Card id="traveler" className="scroll-mt-20">
+        <CardHeader className="rounded-t-lg border-b border-border bg-band pb-3 sm:pb-3 pt-3 sm:pt-3"><div><CardTitle>Traveler</CardTitle><CardDescription>QR traveler that follows each work order from receiving to shipping.</CardDescription></div></CardHeader>
+        <CardContent className="divide-y divide-border">
+          {(
+            [
+              ["traveler_enabled", "Turn on the traveler", "People can open a work order's traveler and confirm steps. While off, nothing can be recorded."],
+              ["traveler_require_clock_in", "Must be clocked in to confirm", "Only people who are clocked in can confirm a step."],
+              ["traveler_require_heat_lot", "Heat / lot required when receiving", "Material can't be received without a heat or lot number."],
+              ["traveler_require_carrier", "Carrier and tracking required when shipping", "A shipment can't be confirmed without them."],
+            ] as const
+          ).map(([key, label, help]) => (
+            <div key={key} className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0">
+              <div>
+                <label htmlFor={`set-${key}`} className="text-sm font-medium">{label}</label>
+                <p className="mt-0.5 text-sm text-muted">{help}</p>
+              </div>
+              <Switch id={`set-${key}`} checked={v[key]} disabled={key !== "traveler_enabled" && !v.traveler_enabled} onCheckedChange={(c) => set(key, c)} />
+            </div>
+          ))}
         </CardContent>
       </Card>
 

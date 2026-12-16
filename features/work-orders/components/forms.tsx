@@ -8,15 +8,26 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input, NativeSelect, NumberInput, Textarea } from "@/components/ui/input";
 import { FormAlert } from "@/components/ui/form-alert";
+import { Switch } from "@/components/ui/switch";
 import { WO_STATUSES, WO_STATUS_LABEL } from "../schema";
 import { savePart, saveWorkOrder } from "../actions";
 
-type WO = { id?: string; number: string; customer: string; due_date: string; status: (typeof WO_STATUSES)[number]; quantity_ordered: string; notes: string };
+type WO = {
+  id?: string;
+  number: string;
+  customer: string;
+  due_date: string;
+  status: (typeof WO_STATUSES)[number];
+  quantity_ordered: string;
+  notes: string;
+  requires_saw: boolean;
+  requires_milling: boolean;
+};
 
 export function WorkOrderDialog({ initial, trigger }: { initial?: WO; trigger?: "edit" | "new" }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
-  const [v, setV] = React.useState<WO>(initial ?? { number: "", customer: "", due_date: "", status: "open", quantity_ordered: "", notes: "" });
+  const [v, setV] = React.useState<WO>(initial ?? { number: "", customer: "", due_date: "", status: "open", quantity_ordered: "", notes: "", requires_saw: true, requires_milling: false });
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [error, setError] = React.useState<string | null>(null);
   const [pending, start] = React.useTransition();
@@ -70,6 +81,16 @@ export function WorkOrderDialog({ initial, trigger }: { initial?: WO; trigger?: 
           <Field label="Notes" htmlFor="wo-notes">
             <Textarea id="wo-notes" rows={2} value={v.notes} onChange={(e) => setV({ ...v, notes: e.target.value })} />
           </Field>
+          <div className="divide-y divide-border rounded-md border border-border px-3">
+            <div className="flex min-h-12 items-center justify-between gap-3 py-2">
+              <label htmlFor="wo-precut" className="text-sm"><span className="font-medium">Pre-cut material</span><span className="block text-muted">Arrives already cut, so the traveler skips the saw.</span></label>
+              <Switch id="wo-precut" checked={!v.requires_saw} onCheckedChange={(c) => setV({ ...v, requires_saw: !c })} />
+            </div>
+            <div className="flex min-h-12 items-center justify-between gap-3 py-2">
+              <label htmlFor="wo-mill" className="text-sm"><span className="font-medium">Goes to milling</span><span className="block text-muted">Adds “Received at milling” to the traveler.</span></label>
+              <Switch id="wo-mill" checked={v.requires_milling} onCheckedChange={(c) => setV({ ...v, requires_milling: c })} />
+            </div>
+          </div>
           <Button type="submit" size="lg" className="w-full" loading={pending}>Save</Button>
         </form>
       </DialogContent>

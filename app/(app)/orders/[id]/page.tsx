@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Package, ClipboardList, Factory } from "lucide-react";
+import { Package, ClipboardList, Factory, Route } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { requireSession } from "@/lib/auth/session";
 import { atLeast } from "@/lib/auth/roles";
 import { PageHeader } from "@/components/workspace/page-header";
@@ -20,7 +21,12 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data: wo } = await ctx.supabase.from("work_orders").select("*, parts(*)").eq("id", id).eq("organization_id", ctx.org.id).maybeSingle();
   if (!wo) notFound();
-  const [stagesBy, logs] = await Promise.all([partStages(ctx, { workOrderIds: [id] }), listProductionLogs(ctx, null, { workOrderId: id }, 50)]);
+  const [stagesBy, logs, { data: traveler }] = await Promise.all([
+    partStages(ctx, { workOrderIds: [id] }),
+    listProductionLogs(ctx, null, { workOrderId: id }, 50),
+    ctx.supabase.from("travelers").select("short_id").eq("organization_id", ctx.org.id).eq("work_order_id", id).maybeSingle(),
+  ]);
+  const travelerHref = ctx.settings.traveler_enabled && traveler ? `/t/${traveler.short_id}` : null;
   const supervisor = atLeast(ctx.role, "supervisor");
   const all = [...stagesBy.values()];
   const totalCut = all.reduce((s, p) => s + (p.stages[0]?.done ?? 0), 0);
@@ -35,12 +41,15 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
         title={<span className="flex flex-wrap items-center gap-3">{wo.number} <WorkOrderStatusBadge status={wo.status} /></span>}
         description={[wo.customer, wo.due_date ? `Due ${wo.due_date}` : null].filter(Boolean).join(" · ")}
         actions={
-          supervisor ? (
+          <div className="flex flex-wrap gap-2">
+            {travelerHref ? <Button asChild><Link href={travelerHref}><Route /> Traveler</Link></Button> : null}
+            {supervisor ? (
             <WorkOrderDialog
               trigger="edit"
-              initial={{ id: wo.id, number: wo.number, customer: wo.customer ?? "", due_date: wo.due_date ?? "", status: wo.status, quantity_ordered: String(wo.quantity_ordered), notes: wo.notes ?? "" }}
+              initial={{ id: wo.id, number: wo.number, customer: wo.customer ?? "", due_date: wo.due_date ?? "", status: wo.status, quantity_ordered: String(wo.quantity_ordered), notes: wo.notes ?? "", requires_saw: wo.requires_saw, requires_milling: wo.requires_milling }}
             />
-          ) : null
+            ) : null}
+          </div>
         }
       />
       <div className="mb-6 grid grid-cols-3 gap-3">

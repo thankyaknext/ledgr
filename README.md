@@ -185,6 +185,49 @@ The same explanation is shown to admins under Settings → Clock-in verification
 
 ---
 
+## Traveler (QR tracking)
+
+A traveler follows one work order from receiving to shipping. Each step is
+confirmed on a phone, and every confirmation is kept: nothing is ever edited
+or deleted. It is **off until an admin turns it on** (Admin → Settings → Traveler).
+
+**Route**
+
+```
+Material received → Released to saw → Cutting finished → Ready at workstation
+                    └─── skipped when the work order is "Pre-cut" ───┘
+  → (Received at milling, only if "Goes to milling") → Received for shipping → Shipped
+```
+
+- Turning isn't a traveler step: the OP1/OP2 counters stay the record of machining and show on the traveler.
+- "Cutting finished" takes its piece count from the Saw log, so cuts are entered once.
+- Parts can move in batches: a step can't get ahead of the step before it, and 40 of 100 can ship while the rest is still being made.
+- A step is done when it reaches the order quantity, or when a supervisor closes it short. The steps after that then only need that many pieces.
+
+**Who confirms what**
+
+| Step | Who |
+|---|---|
+| Material received, Received for shipping, Shipped | Shipping & receiving department |
+| Released to saw, Cutting finished | Saw department |
+| Ready at workstation | Saw, Turning or Milling |
+| Received at milling | Milling |
+| Close short, undo, override (with a written reason) | Supervisors, admins, owner |
+
+Supervisors and up can confirm any step. Tick "Shipping & receiving" for people in Admin → Users.
+
+**Links and QR codes.** The traveler lives at `/t/<8-character id>`. A printed QR adds `?k=<key>`.
+- The key is a keyed hash, so it can't be guessed. It carries no job or personal details.
+- Opening the link still needs you to be signed in to the company. After you sign in you land back on the traveler.
+- Replacing a printout makes the old one show "This printout was replaced", with no buttons.
+- Printing arrives in a later phase.
+
+**What a confirmation proves.** That a signed-in person tapped Confirm at that time; the time and the person are set by the server, not the phone. It doesn't prove the parts are really there or the count is right. No location is recorded. With the shared temporary password, anyone could sign in as anyone, so each person should set their own password before relying on it.
+
+**Settings:** require clock-in to confirm; require heat/lot when receiving; require carrier and tracking when shipping.
+
+**For developers:** the rules are in `features/traveler/route.ts` and, for the server, `app.traveler_state` / `public.traveler_scan`. Change both together: `tests/db/traveler.test.ts` compares them on 300 random histories. `traveler_events` is append-only (a trigger blocks update and delete).
+
 ## Adding a department module
 
 Departments are data plus a registry entry. No core code changes.

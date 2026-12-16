@@ -22,6 +22,10 @@ const settingsSchema = z.object({
   presence_code_enabled: z.boolean(),
   presence_code_period_s: z.coerce.number().int().min(15).max(120),
   inspection_warn_fraction: z.coerce.number().min(0).max(0.5),
+  traveler_enabled: z.boolean(),
+  traveler_require_clock_in: z.boolean(),
+  traveler_require_heat_lot: z.boolean(),
+  traveler_require_carrier: z.boolean(),
   departments: z.record(z.string(), z.boolean()),
 });
 

@@ -85,6 +85,11 @@ export interface StepState {
   counting: StepCounting;
   /** Pieces through this step (cut: from Saw logs). 0 for binary steps. */
   total: number;
+  /**
+   * Pieces this step needs to be done: the order quantity, or fewer when the
+   * step before finished short (closed short by a supervisor).
+   */
+  target: number;
   /** Most pieces this step may reach without an override (null = no limit). */
   cap: number | null;
   /** The previous step has started (or this is the first step). */
@@ -123,15 +128,25 @@ export function deriveState(input: TravelerInput): StepState[] {
     total = Math.max(0, total);
 
     const closedNow = lastClose > 0 && lastClose > lastReverse;
+    const prev = out[i - 1];
+    // A step before that finished short lowers what this step needs.
+    const target = prev && prev.done && prev.counting !== "binary" ? Math.min(input.ordered, prev.total) : input.ordered;
     let done: boolean;
-    if (counting === "pieces") done = total >= input.ordered || closedNow;
+    if (counting === "pieces") done = total >= target || closedNow;
     else done = anyAfterReverse;
 
-    const prev = out[i - 1];
-    const open = !prev ? true : prev.counting === "binary" ? prev.done : prev.total > 0 || prev.done;
+    // Saw logs can exist before the traveler reaches the saw, so cut pieces only
+    // count once the cutting step itself is open.
+    const open = !prev
+      ? true
+      : prev.counting === "binary"
+        ? prev.done
+        : prev.counting === "cut"
+          ? prev.done || (prev.open && prev.total > 0)
+          : prev.total > 0 || prev.done;
     const cap = counting !== "pieces" ? null : !prev ? null : prev.counting === "binary" ? input.ordered : prev.total;
 
-    out.push({ step, counting, total, cap, open, done, closedShort: counting === "pieces" && closedNow && total < input.ordered });
+    out.push({ step, counting, total, target, cap, open, done, closedShort: counting === "pieces" && closedNow && total < target });
   });
   return out;
 }
@@ -212,7 +227,7 @@ export function checkScan(input: TravelerInput, actor: Actor, req: ScanRequest):
     const left = Math.max(0, s.cap - s.total);
     return { ok: false, code: "quantity", message: left === 0 ? "No pieces are available for this step yet." : `Only ${left} more piece${left === 1 ? "" : "s"} can be confirmed here.` };
   }
-  if (s.counting === "cut" && s.total < input.ordered) {
+  if (s.counting === "cut" && s.total < s.target) {
     return { ok: false, code: "cut_short", message: `Only ${s.total} of ${input.ordered} cut. Log the rest on the Saw, or ask a supervisor to close it short.` };
   }
   return { ok: true };

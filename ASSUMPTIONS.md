@@ -97,3 +97,13 @@ Decisions made without blocking on questions. Each is easy to revisit.
 - Only supervisors and up can override (skip order/limits), close short, or reverse, and each needs a written reason. Nothing is ever edited or deleted: corrections are new events.
 - Scan time and person are always set by the server. Each scan carries a one-time id from the phone, so a retry saves it once. No location is recorded for scans.
 - Optional settings (all off by default): require clock-in to scan, require heat/lot on receiving, require carrier and tracking on shipping. Stuck threshold 24 h and QR size 1.5 in are stored for later phases.
+
+## Traveler, Phase 2 (2026-12-16)
+- The traveler page shows only the step(s) the signed-in person can confirm right now, with one big Confirm button. Otherwise it says what's next and who does it.
+- When a step is closed short, the steps after it only need that many pieces (database update `20261217001700_traveler_target.sql`).
+- Saw logs made before the traveler reached the saw don't open the later steps. Cut pieces only count once "Released to saw" is confirmed.
+- Existing work orders already in production start the traveler at "Material received". A supervisor can use **Override** (with a reason) to catch one up.
+- An old or wrong QR key still shows the job (read-only), so people can see where it is, but nothing can be confirmed from it.
+- Opening a traveler from inside the app (the work order's **Traveler** button) needs no key. Those confirmations are marked "manual" and QR scans are marked "scanned".
+- Completed or cancelled work orders show the traveler read-only.
+- "Shipping & receiving" doesn't appear in the Departments on/off list or as a machine department: it's only a group you tick for people.

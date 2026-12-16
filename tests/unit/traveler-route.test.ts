@@ -86,6 +86,13 @@ describe("happy path (standard route)", () => {
 });
 
 describe("blocked moves", () => {
+  it("saw logs made before the traveler reaches the saw don't open later steps", () => {
+    const i = wo([], { sawTotal: 100 });
+    expect(stateOf(i, "ready_at_workstation").open).toBe(false);
+    expect(availableConfirms(i, sawOp)).toEqual([]);
+    const released = wo([ev("material_received"), ev("released_to_saw")], { sawTotal: 40 });
+    expect(stateOf(released, "ready_at_workstation")).toMatchObject({ open: true, cap: 40 });
+  });
   it("can't skip ahead", () => {
     const i = wo([]);
     expect(ok(i, sawOp, "released_to_saw")).toMatchObject({ ok: false, code: "not_open" });
@@ -173,6 +180,20 @@ describe("supervisor exceptions", () => {
     const i = wo([ev("material_received", "confirm", 90), ev("material_received", "close_step")], { requiresSaw: false });
     expect(stateOf(i, "material_received")).toMatchObject({ done: true, closedShort: true, total: 90 });
     expect(currentStep(deriveState(i))).toBe("ready_at_workstation");
+  });
+  it("after a step is closed short, the next steps only need that many pieces", () => {
+    const i = wo(
+      [ev("material_received", "confirm", 6), ev("material_received", "close_step"), ev("ready_at_workstation", "confirm", 6), ev("received_for_shipping", "confirm", 6)],
+      { requiresSaw: false },
+    );
+    expect(stateOf(i, "ready_at_workstation")).toMatchObject({ target: 6, done: true, closedShort: false });
+    expect(stateOf(i, "received_for_shipping")).toMatchObject({ target: 6, done: true });
+    expect(stateOf(i, "shipped")).toMatchObject({ target: 6, done: false });
+    expect(ok(i, shipper, "shipped", 6)).toEqual({ ok: true });
+  });
+  it("extra blanks received don't raise the target above the order", () => {
+    const i = wo([ev("material_received", "confirm", 12), ev("ready_at_workstation", "confirm", 10)], { requiresSaw: false, ordered: 10 });
+    expect(stateOf(i, "ready_at_workstation")).toMatchObject({ target: 10, done: true });
   });
   it("reverse undoes a binary step and re-confirming is allowed", () => {
     let events = [ev("material_received"), ev("material_received", "reverse")];

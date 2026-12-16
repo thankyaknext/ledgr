@@ -17,6 +17,9 @@ export const workOrderSchema = z.object({
   status: z.enum(WO_STATUSES),
   quantity_ordered: z.coerce.number({ message: "Enter the quantity." }).int().min(1, "At least 1.").max(1_000_000),
   notes: z.string().trim().max(2000).optional(),
+  /** false = material arrives pre-cut (the traveler skips the saw steps). */
+  requires_saw: z.boolean().default(true),
+  requires_milling: z.boolean().default(false),
 });
 
 export const partSchema = z.object({
