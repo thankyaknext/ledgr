@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Package, ClipboardList, Factory, Route } from "lucide-react";
+import { Package, ClipboardList, Factory, Route, QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { requireSession } from "@/lib/auth/session";
 import { atLeast } from "@/lib/auth/roles";
@@ -43,6 +43,7 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
         actions={
           <div className="flex flex-wrap gap-2">
             {travelerHref ? <Button asChild><Link href={travelerHref}><Route /> Traveler</Link></Button> : null}
+            {travelerHref && supervisor ? <Button asChild variant="secondary"><Link href={`${travelerHref}/print`}><QrCode /> Print / QR</Link></Button> : null}
             {supervisor ? (
             <WorkOrderDialog
               trigger="edit"

@@ -34,6 +34,7 @@ export default async function SettingsPage() {
           traveler_require_clock_in: s.traveler_require_clock_in,
           traveler_require_heat_lot: s.traveler_require_heat_lot,
           traveler_require_carrier: s.traveler_require_carrier,
+          traveler_qr_size_in: Number(s.traveler_qr_size_in),
           departments: departments ?? [],
         }}
       />

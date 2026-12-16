@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Route, ListChecks, History as HistoryIcon, Factory, Settings } from "lucide-react";
+import { Route, ListChecks, History as HistoryIcon, Factory, Settings, QrCode } from "lucide-react";
 import { requireSession } from "@/lib/auth/session";
 import { atLeast } from "@/lib/auth/roles";
 import { PageHeader } from "@/components/workspace/page-header";
@@ -62,7 +62,12 @@ export default async function TravelerPage({ params, searchParams }: { params: P
         eyebrow={<span>Traveler · <span className="tabular">{opened.short_id}</span></span>}
         title={wo.number}
         description={[wo.customer, `${wo.quantity_ordered} pcs`, wo.due_date ? `Due ${wo.due_date}` : null].filter(Boolean).join(" · ")}
-        actions={<Button asChild variant="secondary"><Link href={`/orders/${wo.id}`}>Work order</Link></Button>}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="secondary"><Link href={`/orders/${wo.id}`}>Work order</Link></Button>
+            {supervisor ? <Button asChild variant="secondary"><Link href={`/t/${opened.short_id}/print`}><QrCode /> Print / QR</Link></Button> : null}
+          </div>
+        }
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-2">

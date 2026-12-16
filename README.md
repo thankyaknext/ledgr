@@ -220,7 +220,8 @@ Supervisors and up can confirm any step. Tick "Shipping & receiving" for people 
 - The key is a keyed hash, so it can't be guessed. It carries no job or personal details.
 - Opening the link still needs you to be signed in to the company. After you sign in you land back on the traveler.
 - Replacing a printout makes the old one show "This printout was replaced", with no buttons.
-- Printing arrives in a later phase.
+- **Printing** (supervisors): the traveler's or work order's **Print / QR** button. It offers a letter traveler sheet (black and white, QR top-right, paper-backup boxes) or a sheet of 6 QR stickers for existing paper work-order sheets and material tags. The QR can also be downloaded as PNG or SVG for label printers. Size is in Settings (default 1.5 in).
+- **Replace QR** makes a new code; every older printout then shows "replaced". The QR always points to the live address (`NEXT_PUBLIC_SITE_URL`). On a local test PC it points to `localhost`, which a phone can't open.
 
 **What a confirmation proves.** That a signed-in person tapped Confirm at that time; the time and the person are set by the server, not the phone. It doesn't prove the parts are really there or the count is right. No location is recorded. With the shared temporary password, anyone could sign in as anyone, so each person should set their own password before relying on it.
 

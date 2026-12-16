@@ -1,6 +1,6 @@
 # Traveler system: Phase 0 discovery and plan
 
-Status: **approved 2026-12-16; Phases 1–2 done.**
+Status: **approved 2026-12-16; Phases 1–3 done.**
 Spec: "Master prompt: Add a Traveler System (QR scan-event tracking)", received 2026-12-16.
 The spec's references to an experimental branch and a live checklist-only trial are out of date: there is one branch and no trial mode.
 
@@ -192,7 +192,7 @@ This is a per-company setting asked for by the spec, not a return of the old tri
 
 1. **Phase 1 (done 2026-12-16).** Migration, state machine (TS + SQL), RPCs, RLS and all tests. Show passing tests. You run `db push`.
 2. **Phase 2 (done 2026-12-16).** Traveler page and scan flow, behind the switch. Also: the on/off switch and the two requirement settings in Admin → Settings, and Pre-cut / Goes to milling on the work order form (both brought forward from Phase 4 so Phase 2 can be tried).
-3. **Phase 3.** Printable traveler and material tag.
+3. **Phase 3 (done 2026-12-16).** QR generator and printing: `/t/<id>/print` (supervisors). Includes a letter traveler sheet (black and white, QR top-right, paper-backup boxes) and a sheet of 6 QR stickers for existing paper work-order sheets and material tags. Also PNG/SVG download, Replace QR, and a QR size setting.
 4. **Phase 4.** Work-order traveler view and board, supervisor exceptions, settings.
 5. **Phase 5.** Station QR codes, only when you ask.
 
@@ -201,3 +201,23 @@ After each phase:
 - files touched
 - assumptions
 - exact phone-test steps
+
+## 9. Future: uploaded work-order sheets with the QR stamped on (requested 2026-12-16, not built)
+
+The user wants to upload the shop's own work-order sheets later and have each one's QR code added automatically. How it would work:
+
+1. **Upload.** On the work order page, a supervisor uploads the sheet as a PDF, or as a phone photo that gets turned into a PDF. It's stored privately in Supabase Storage under the company's folder, using the same rules as setup photos.
+2. **Stamp.** The server adds the traveler QR, its 8-character id and the work order number into a corner of page 1, using `pdf-lib`. The original upload is kept, and the stamped copy is made from it. Users can't edit either.
+3. **Replace QR.** When the QR is replaced, the stamped copy is made again, so the newest printout always matches.
+4. **Print.** "Print work-order sheet" opens the stamped PDF.
+
+Already built for this:
+- `features/traveler/qr.ts` (`qrSvg`, `travelerLink`) makes the same code the print page uses.
+- The QR holds no job data, so stamping it on an outside document is safe.
+
+To decide when it's built:
+- Where the sheets come from: a PDF exported from other software, or scans/photos?
+- Which corner is always blank on the shop's sheet? A sample sheet would settle this.
+- One sheet per work order, or several pages?
+
+It will need one migration (a table for uploaded sheets) and a storage bucket rule.

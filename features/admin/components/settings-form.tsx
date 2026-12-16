@@ -26,6 +26,7 @@ export interface SettingsValue {
   traveler_require_clock_in: boolean;
   traveler_require_heat_lot: boolean;
   traveler_require_carrier: boolean;
+  traveler_qr_size_in: number;
   departments: { key: string; name: string; enabled: boolean }[];
 }
 
@@ -147,6 +148,11 @@ export function SettingsForm({ initial, isOwner, explainer, networks }: { initia
               <Switch id={`set-${key}`} checked={v[key]} disabled={key !== "traveler_enabled" && !v.traveler_enabled} onCheckedChange={(c) => set(key, c)} />
             </div>
           ))}
+          <div className="pt-3">
+            <Field label="Printed QR size" htmlFor="set-qr-size" hint="Width of the QR on the traveler sheet and stickers. 1.5 in reads well from a phone at arm's length." className="sm:max-w-xs">
+              <NumberInput id="set-qr-size" unit="in" value={String(v.traveler_qr_size_in)} onChange={(e) => set("traveler_qr_size_in", Number(e.target.value) || 0)} />
+            </Field>
+          </div>
         </CardContent>
       </Card>
 

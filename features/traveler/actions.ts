@@ -20,3 +20,12 @@ export async function scanTraveler(input: unknown, shortId: string): Promise<Act
   revalidatePath(`/orders/${parsed.data.work_order_id}`);
   return ok(r, parsed.data.kind === "confirm" ? "Confirmed." : "Saved.");
 }
+
+/** Supervisor+: print a new QR. Old printouts stop working (they show "replaced"). Logged in the audit trail. */
+export async function replaceTravelerQr(workOrderId: string, shortId: string): Promise<ActionResult> {
+  const ctx = await requireSession("supervisor");
+  const { error } = await ctx.supabase.rpc("traveler_print_link", { p_work_order: workOrderId, p_rotate: true });
+  if (error) return fail(friendlyDbError(error));
+  revalidatePath(`/t/${shortId}/print`);
+  return ok(undefined, "New QR code made. Print it and throw away the old printouts.");
+}

@@ -495,3 +495,9 @@
     display: none;
   }
 }
+
+/* Printable pages (traveler sheet, QR stickers): US letter, half-inch margins. */
+@page {
+  size: letter;
+  margin: 0.5in;
+}

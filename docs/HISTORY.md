@@ -129,6 +129,15 @@ What was asked for and what was decided, in order. Newest last. (The original sp
 - Tests: 86 unit/DB, 17 Playwright (2 new). axe shows 0 violations on the traveler page at 375 and 1366 px, light and dark.
 - **Needs `npx supabase db push --linked`** (one new migration).
 
+## 2026-12-16: Traveler Phase 3 (QR generator and printing)
+- `/t/<id>/print` (supervisors), opened from **Print / QR** on the traveler and work order pages.
+  - **Traveler sheet:** letter size, black and white, QR top-right with the 8-character id, and the route with paper-backup boxes for pieces, initials and date.
+  - **QR stickers:** 6 per page, for the shop's existing paper sheets.
+  - PNG/SVG download, **Replace QR** (old printouts then show "replaced"), and a QR size setting.
+- The QR was checked with a decoder: it reads back as the exact link.
+- Planned next (user's request): upload the shop's own work-order sheets and stamp the QR on automatically (`docs/traveler/PLAN.md` §9).
+- No new migration.
+
 ## Open items
 - Finish hosting: DNS valid, first-run `/setup`, `setup:shop`, trusted network (`docs/DEPLOY.md`). Then mark it live in `CLAUDE.md`.
 - Resolve L20/L21 models and whether to add the Manual Mill; add the real mills.

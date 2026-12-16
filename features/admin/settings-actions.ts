@@ -26,6 +26,7 @@ const settingsSchema = z.object({
   traveler_require_clock_in: z.boolean(),
   traveler_require_heat_lot: z.boolean(),
   traveler_require_carrier: z.boolean(),
+  traveler_qr_size_in: z.coerce.number().min(1, "At least 1 inch, so phones can read it.").max(4, "At most 4 inches."),
   departments: z.record(z.string(), z.boolean()),
 });
 

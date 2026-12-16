@@ -107,3 +107,12 @@ Decisions made without blocking on questions. Each is easy to revisit.
 - Opening a traveler from inside the app (the work order's **Traveler** button) needs no key. Those confirmations are marked "manual" and QR scans are marked "scanned".
 - Completed or cancelled work orders show the traveler read-only.
 - "Shipping & receiving" doesn't appear in the Departments on/off list or as a machine department: it's only a group you tick for people.
+
+## Traveler, Phase 3: QR and printing (2026-12-16)
+- Only supervisors and up can open the print page, because it shows the secret part of the link. Operators scan; they don't print.
+- QR codes are made on the server (`qrcode` package) as black-on-white SVG with error correction Q (about 25% of the code can be dirty or torn). A decoder test confirms the printed code reads back as the exact link.
+- The link always uses the live address (`NEXT_PUBLIC_SITE_URL`), not the address of the PC that printed it, so codes printed from a preview or a local PC still point to the real app.
+- The printed sheet is black and white on purpose, whatever the screen theme.
+- QR stickers: 6 per letter page, each with the work order number, part, quantity and 8-character id, so someone without a phone can still type the id.
+- Reprinting doesn't change the code; only **Replace QR** does.
+- Future (not built): uploaded work-order sheets with the QR stamped on automatically. See `docs/traveler/PLAN.md` §9.
