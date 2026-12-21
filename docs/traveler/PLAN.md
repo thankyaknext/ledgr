@@ -221,3 +221,11 @@ To decide when it's built:
 - One sheet per work order, or several pages?
 
 It will need one migration (a table for uploaded sheets) and a storage bucket rule.
+
+### 9.1 What the shop's sheets look like (two samples, 2026-12-21)
+
+- **What a sheet is.** Each "work-order sheet" is the **customer's engineering drawing**, printed in landscape, one page ("Sheet 1 of 1"). CSR handwrites a header on it (QTY, WO#, PO#, Material Grade, Material Size, Heat #) and stamps it "ORIGINAL". It's then scanned to PDF.
+- **Layouts differ by customer.** On one sample the bottom-left is blank; on the other it holds a NOTES box with a machining instruction. A "blank corner" placement covered that note in a mock-up, so **placing the QR on the drawing is unsafe**.
+- **Recommended: a side column.** The page becomes US letter landscape. The drawing is shrunk to about 83% on the left, and a 1.7 in column on the right holds the QR, the work order number and the 8-character id. Nothing on the drawing is ever covered. Drawings already say "do not scale", so the smaller size doesn't change how they're read.
+- **Optional:** the column could also print QTY, WO#, PO#, material grade and size from the work order, and the heat # once "Material received" records it, replacing the handwriting.
+- **Data question:** the M-number written in the **PO#** box (for example M011707-03) has the same format as what the app stores as WO-1539's *part number* (M016328-01). The drawings carry their own part numbers (for example M601-56-610). If the M-number is really the PO, work orders need a PO field and WO-1539's data should be corrected.
