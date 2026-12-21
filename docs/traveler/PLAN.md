@@ -1,6 +1,6 @@
 # Traveler system: Phase 0 discovery and plan
 
-Status: **approved 2026-12-16; Phases 1–3 done.**
+Status: **approved 2026-12-16; Phases 1–3 done; uploaded sheets (§9) done 2026-12-21.**
 Spec: "Master prompt: Add a Traveler System (QR scan-event tracking)", received 2026-12-16.
 The spec's references to an experimental branch and a live checklist-only trial are out of date: there is one branch and no trial mode.
 
@@ -202,7 +202,16 @@ After each phase:
 - assumptions
 - exact phone-test steps
 
-## 9. Future: uploaded work-order sheets with the QR stamped on (requested 2026-12-16, not built)
+## 9. Uploaded work-order sheets with the header and QR added (requested 2026-12-16, built 2026-12-21)
+
+**As built (user's choices 2026-12-21: option 1 below, header gap; the M-number is the PO number; customers email PDFs; the app fills in the header):**
+- Work order page → **Work order sheet** (supervisors, traveler on): upload the customer's PDF. Stored privately in bucket `work-order-sheets` under `<org>/work-orders/<wo>/`; table `work_order_sheets` (migration `20261221001800_work_order_sheets.sql`). The upload is never changed; removing a sheet is a soft delete.
+- **Print with QR** (`/api/work-orders/<id>/sheets/<sheetId>`, supervisors) stamps page 1 on every print (`features/traveler/stamp.ts`): QTY / WO# / PO# on the left, the 0.8 in QR + 8-character id in the gap, Material Grade / Material Size / Heat # on the right, in the same places CSR writes them by hand. Values come from the work order, its parts, and the latest heat # (traveler receiving, else Saw logs). Because it's made on each print, a replaced QR or a new heat # shows up automatically.
+- Layout is designed on letter landscape and scaled to the page width, so printed fit-to-letter the QR is 0.8 in.
+- **Blank check:** on upload the browser renders page 1 (pdfjs-dist) and looks for ink in the header areas (`features/traveler/sheet-layout.ts`). Clear → header goes in the top margin (drawing full size). Not clear → the app suggests **a band above the drawing** (page gets taller, nothing covered). The supervisor can switch either way at any time.
+- New fields: **PO #** on work orders (`po_number`), **Material size** on parts (`material_size`).
+
+The original plan, kept for the record:
 
 The user wants to upload the shop's own work-order sheets later and have each one's QR code added automatically. How it would work:
 

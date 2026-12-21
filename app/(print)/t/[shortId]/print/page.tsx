@@ -60,6 +60,7 @@ export default async function PrintTravelerPage({ params, searchParams }: { para
                 <h1 className="mt-1 text-[26pt] font-bold leading-none tracking-tight">{wo.number}</h1>
                 <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[10.5pt]">
                   {wo.customer ? (<><dt className="font-semibold">Customer</dt><dd>{wo.customer}</dd></>) : null}
+                  {wo.po_number ? (<><dt className="font-semibold">PO #</dt><dd>{wo.po_number}</dd></>) : null}
                   <dt className="font-semibold">Quantity</dt>
                   <dd>{wo.quantity_ordered} pcs</dd>
                   {wo.due_date ? (<><dt className="font-semibold">Due</dt><dd>{wo.due_date}</dd></>) : null}

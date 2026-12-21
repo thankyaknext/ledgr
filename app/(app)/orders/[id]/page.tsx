@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Package, ClipboardList, Factory, Route, QrCode } from "lucide-react";
+import { Package, ClipboardList, Factory, Route, QrCode, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { requireSession } from "@/lib/auth/session";
 import { atLeast } from "@/lib/auth/roles";
@@ -14,6 +14,8 @@ import { PartDialog, WorkOrderDialog } from "@/features/work-orders/components/f
 import { WorkOrderStatusBadge } from "@/features/work-orders/components/status-badge";
 import { listProductionLogs } from "@/features/production/queries";
 import { LogTable } from "@/features/production/components/log-table";
+import { listSheets } from "@/features/traveler/sheets";
+import { WorkOrderSheets } from "@/features/traveler/components/work-order-sheets";
 
 export default async function WorkOrderPage({ params }: { params: Promise<{ id: string }> }) {
   const ctx = await requireSession();
@@ -28,6 +30,7 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
   ]);
   const travelerHref = ctx.settings.traveler_enabled && traveler ? `/t/${traveler.short_id}` : null;
   const supervisor = atLeast(ctx.role, "supervisor");
+  const sheets = travelerHref && supervisor ? await listSheets(ctx, id) : null;
   const all = [...stagesBy.values()];
   const totalCut = all.reduce((s, p) => s + (p.stages[0]?.done ?? 0), 0);
   const totalFinished = all.reduce((s, p) => s + Math.min(p.required, p.finished), 0);
@@ -39,7 +42,7 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
         tone="blue"
         eyebrow={<Link href="/orders" className="hover:underline">Work orders</Link>}
         title={<span className="flex flex-wrap items-center gap-3">{wo.number} <WorkOrderStatusBadge status={wo.status} /></span>}
-        description={[wo.customer, wo.due_date ? `Due ${wo.due_date}` : null].filter(Boolean).join(" · ")}
+        description={[wo.customer, wo.po_number ? `PO# ${wo.po_number}` : null, wo.due_date ? `Due ${wo.due_date}` : null].filter(Boolean).join(" · ")}
         actions={
           <div className="flex flex-wrap gap-2">
             {travelerHref ? <Button asChild><Link href={travelerHref}><Route /> Traveler</Link></Button> : null}
@@ -47,7 +50,7 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
             {supervisor ? (
             <WorkOrderDialog
               trigger="edit"
-              initial={{ id: wo.id, number: wo.number, customer: wo.customer ?? "", due_date: wo.due_date ?? "", status: wo.status, quantity_ordered: String(wo.quantity_ordered), notes: wo.notes ?? "", requires_saw: wo.requires_saw, requires_milling: wo.requires_milling }}
+              initial={{ id: wo.id, number: wo.number, customer: wo.customer ?? "", po_number: wo.po_number ?? "", due_date: wo.due_date ?? "", status: wo.status, quantity_ordered: String(wo.quantity_ordered), notes: wo.notes ?? "", requires_saw: wo.requires_saw, requires_milling: wo.requires_milling }}
             />
             ) : null}
           </div>
@@ -78,7 +81,7 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
                   </Link>
                   <StageBars stages={st?.stages ?? []} required={req} label={p.part_number} />
                   {supervisor ? (
-                    <PartDialog workOrderId={wo.id} initial={{ id: p.id, work_order_id: wo.id, name: p.name, part_number: p.part_number, revision: p.revision ?? "", material: p.material ?? "", quantity: p.quantity ? String(p.quantity) : "", operations: p.operations.join(", ") }} />
+                    <PartDialog workOrderId={wo.id} initial={{ id: p.id, work_order_id: wo.id, name: p.name, part_number: p.part_number, revision: p.revision ?? "", material: p.material ?? "", material_size: p.material_size ?? "", quantity: p.quantity ? String(p.quantity) : "", operations: p.operations.join(", ") }} />
                   ) : null}
                 </li>
               );
@@ -88,6 +91,13 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
           </>
         )}
       </section>
+
+      {sheets ? (
+        <section className="mb-10">
+          <SectionHeading title="Work order sheet" icon={FileText} count={sheets.length} />
+          <WorkOrderSheets orgId={ctx.org.id} workOrderId={wo.id} sheets={sheets} />
+        </section>
+      ) : null}
 
       <section>
         <SectionHeading title="Recent production" icon={Factory} actions={<a className="inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline sm:min-h-0" href={`/api/export/production?wo=${wo.id}`}>Export CSV</a>} />

@@ -13,6 +13,8 @@ export const workOrderSchema = z.object({
   id: z.string().uuid().optional(),
   number: z.string().trim().min(1, "Enter the work order number.").max(40),
   customer: z.string().trim().max(120).optional(),
+  /** The customer's PO / part order number (the M-number on CSR sheets). */
+  po_number: z.string().trim().max(60).optional(),
   due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("").transform(() => undefined)),
   status: z.enum(WO_STATUSES),
   quantity_ordered: z.coerce.number({ message: "Enter the quantity." }).int().min(1, "At least 1.").max(1_000_000),
@@ -29,6 +31,8 @@ export const partSchema = z.object({
   part_number: z.string().trim().min(1, "Enter the part number.").max(60),
   revision: z.string().trim().max(20).optional(),
   material: z.string().trim().max(80).optional(),
+  /** Stock size, e.g. "6.25 RD x 12 ft". */
+  material_size: z.string().trim().max(80).optional(),
   operations: z.preprocess(
     (v) => (typeof v === "string" ? v.split(/[,\s]+/).map((s) => s.trim().toUpperCase()).filter(Boolean) : v),
     z.array(z.string().max(20)).max(12, "Up to 12 operations."),

@@ -539,14 +539,14 @@ isOneToOne: true
                   ]
                 },"parts": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"id": string,"material": string | null,"name": string,"operations": (string)[],"organization_id": string,"part_number": string,"quantity": number | null,"revision": string | null,"updated_at": string,"updated_by": string | null,"work_order_id": string
+                    "created_at": string,"created_by": string | null,"id": string,"material": string | null,"material_size": string | null,"name": string,"operations": (string)[],"organization_id": string,"part_number": string,"quantity": number | null,"revision": string | null,"updated_at": string,"updated_by": string | null,"work_order_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"material"?: string | null,"name": string,"operations"?: (string)[],"organization_id": string,"part_number": string,"quantity"?: number | null,"revision"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"work_order_id": string
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"material"?: string | null,"material_size"?: string | null,"name": string,"operations"?: (string)[],"organization_id": string,"part_number": string,"quantity"?: number | null,"revision"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"work_order_id": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"material"?: string | null,"name"?: string,"operations"?: (string)[],"organization_id"?: string,"part_number"?: string,"quantity"?: number | null,"revision"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"work_order_id"?: string
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"material"?: string | null,"material_size"?: string | null,"name"?: string,"operations"?: (string)[],"organization_id"?: string,"part_number"?: string,"quantity"?: number | null,"revision"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"work_order_id"?: string
                   }
                   Relationships: [
                     {
@@ -1079,16 +1079,54 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"work_orders": {
+                },"work_order_sheets": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"customer": string | null,"due_date": string | null,"id": string,"notes": string | null,"number": string,"organization_id": string,"quantity_ordered": number,"requires_milling": boolean,"requires_saw": boolean,"status": Database["public"]['Enums']["work_order_status"],"updated_at": string,"updated_by": string | null
+                    "created_at": string,"deleted_at": string | null,"deleted_by": string | null,"file_name": string,"header_mode": string,"id": string,"organization_id": string,"page_count": number,"size_bytes": number,"storage_path": string,"uploaded_by": string,"work_order_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"customer"?: string | null,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number": string,"organization_id": string,"quantity_ordered": number,"requires_milling"?: boolean,"requires_saw"?: boolean,"status"?: Database["public"]['Enums']["work_order_status"],"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"file_name": string,"header_mode"?: string,"id"?: string,"organization_id": string,"page_count": number,"size_bytes": number,"storage_path": string,"uploaded_by"?: string,"work_order_id": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"customer"?: string | null,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number"?: string,"organization_id"?: string,"quantity_ordered"?: number,"requires_milling"?: boolean,"requires_saw"?: boolean,"status"?: Database["public"]['Enums']["work_order_status"],"updated_at"?: string,"updated_by"?: string | null
+                    "created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"file_name"?: string,"header_mode"?: string,"id"?: string,"organization_id"?: string,"page_count"?: number,"size_bytes"?: number,"storage_path"?: string,"uploaded_by"?: string,"work_order_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "work_order_sheets_deleted_by_fkey"
+      columns: ["deleted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "work_order_sheets_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "work_order_sheets_organization_id_work_order_id_fkey"
+      columns: ["organization_id","work_order_id"]
+isOneToOne: false
+      referencedRelation: "work_orders"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "work_order_sheets_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"work_orders": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"customer": string | null,"due_date": string | null,"id": string,"notes": string | null,"number": string,"organization_id": string,"po_number": string | null,"quantity_ordered": number,"requires_milling": boolean,"requires_saw": boolean,"status": Database["public"]['Enums']["work_order_status"],"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"customer"?: string | null,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number": string,"organization_id": string,"po_number"?: string | null,"quantity_ordered": number,"requires_milling"?: boolean,"requires_saw"?: boolean,"status"?: Database["public"]['Enums']["work_order_status"],"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"customer"?: string | null,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number"?: string,"organization_id"?: string,"po_number"?: string | null,"quantity_ordered"?: number,"requires_milling"?: boolean,"requires_saw"?: boolean,"status"?: Database["public"]['Enums']["work_order_status"],"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {

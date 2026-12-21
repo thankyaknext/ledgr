@@ -124,3 +124,37 @@ test("traveler: signing in from a scanned link comes back to the traveler", asyn
   await page.goto("/t/abcdefgh?k=x");
   await expect(page).toHaveURL(/\/\?next=%2Ft%2Fabcdefgh/);
 });
+
+test("traveler: a supervisor uploads the customer's PDF and prints it with the header and QR added", async ({ page }) => {
+  // Runs after the first test, which turned the traveler on.
+  const { PDFDocument } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+  const p = doc.addPage([792, 612]);
+  p.drawRectangle({ x: 36, y: 36, width: 720, height: 460, borderWidth: 1 }); // drawing frame, top margin left blank
+  const buffer = Buffer.from(await doc.save());
+
+  await signIn(page, "jeffrey.penalba");
+  await page.goto("/orders");
+  await page.goto((await page.getByRole("link", { name: "WO-1539", exact: true }).first().getAttribute("href"))!);
+  await expect(page.getByText("PO# M016328-01")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Work order sheet/ })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.locator('input[type=file][accept*="pdf"]').setInputFiles({ name: "drawing.pdf", mimeType: "application/pdf", buffer });
+  await expect(page.getByText(/top margin is blank/)).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(page.getByText("Work order sheet uploaded.")).toBeVisible();
+
+  const href = await page.getByRole("link", { name: "Print with QR" }).first().getAttribute("href");
+  const res = await page.request.get(href!);
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toBe("application/pdf");
+  const out = await PDFDocument.load(await res.body());
+  expect(out.getPageCount()).toBe(1);
+  expect(out.getPage(0).getSize()).toEqual({ width: 792, height: 612 }); // drawing not shrunk
+
+  // Operators can't print sheets (the QR is a key).
+  await page.context().clearCookies();
+  await signIn(page, "justin.brunner");
+  const denied = await page.request.get(href!);
+  expect(denied.status()).toBe(403);
+});

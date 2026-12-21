@@ -96,6 +96,8 @@ begin
       -- travelers row is created by trigger with the work order
       insert into public.traveler_events (organization_id, work_order_id, step, kind, user_id, client_event_id)
         values (o, w, 'material_received', 'confirm', u, 'rls-fixture-' || v_state);
+      insert into public.work_order_sheets (organization_id, work_order_id, storage_path, file_name, size_bytes, page_count, uploaded_by)
+        values (o, w, o::text || '/work-orders/x.pdf', 'x.pdf', 10, 1, u);
       update public.work_orders set notes = 'audited' where id = w; -- creates an audit_log row
       insert into storage.objects (bucket_id, name, owner_id) values ('shop-photos', o::text || '/rls-test.jpg', u::text);
       if v_state = 'A' then wa := w; pa := p; ma := m; la := l; ta := tl; sa := s; ca := c; ra := rr; ea := e; sia := si;

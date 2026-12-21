@@ -16,6 +16,7 @@ type WO = {
   id?: string;
   number: string;
   customer: string;
+  po_number: string;
   due_date: string;
   status: (typeof WO_STATUSES)[number];
   quantity_ordered: string;
@@ -27,7 +28,7 @@ type WO = {
 export function WorkOrderDialog({ initial, trigger }: { initial?: WO; trigger?: "edit" | "new" }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
-  const [v, setV] = React.useState<WO>(initial ?? { number: "", customer: "", due_date: "", status: "open", quantity_ordered: "", notes: "", requires_saw: true, requires_milling: false });
+  const [v, setV] = React.useState<WO>(initial ?? { number: "", customer: "", po_number: "", due_date: "", status: "open", quantity_ordered: "", notes: "", requires_saw: true, requires_milling: false });
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [error, setError] = React.useState<string | null>(null);
   const [pending, start] = React.useTransition();
@@ -65,9 +66,14 @@ export function WorkOrderDialog({ initial, trigger }: { initial?: WO; trigger?: 
               <NumberInput id="wo-qty" integer value={v.quantity_ordered} onChange={(e) => setV({ ...v, quantity_ordered: e.target.value.replace(/\D/g, "") })} />
             </Field>
           </div>
-          <Field label="Customer" htmlFor="wo-cust">
-            <Input id="wo-cust" value={v.customer} onChange={(e) => setV({ ...v, customer: e.target.value })} />
-          </Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Customer" htmlFor="wo-cust">
+              <Input id="wo-cust" value={v.customer} onChange={(e) => setV({ ...v, customer: e.target.value })} />
+            </Field>
+            <Field label="PO #" htmlFor="wo-po" hint="The customer's part order number">
+              <Input id="wo-po" value={v.po_number} onChange={(e) => setV({ ...v, po_number: e.target.value })} placeholder="M016328-01" />
+            </Field>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Due date" htmlFor="wo-due">
               <Input id="wo-due" type="date" value={v.due_date} onChange={(e) => setV({ ...v, due_date: e.target.value })} />
@@ -98,12 +104,12 @@ export function WorkOrderDialog({ initial, trigger }: { initial?: WO; trigger?: 
   );
 }
 
-type PartV = { id?: string; work_order_id: string; name: string; part_number: string; revision: string; material: string; quantity: string; operations: string };
+type PartV = { id?: string; work_order_id: string; name: string; part_number: string; revision: string; material: string; material_size: string; quantity: string; operations: string };
 
 export function PartDialog({ workOrderId, initial }: { workOrderId: string; initial?: PartV }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
-  const [v, setV] = React.useState<PartV>(initial ?? { work_order_id: workOrderId, name: "", part_number: "", revision: "", material: "", quantity: "", operations: "OP1, OP2" });
+  const [v, setV] = React.useState<PartV>(initial ?? { work_order_id: workOrderId, name: "", part_number: "", revision: "", material: "", material_size: "", quantity: "", operations: "OP1, OP2" });
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [error, setError] = React.useState<string | null>(null);
   const [pending, start] = React.useTransition();
@@ -147,6 +153,11 @@ export function PartDialog({ workOrderId, initial }: { workOrderId: string; init
             <Field label="Material" htmlFor="p-mat">
               <Input id="p-mat" value={v.material} onChange={(e) => setV({ ...v, material: e.target.value })} placeholder="4140 HT" />
             </Field>
+            <Field label="Material size" htmlFor="p-size">
+              <Input id="p-size" value={v.material_size} onChange={(e) => setV({ ...v, material_size: e.target.value })} placeholder="6.25 RD" />
+            </Field>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
             <Field label="Quantity" htmlFor="p-qty" hint="Blank = work order quantity" error={errors.quantity}>
               <NumberInput id="p-qty" integer value={v.quantity} onChange={(e) => setV({ ...v, quantity: e.target.value.replace(/\D/g, "") })} />
             </Field>

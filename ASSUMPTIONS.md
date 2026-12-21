@@ -113,6 +113,15 @@ Decisions made without blocking on questions. Each is easy to revisit.
 - QR codes are made on the server (`qrcode` package) as black-on-white SVG with error correction Q (about 25% of the code can be dirty or torn). A decoder test confirms the printed code reads back as the exact link.
 - The link always uses the live address (`NEXT_PUBLIC_SITE_URL`), not the address of the PC that printed it, so codes printed from a preview or a local PC still point to the real app.
 - The printed sheet is black and white on purpose, whatever the screen theme.
+
+## Uploaded customer drawings (2026-12-21)
+- The M-number on CSR's sheets (e.g. M016328-01) is the customer's **PO (part order) number**, now stored in `work_orders.po_number`. WO-1539's `part_number` still holds M016328-01 until the real drawing part number is known.
+- Only supervisors and up upload and print sheets (the printed QR is a key). Operators scan.
+- The header is added on every print, never saved, so it always shows the current QR, quantity, PO # and heat #.
+- Heat # = the latest heat/lot from traveler receiving; if none, from Saw logs. Several different values are joined with " / ".
+- Material Grade = the parts' material; Material Size = the parts' new **Material size** field. Blank values print as an empty line to fill in by hand.
+- The blank-margin check runs in the browser. If it can't read a PDF it says so, and the supervisor checks the printout.
+- PDFs only, up to 25 MB. Password-protected PDFs are refused with a message.
 - QR stickers: 6 per letter page, each with the work order number, part, quantity and 8-character id, so someone without a phone can still type the id.
 - Reprinting doesn't change the code; only **Replace QR** does.
 - Future (not built): uploaded work-order sheets with the QR stamped on automatically. See `docs/traveler/PLAN.md` §9.

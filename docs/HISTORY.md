@@ -138,8 +138,15 @@ What was asked for and what was decided, in order. Newest last. (The original sp
 - Planned next (user's request): upload the shop's own work-order sheets and stamp the QR on automatically (`docs/traveler/PLAN.md` §9).
 - No new migration.
 
+## 2026-12-21: Customer drawings with the header and QR (traveler §9)
+- From two sample sheets: the shop prints the customer's drawing, writes QTY / WO# / PO# and Material Grade / Size / Heat # by hand at the top, and stamps ORIGINAL. User chose the "header gap" placement (drawing full size), confirmed the M-number is the PO number and that customers email PDFs, and asked for the header to be filled in automatically.
+- Built: PO # on work orders, Material size on parts, PDF upload on the work order page, **Print with QR** that stamps the header + 0.8 in QR on page 1 (`features/traveler/stamp.ts`, pdf-lib), a blank-margin check in the browser (pdfjs-dist) with a "band above the drawing" fallback.
+- Migration `20261221001800_work_order_sheets.sql` (table, bucket, policies). **Needs `npx supabase db push --linked`.**
+- Tests: 91 unit/DB (5 new for stamping), 19 Playwright (1 new: upload, print, operator refused).
+
 ## Open items
 - Finish hosting: DNS valid, first-run `/setup`, `setup:shop`, trusted network (`docs/DEPLOY.md`). Then mark it live in `CLAUDE.md`.
+- WO-1539: the real drawing part number (M016328-01 is the PO #).
 - Resolve L20/L21 models and whether to add the Manual Mill; add the real mills.
 - Real email addresses for staff, and custom SMTP for invites and resets.
 - Optional: force a password change at first sign-in; a separate Supabase project for Vercel previews.

@@ -159,7 +159,7 @@ async function main() {
   const wo = must(
     await db
       .from("work_orders")
-      .insert({ organization_id: orgId, number: "WO-1539", customer: "Tryton Tool Services", due_date: iso(now + 10 * 24 * HOUR).slice(0, 10), status: "in_progress", quantity_ordered: 100 })
+      .insert({ organization_id: orgId, number: "WO-1539", customer: "Tryton Tool Services", po_number: "M016328-01", due_date: iso(now + 10 * 24 * HOUR).slice(0, 10), status: "in_progress", quantity_ordered: 100 })
       .select()
       .single(),
     "work order",

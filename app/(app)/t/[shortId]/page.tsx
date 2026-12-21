@@ -61,7 +61,7 @@ export default async function TravelerPage({ params, searchParams }: { params: P
         icon={Route}
         eyebrow={<span>Traveler · <span className="tabular">{opened.short_id}</span></span>}
         title={wo.number}
-        description={[wo.customer, `${wo.quantity_ordered} pcs`, wo.due_date ? `Due ${wo.due_date}` : null].filter(Boolean).join(" · ")}
+        description={[wo.customer, wo.po_number ? `PO# ${wo.po_number}` : null, `${wo.quantity_ordered} pcs`, wo.due_date ? `Due ${wo.due_date}` : null].filter(Boolean).join(" · ")}
         actions={
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="secondary"><Link href={`/orders/${wo.id}`}>Work order</Link></Button>

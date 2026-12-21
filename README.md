@@ -214,6 +214,15 @@ Material received → Released to saw → Cutting finished → Ready at workstat
 | Received at milling | Milling |
 | Close short, undo, override (with a written reason) | Supervisors, admins, owner |
 
+**Customer drawings with the QR**
+
+On a work order page (supervisors, traveler on), **Upload customer drawing (PDF)**
+stores the PDF the customer emailed. **Print with QR** adds CSR's header
+(QTY, WO#, PO#, Material Grade, Material Size, Heat #) and the traveler QR to
+the top of page 1, in the spots that are normally written by hand. The drawing
+stays full size. If something is already printed there, the app offers a band
+above the drawing instead. The uploaded file is never changed.
+
 Supervisors and up can confirm any step. Tick "Shipping & receiving" for people in Admin → Users.
 
 **Links and QR codes.** The traveler lives at `/t/<8-character id>`. A printed QR adds `?k=<key>`.

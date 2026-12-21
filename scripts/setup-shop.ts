@@ -90,12 +90,12 @@ async function main() {
   console.log(`  machines: ${missing.length} added, ${MACHINES.length - missing.length} already there`);
 
   // Work order WO-1539.
-  const { data: wo } = await db.from("work_orders").select("id").eq("organization_id", org.id).eq("number", "WO-1539").maybeSingle();
+  const { data: wo } = await db.from("work_orders").select("id, po_number").eq("organization_id", org.id).eq("number", "WO-1539").maybeSingle();
   let woId = wo?.id;
   if (!woId) {
     const { data, error } = await db
       .from("work_orders")
-      .insert({ organization_id: org.id, number: "WO-1539", customer: "Tryton Tool Services", status: "in_progress", quantity_ordered: 100 })
+      .insert({ organization_id: org.id, number: "WO-1539", customer: "Tryton Tool Services", po_number: "M016328-01", status: "in_progress", quantity_ordered: 100 })
       .select("id")
       .single();
     if (error || !data) throw new Error(`work order: ${error?.message}`);
@@ -103,6 +103,11 @@ async function main() {
     console.log("  work order WO-1539: added");
   } else {
     console.log("  work order WO-1539: already there");
+    if (!wo?.po_number) {
+      // M016328-01 is the PO (part order) number, not the drawing part number.
+      await db.from("work_orders").update({ po_number: "M016328-01" }).eq("id", woId);
+      console.log("  work order WO-1539: PO # set to M016328-01");
+    }
   }
   const { data: part } = await db.from("parts").select("id").eq("organization_id", org.id).eq("work_order_id", woId).eq("part_number", "M016328-01").maybeSingle();
   if (!part) {
