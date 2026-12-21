@@ -158,3 +158,88 @@ test("traveler: a supervisor uploads the customer's PDF and prints it with the h
   const denied = await page.request.get(href!);
   expect(denied.status()).toBe(403);
 });
+
+test("new work order from a drawing: the PDFs' text fills in the form, and the drawing prints with that header", async ({ page }) => {
+  const { PDFDocument } = await import("pdf-lib");
+  const pdf = async (texts: [string, number, number, number?][]) => {
+    const doc = await PDFDocument.create();
+    const p = doc.addPage([792, 612]);
+    for (const [t, x, y, size = 8] of texts) p.drawText(t, { x, y: 612 - y, size });
+    return Buffer.from(await doc.save());
+  };
+  const stamp = Date.now().toString().slice(-6);
+  const partNo = `NW-${stamp}`;
+  const drawing = await pdf([
+    ["TITLE", 600, 480, 6], ["OUTER ADAPTER", 600, 492, 10], ["PART NO.", 600, 520, 6], [partNo, 600, 533, 10], ["REV", 740, 520, 6], ["B", 742, 533, 10],
+    ["MATERIAL", 350, 520, 6], ["P110", 390, 520, 8], ["THIS DRAWING IS THE PROPERTY OF NORTHWIND TOOLS INC. DO NOT COPY", 40, 580, 5],
+  ]);
+  const po = await pdf([
+    ["PO Number:", 600, 60], [`M${stamp}-01`, 660, 60], ["Due Date:", 600, 75], ["15-Jan-2027", 660, 75],
+    ["Part Number", 90, 200], ["Qty", 500, 200], ["OTHER-77", 90, 215], ["5", 500, 215], [partNo, 90, 230], ["40", 500, 230],
+  ]);
+  const scan = await pdf([]);
+
+  await signIn(page, "jeffrey.penalba");
+  await page.goto("/orders");
+  await expect(page.getByRole("link", { name: "New from drawing" })).toBeVisible();
+  await page.goto("/orders/from-drawing");
+  await page.waitForLoadState("networkidle");
+  const pick = (kind: string, name: string, buffer: Buffer) => page.locator(`#pick-${kind}`).setInputFiles({ name, mimeType: "application/pdf", buffer });
+
+  // A scan has no text: say so, and leave the fields for typing.
+  await pick("drawing", "scan.pdf", scan);
+  await expect(page.getByText(/is a picture \(a scan\)/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByLabel(/^Part number/)).toHaveValue("");
+  await page.getByRole("button", { name: "Create work order" }).click();
+  await expect(page.getByText("Enter the part number.")).toBeVisible();
+
+  await pick("drawing", "drawing.pdf", drawing);
+  await expect(page.getByLabel(/^Part number/)).toHaveValue(partNo);
+  await expect(page.getByLabel(/^Revision/)).toHaveValue("B");
+  await expect(page.getByLabel(/^Part name/)).toHaveValue("OUTER ADAPTER");
+  await expect(page.getByLabel(/^Material$/)).toHaveValue("P110");
+  await expect(page.getByLabel(/^Customer/)).toHaveValue("NORTHWIND TOOLS INC.");
+  await expect(page.getByLabel(/^Work order #/)).toHaveValue("WO-1540");
+
+  // Typed values survive reading the PO; the PO line for this part gives the quantity.
+  await page.getByLabel(/^Material size/).fill("3.5 x 1.75");
+  await pick("po", "po.pdf", po);
+  await expect(page.getByLabel(/^PO #/)).toHaveValue(`M${stamp}-01`);
+  await expect(page.getByLabel(/^Quantity/)).toHaveValue("40");
+  await expect(page.getByLabel(/^Due date/)).toHaveValue("2027-01-15");
+  await expect(page.getByLabel(/^Material size/)).toHaveValue("3.5 x 1.75");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.getByRole("button", { name: "Create work order" }).click();
+  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/, { timeout: 20_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("WO-1540");
+  await expect(page.getByText(`PO# M${stamp}-01`)).toBeVisible();
+  await expect(page.getByText("drawing.pdf")).toBeVisible();
+  const res = await page.request.get((await page.getByRole("link", { name: "Print with QR" }).first().getAttribute("href"))!);
+  expect(res.status()).toBe(200);
+  const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const printed = await (await getDocument({ data: new Uint8Array(await res.body()), verbosity: 0 }).promise).getPage(1);
+  const words = (await printed.getTextContent()).items.map((i) => ("str" in i ? i.str : "")).join(" ");
+  for (const w of ["40", "WO-1540", `M${stamp}-01`, "P110", "3.5 x 1.75"]) expect(words).toContain(w);
+});
+
+test("uploading a drawing to an existing work order fills in only what's blank", async ({ page }) => {
+  const { PDFDocument } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+  const p = doc.addPage([792, 612]);
+  for (const [t, x, y] of [["MATERIAL: 4140 HT", 350, 500], ["MATERIAL SIZE: 6.5 RD", 350, 520], ["PART NO. XX-12345", 600, 520]] as const) p.drawText(t, { x, y: 612 - y, size: 8 });
+
+  await signIn(page, "jeffrey.penalba");
+  await page.goto("/orders");
+  await page.goto((await page.getByRole("link", { name: "WO-1539", exact: true }).first().getAttribute("href"))!);
+  await page.waitForLoadState("networkidle");
+  await page.locator('input[type=file][accept*="pdf"]').setInputFiles({ name: "sized.pdf", mimeType: "application/pdf", buffer: Buffer.from(await doc.save()) });
+  // WO-1539 already has a material, so only the size is offered.
+  await expect(page.getByText(/Read from the drawing\. Check it: Material size: 6\.5 RD$/)).toBeVisible({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(page.getByText("Work order sheet uploaded.")).toBeVisible();
+  await expect(page.getByText("sized.pdf")).toBeVisible();
+  await page.getByRole("button", { name: "Edit" }).last().click();
+  await expect(page.getByLabel("Material size")).toHaveValue("6.5 RD");
+  await expect(page.getByLabel("Material", { exact: true })).toHaveValue("4145H MOD");
+});

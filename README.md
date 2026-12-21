@@ -223,6 +223,16 @@ the top of page 1, in the spots that are normally written by hand. The drawing
 stays full size. If something is already printed there, the app offers a band
 above the drawing instead. The uploaded file is never changed.
 
+**New work order from a drawing**
+
+Work orders → **New from drawing** (supervisors). Choose the drawing and,
+optionally, the customer's PO. The app reads the text inside the PDFs, fills in
+the work order and part, and shows where each value came from. A person checks
+it and presses Create. No AI or outside service: the PDFs are read in the
+browser, the drawing is saved with the work order, and the PO isn't stored.
+Scans are pictures with no text, so nothing can be read from them. Uploading a
+drawing to an existing work order offers to fill in only its blank fields.
+
 Supervisors and up can confirm any step. Tick "Shipping & receiving" for people in Admin → Users.
 
 **Links and QR codes.** The traveler lives at `/t/<8-character id>`. A printed QR adds `?k=<key>`.

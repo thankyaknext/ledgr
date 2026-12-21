@@ -3,55 +3,20 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { FileUp, Printer, Download, Trash2, ArrowUpToLine, AlignVerticalJustifyStart } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Chip } from "@/components/workspace/chip";
-import { headerZones } from "../sheet-layout";
-import { addWorkOrderSheet, removeWorkOrderSheet, setSheetHeaderMode } from "../sheet-actions";
+import { fillWorkOrderBlanks } from "@/features/work-orders/actions";
+import { FIELD_LABEL, type FieldKey, type FoundFields } from "@/features/work-orders/drawing-text";
+import { inspectPdf, pdfProblem, uploadSheet } from "../pdf-browser";
+import { removeWorkOrderSheet, setSheetHeaderMode } from "../sheet-actions";
 
 type Mode = "margin" | "strip";
 type Sheet = { id: string; file_name: string; size_bytes: number; page_count: number; header_mode: Mode; created_at: string; uploader: string | null };
 type Check = { state: "checking" } | { state: "clear" } | { state: "busy" } | { state: "unknown" };
 
-const MAX = 25 * 1024 * 1024;
-
-/**
- * Renders page 1 in the browser and looks for ink where the header and QR go.
- * Returns "unknown" if the PDF can't be rendered here (the supervisor then checks the preview).
- */
-async function checkTopMargin(bytes: ArrayBuffer): Promise<"clear" | "busy" | "unknown"> {
-  try {
-    const pdfjs = await import("pdfjs-dist");
-    pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
-    const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)) }).promise;
-    const page = await doc.getPage(1);
-    const base = page.getViewport({ scale: 1 });
-    const viewport = page.getViewport({ scale: 1000 / base.width });
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.ceil(viewport.width);
-    canvas.height = Math.ceil(viewport.height);
-    const g = canvas.getContext("2d", { willReadFrequently: true });
-    if (!g) return "unknown";
-    await page.render({ canvasContext: g, viewport }).promise;
-    for (const z of headerZones(base.width, base.height)) {
-      const x = Math.floor(z.x * canvas.width), y = Math.floor(z.y * canvas.height);
-      const w = Math.max(1, Math.floor(z.w * canvas.width)), h = Math.max(1, Math.floor(z.h * canvas.height));
-      const px = g.getImageData(x, y, w, h).data;
-      let dark = 0;
-      for (let i = 0; i < px.length; i += 4) if (0.299 * px[i]! + 0.587 * px[i + 1]! + 0.114 * px[i + 2]! < 170) dark++;
-      // Scans have speckle; more than ~0.4% dark pixels means something is printed there.
-      if (dark / (w * h) > 0.004) return "busy";
-    }
-    void doc.destroy();
-    return "clear";
-  } catch {
-    return "unknown";
-  }
-}
-
-export function WorkOrderSheets({ orgId, workOrderId, sheets }: { orgId: string; workOrderId: string; sheets: Sheet[] }) {
+export function WorkOrderSheets({ orgId, orgName, workOrderId, sheets, blanks }: { orgId: string; orgName: string; workOrderId: string; sheets: Sheet[]; /** Header fields still empty on this work order. */ blanks: FieldKey[] }) {
   const router = useRouter();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [file, setFile] = React.useState<File | null>(null);
@@ -59,18 +24,23 @@ export function WorkOrderSheets({ orgId, workOrderId, sheets }: { orgId: string;
   const [mode, setMode] = React.useState<Mode>("margin");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [found, setFound] = React.useState<FoundFields>({});
+  const [fill, setFill] = React.useState(true);
   const [removing, setRemoving] = React.useState<Sheet | null>(null);
 
   async function onPick(f: File | undefined) {
     setError(null);
     if (!f) return;
-    if (f.type && f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) return setError("Choose a PDF file.");
-    if (f.size > MAX) return setError("The PDF is larger than 25 MB.");
+    const problem = pdfProblem(f);
+    if (problem) return setError(problem);
     setFile(f);
+    setFound({});
+    setFill(true);
     setCheck({ state: "checking" });
-    const result = await checkTopMargin(await f.arrayBuffer());
-    setCheck({ state: result });
-    setMode(result === "busy" ? "strip" : "margin");
+    const { margin, read } = await inspectPdf(f, "drawing", { ownName: orgName });
+    setFound(Object.fromEntries(blanks.flatMap((k) => (read.fields[k] ? [[k, read.fields[k]]] : []))));
+    setCheck({ state: margin });
+    setMode(margin === "busy" ? "strip" : "margin");
   }
 
   function reset() {
@@ -83,19 +53,22 @@ export function WorkOrderSheets({ orgId, workOrderId, sheets }: { orgId: string;
     if (!file) return;
     setBusy(true);
     setError(null);
-    const path = `${orgId}/work-orders/${workOrderId}/${crypto.randomUUID()}.pdf`;
-    const { error: upErr } = await createClient().storage.from("work-order-sheets").upload(path, file, { contentType: "application/pdf", upsert: false });
-    if (upErr) {
+    const res = await uploadSheet({ orgId, workOrderId, file, headerMode: mode });
+    if (!res.ok) {
       setBusy(false);
-      return setError("Upload failed. Check your connection and try again.");
+      return setError(res.error);
     }
-    const res = await addWorkOrderSheet({ workOrderId, storagePath: path, fileName: file.name.slice(0, 200), headerMode: mode });
+    if (fill && foundKeys.length > 0) {
+      const filled = await fillWorkOrderBlanks({ ...found, workOrderId });
+      if (!filled.ok) toast.error(filled.error);
+    }
     setBusy(false);
-    if (!res.ok) return setError(res.error);
     toast.success(res.message ?? "Uploaded.");
     reset();
     router.refresh();
   }
+
+  const foundKeys = Object.keys(found) as FieldKey[];
 
   async function switchMode(s: Sheet) {
     const res = await setSheetHeaderMode({ workOrderId, sheetId: s.id, headerMode: s.header_mode === "margin" ? "strip" : "margin" });
@@ -151,6 +124,15 @@ export function WorkOrderSheets({ orgId, workOrderId, sheets }: { orgId: string;
             <FormAlert tone="warning">Something is printed where the header goes. The app will add a band above the drawing instead, so nothing is covered.</FormAlert>
           ) : null}
           {check.state === "unknown" ? <FormAlert tone="info">The app couldn&rsquo;t check this PDF. Open the printout after uploading and make sure nothing is covered.</FormAlert> : null}
+          {foundKeys.length > 0 ? (
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md px-1 py-1.5">
+              <input type="checkbox" checked={fill} onChange={(e) => setFill(e.target.checked)} className="mt-1 size-4 accent-[var(--color-accent)]" />
+              <span className="text-sm">
+                <span className="font-medium">Fill in what&rsquo;s blank on this work order</span>
+                <span className="block text-muted">Read from the drawing. Check it: {foundKeys.map((k) => `${FIELD_LABEL[k]}: ${found[k]}`).join(" · ")}</span>
+              </span>
+            </label>
+          ) : null}
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">Where the header and QR go</legend>
             {([

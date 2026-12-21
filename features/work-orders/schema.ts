@@ -39,3 +39,13 @@ export const partSchema = z.object({
   ),
   quantity: z.preprocess((v) => (v === "" || v === null || v === undefined ? undefined : Number(v)), z.number().int().min(1).max(1_000_000).optional()),
 });
+
+/** Values read from an uploaded drawing; only ever written over blanks. */
+export const fillBlanksSchema = z.object({
+  workOrderId: z.string().uuid(),
+  customer: z.string().trim().max(120).optional(),
+  po_number: z.string().trim().max(60).optional(),
+  revision: z.string().trim().max(20).optional(),
+  material: z.string().trim().max(80).optional(),
+  material_size: z.string().trim().max(80).optional(),
+});

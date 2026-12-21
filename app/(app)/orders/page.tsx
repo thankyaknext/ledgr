@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ClipboardList, Search, Table2, KanbanSquare, Package, Scissors, Gauge, CalendarDays, Layers } from "lucide-react";
+import { ClipboardList, Search, Table2, KanbanSquare, Package, Scissors, Gauge, CalendarDays, Layers, FileUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { requireSession } from "@/lib/auth/session";
 import { atLeast } from "@/lib/auth/roles";
 import { PageHeader } from "@/components/workspace/page-header";
@@ -82,7 +83,12 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           { label: "Grouped by work order", text: "each part shows its Saw, OP1, OP2… counters" },
           { label: "Board", href: href({ view: "board" }), text: "shows where every part is right now" },
         ]}
-        actions={atLeast(ctx.role, "supervisor") ? <WorkOrderDialog /> : null}
+        actions={atLeast(ctx.role, "supervisor") ? (
+          <div className="flex flex-wrap gap-2">
+            <Button asChild><Link href="/orders/from-drawing"><FileUp /> New from drawing</Link></Button>
+            <WorkOrderDialog />
+          </div>
+        ) : null}
       />
       <ViewTabs
         label="Views"

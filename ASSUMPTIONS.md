@@ -125,3 +125,10 @@ Decisions made without blocking on questions. Each is easy to revisit.
 - QR stickers: 6 per letter page, each with the work order number, part, quantity and 8-character id, so someone without a phone can still type the id.
 - Reprinting doesn't change the code; only **Replace QR** does.
 - Future (not built): uploaded work-order sheets with the QR stamped on automatically. See `docs/traveler/PLAN.md` §9.
+
+## New work order from a drawing (2026-12-21)
+- Free text-only reading, by the user's choice. No AI, no OCR, nothing leaves the browser except the drawing being saved.
+- When a value is unclear it's left blank with a note: several PO lines (unless one matches the drawing's part number), dates like 03/04/2026, or labels with no believable value next to them.
+- Customer, PO #, quantity and due date come from the PO first; part details from the drawing first. Typed values are never overwritten.
+- The work order number is suggested as the highest WO-number plus one. It can be changed.
+- The PO is read but not saved, because POs usually show prices and everyone in the company can open work order files.

@@ -33,9 +33,15 @@ export function WorkOrderDialog({ initial, trigger }: { initial?: WO; trigger?: 
   const [error, setError] = React.useState<string | null>(null);
   const [pending, start] = React.useTransition();
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (o && initial) setV(initial); // current values, not the ones from when the page first loaded
+        setOpen(o);
+      }}
+    >
       <DialogTrigger asChild>
-        {trigger === "edit" ? <Button variant="secondary"><Pencil /> Edit</Button> : <Button><Plus /> New work order</Button>}
+        {trigger === "edit" ? <Button variant="secondary"><Pencil /> Edit</Button> : <Button variant="secondary"><Plus /> New work order</Button>}
       </DialogTrigger>
       <DialogContent title={initial?.id ? `Edit ${initial.number}` : "New work order"}>
         <form
@@ -114,7 +120,13 @@ export function PartDialog({ workOrderId, initial }: { workOrderId: string; init
   const [error, setError] = React.useState<string | null>(null);
   const [pending, start] = React.useTransition();
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (o && initial) setV(initial); // current values, not the ones from when the page first loaded
+        setOpen(o);
+      }}
+    >
       <DialogTrigger asChild>
         {initial?.id ? <Button variant="ghost" size="sm"><Pencil /> Edit</Button> : <Button variant="secondary"><Plus /> Add part</Button>}
       </DialogTrigger>

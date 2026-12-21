@@ -14,6 +14,7 @@ import { PartDialog, WorkOrderDialog } from "@/features/work-orders/components/f
 import { WorkOrderStatusBadge } from "@/features/work-orders/components/status-badge";
 import { listProductionLogs } from "@/features/production/queries";
 import { LogTable } from "@/features/production/components/log-table";
+import type { FieldKey } from "@/features/work-orders/drawing-text";
 import { listSheets } from "@/features/traveler/sheets";
 import { WorkOrderSheets } from "@/features/traveler/components/work-order-sheets";
 
@@ -31,6 +32,12 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
   const travelerHref = ctx.settings.traveler_enabled && traveler ? `/t/${traveler.short_id}` : null;
   const supervisor = atLeast(ctx.role, "supervisor");
   const sheets = travelerHref && supervisor ? await listSheets(ctx, id) : null;
+  // Header fields a drawing upload may fill in (part fields only when there's one part to fill).
+  const only = wo.parts.length === 1 ? wo.parts[0]! : null;
+  const blanks: FieldKey[] = [
+    ...(["customer", "po_number"] as const).filter((k) => !wo[k]),
+    ...(only ? (["revision", "material", "material_size"] as const).filter((k) => !only[k]) : []),
+  ];
   const all = [...stagesBy.values()];
   const totalCut = all.reduce((s, p) => s + (p.stages[0]?.done ?? 0), 0);
   const totalFinished = all.reduce((s, p) => s + Math.min(p.required, p.finished), 0);
@@ -95,7 +102,7 @@ export default async function WorkOrderPage({ params }: { params: Promise<{ id: 
       {sheets ? (
         <section className="mb-10">
           <SectionHeading title="Work order sheet" icon={FileText} count={sheets.length} />
-          <WorkOrderSheets orgId={ctx.org.id} workOrderId={wo.id} sheets={sheets} />
+          <WorkOrderSheets orgId={ctx.org.id} orgName={ctx.org.name} workOrderId={wo.id} sheets={sheets} blanks={blanks} />
         </section>
       ) : null}
 

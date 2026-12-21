@@ -144,6 +144,14 @@ What was asked for and what was decided, in order. Newest last. (The original sp
 - Migration `20261221001800_work_order_sheets.sql` (table, bucket, policies). **Needs `npx supabase db push --linked`.**
 - Tests: 91 unit/DB (5 new for stamping), 19 Playwright (1 new: upload, print, operator refused).
 
+## 2026-12-21: New work order from a drawing (text only)
+- User asked for the header to fill itself in from the drawing. Offered AI reading (paid) or free text-only reading; **the user chose free text-only**. Don't add AI or OCR unless asked.
+- `/orders/from-drawing`: reads the drawing and an optional PO in the browser (pdfjs-dist), fills in the form, a person checks it, then it creates the work order + part and saves the drawing. Parser: `features/work-orders/drawing-text.ts` (label → value, left blank when unsure). The PO isn't stored.
+- Uploading to an existing work order offers to fill in its blank fields only.
+- Fixed: Edit dialogs on work orders and parts showed the values from page load, so saving could undo a change made since.
+- The two sample sheets are scans: nothing can be read from them. Not yet tried on a real customer PDF with text.
+- Tests: 103 unit/DB, 21 Playwright. No migration.
+
 ## Open items
 - Finish hosting: DNS valid, first-run `/setup`, `setup:shop`, trusted network (`docs/DEPLOY.md`). Then mark it live in `CLAUDE.md`.
 - WO-1539: the real drawing part number (M016328-01 is the PO #).
